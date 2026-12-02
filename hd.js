@@ -52,7 +52,7 @@
   const g = bgCv.getContext('2d');
   const hg = setupGlow(document.getElementById('heroGlow'), HW, HH);
 
-  const EDGE = 152, SC = 16;
+  const EDGE = 161, SC = 16;   // scallop starts at CSS y 322, clear of the thumbnail titles (end ~306)
   // 375x70 text slot (CSS y 92..162): keep stars out of it
   const BLY = 92 / P, BLH_ = 70 / P;
   const scallopY = x => { const dx = ((x % SC) + SC) % SC - SC / 2; return EDGE + Math.sqrt(Math.max(0, (SC / 2) ** 2 - dx * dx)) * 0.85; };

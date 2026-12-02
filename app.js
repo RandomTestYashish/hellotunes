@@ -23,7 +23,7 @@
     note.textContent = 'Loading Lottie files…';
     const mk = (id, file) => lottie.loadAnimation({
       container: document.getElementById(id), renderer: 'canvas', loop: true, autoplay: !pause.checked,
-      path: `lottie/${file}?v=202612021406`, rendererSettings: { preserveAspectRatio: 'xMidYMid slice', clearCanvas: true },
+      path: `lottie/${file}?v=202612021407`, rendererSettings: { preserveAspectRatio: 'xMidYMid slice', clearCanvas: true },
     });
     anims.bg = mk('lottieBg', 'hellotunes-bg-375x353.json');
     anims.text = mk('lottieText', 'hellotunes-text-375x70.json');
