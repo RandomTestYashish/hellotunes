@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hellotunes · 8-bit Diwali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage">
+  <div class="phone">
+    <div class="screen" id="screen">
+
+      <!-- ===== 8-bit red header (375 x 342) ===== -->
+      <header class="hero">
+        <canvas id="heroBg" class="hero-bg" width="125" height="114" aria-hidden="true"></canvas>
+
+        <div class="status">
+          <span class="time">9:41</span>
+          <span class="status-icons" aria-hidden="true">
+            <svg width="18" height="11" viewBox="0 0 18 11" shape-rendering="crispEdges"><rect x="0" y="7" width="3" height="4" fill="#fff"/><rect x="5" y="5" width="3" height="6" fill="#fff"/><rect x="10" y="2" width="3" height="9" fill="#fff"/><rect x="15" y="0" width="3" height="11" fill="#fff"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" shape-rendering="crispEdges"><rect x="0" y="2" width="2" height="2" fill="#fff"/><rect x="2" y="0" width="12" height="2" fill="#fff"/><rect x="14" y="2" width="2" height="2" fill="#fff"/><rect x="3" y="5" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="6" height="2" fill="#fff"/><rect x="11" y="5" width="2" height="2" fill="#fff"/><rect x="6" y="8" width="4" height="3" fill="#fff"/></svg>
+            <svg width="26" height="12" viewBox="0 0 26 12" shape-rendering="crispEdges"><rect x="0.5" y="0.5" width="22" height="11" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="19" height="8" fill="#fff"/><rect x="23" y="4" width="2" height="4" fill="#fff" fill-opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <nav class="nav">
+          <button class="px-btn back" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4z"/></svg>
+          </button>
+          <button class="px-btn search" aria-label="Search">
+            <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg>
+          </button>
+        </nav>
+
+        <!-- 375 x 70 animated 8-bit banner (the "Json / Img" slot) -->
+        <canvas id="banner" class="banner" role="img" aria-label="Happy Diwali"></canvas>
+
+        <ul class="picks">
+          <li><span class="px-frame"><img src="assets/pasoori.png" alt=""></span><span class="pick-title">Pasoori</span></li>
+          <li><span class="px-frame"><img src="assets/morni-banke.png" alt=""></span><span class="pick-title">Morni Banke</span></li>
+          <li><span class="px-frame"><img src="assets/blinding-lights.png" alt=""></span><span class="pick-title">Blinding Lights</span></li>
+        </ul>
+      </header>
+
+      <!-- ===== Content ===== -->
+      <section class="block">
+        <h2>Manage Hellotune</h2>
+        <div class="manage">
+          <img src="assets/war.jpg" alt="" class="manage-art">
+          <div class="manage-text">
+            <span class="num">9811452045</span>
+            <strong>Ghungroo</strong>
+            <span class="sub">Run</span>
+          </div>
+          <button class="manage-btn">Manage</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="row-head"><h2>Trending Hellotunes</h2><a href="#" class="see">See all</a></div>
+        <ul class="rail">
+          <li><img src="assets/tu-mil-gaya.jpg" alt=""><strong>Tu Mil Gaya</strong><span>Song • Arijit Singh</span></li>
+          <li><img src="assets/chandu-champion.jpg" alt=""><strong>Chandu Champiom</strong><span>Song • Kabir Khan</span></li>
+          <li><img src="assets/leon.jpg" alt=""><strong>Leon</strong><span>Song • Aston Villa</span></li>
+        </ul>
+      </section>
+
+      <section class="block last">
+        <div class="row-head"><h2>Specially for you</h2></div>
+        <ul class="rail">
+          <li><img src="assets/ouch.jpg" alt=""><strong>Ouch</strong><span>Song • Sabrina</span></li>
+          <li><img src="assets/special-2.jpg" alt=""><strong>Billionaire</strong><span>Song • Dino</span></li>
+          <li><img src="assets/my-oh-my.jpg" alt=""><strong>My Oh My</strong><span>Song • Kylie</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="pixel.js"></script>
+</body>
+</html>
