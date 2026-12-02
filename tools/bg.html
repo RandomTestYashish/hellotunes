@@ -34,7 +34,7 @@ const grain = (alpha) => {
 
 if (THEME === 'diwali') {
   /* ================= Diwali Beats ================= */
-  const EDGE = 318;
+  const EDGE = 334;                // waveform edge + diyas sit below the album titles (y 284-310)
   let gr = g.createLinearGradient(0, 0, 0, EDGE);
   gr.addColorStop(0, '#3A0D6B'); gr.addColorStop(0.42, '#9C1A6E'); gr.addColorStop(0.78, '#E2456A'); gr.addColorStop(1, '#FF9A3C');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -68,8 +68,8 @@ if (THEME === 'diwali') {
   // equalizer diyas: LED bars rising, each crowned with a flame
   const base = EDGE - 2;
   for (let i = 0, x = 6; x < W; x += 14, i++) {
-    const hgt = 10 + 34 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) + (i % 3) * 3;
-    const segs = Math.floor(hgt / 4.4);
+    const hgt = 6 + 10 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) + (i % 3) * 2;      // short bars: tops stay below y 312
+    const segs = 1 + (i % 3 === 0 ? 1 : 0) + (i % 5 === 2 ? 1 : 0);             // 1-3 LED segments: flame tops stay below the titles
     for (let k = 0; k < segs; k++) {
       const t = k / Math.max(1, segs - 1);
       g.fillStyle = `rgba(255,${Math.round(200 - t * 90)},${Math.round(80 - t * 40)},${0.55 + t * 0.35})`;
@@ -89,7 +89,7 @@ if (THEME === 'diwali') {
   grain(0.02);
 } else {
   /* ================= Holiday Mixtape ================= */
-  const EDGE = 322;
+  const EDGE = 328;                // knit band + trees below the album titles
   let gr = g.createLinearGradient(0, 0, 0, EDGE);
   gr.addColorStop(0, '#9ED9C3'); gr.addColorStop(0.5, '#C9EBDD'); gr.addColorStop(1, '#F3FAF6');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -139,21 +139,18 @@ if (THEME === 'diwali') {
     g.fillStyle = '#F2B33D'; star4(x, base - n * 5 - 4, 3.6);
     g.fillStyle = '#7A4A22'; g.fillRect(x - 1.8, base - 1, 3.6, 4);
   };
-  eqTree(14, EDGE + 2, 34, ['#1F6B47', '#2F8A5E', '#1F6B47', '#D7263D']);
-  eqTree(128, EDGE + 2, 22, ['#2F8A5E', '#1F6B47', '#F2B33D']);
-  eqTree(361, EDGE + 2, 36, ['#1F6B47', '#2F8A5E', '#D7263D', '#2F8A5E']);
-  eqTree(140, EDGE + 2, 22, ['#2F8A5E', '#1F6B47']);
-  eqTree(236, EDGE + 2, 24, ['#1F6B47', '#2F8A5E']);
+  [[14, 16], [44, 12], [128, 12], [190, 14], [246, 12], [330, 12], [361, 16]].forEach(([x, h], i) =>
+    eqTree(x, EDGE + 2, h, i % 2 ? ['#2F8A5E', '#1F6B47', '#F2B33D'] : ['#1F6B47', '#2F8A5E', '#D7263D']));
   const gift = (x, base, w, h, c, rib) => {
     g.fillStyle = c; g.fillRect(x - w / 2, base - h, w, h); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x - w / 2, base - h, w * 0.35, h);
     g.fillStyle = rib; g.fillRect(x - 1.2, base - h, 2.4, h); g.fillRect(x - w / 2, base - h * 0.6, w, 2);
     g.strokeStyle = rib; g.lineWidth = 1.3; g.beginPath(); g.ellipse(x - 2.6, base - h - 1.8, 2.6, 1.8, -0.5, 0, TAU); g.ellipse(x + 2.6, base - h - 1.8, 2.6, 1.8, 0.5, 0, TAU); g.stroke();
   };
-  gift(78, EDGE + 2, 14, 11, '#D7263D', '#F2B33D'); gift(92, EDGE + 2, 10, 8, '#F2B33D', '#1F6B47'); gift(318, EDGE + 2, 13, 10, '#1F6B47', '#D7263D');
+  gift(78, EDGE + 2, 10, 8, '#D7263D', '#F2B33D'); gift(90, EDGE + 2, 7, 6, '#F2B33D', '#1F6B47'); gift(300, EDGE + 2, 9, 7, '#1F6B47', '#D7263D');
 
   // knitted fair-isle band, then white page
   g.fillStyle = '#FFFFFF'; g.fillRect(0, EDGE + 2, W, H);
-  g.fillStyle = '#C8203A'; g.fillRect(0, EDGE + 2, W, 22);  // knit band
+  g.fillStyle = '#C8203A'; g.fillRect(0, EDGE + 2, W, 22);
   g.fillStyle = '#F4EBDD';
   for (let x = 0; x < W; x += 3) { if (Math.floor(x / 3) % 2 === 0) g.fillRect(x, EDGE + 3.5, 1.6, 1.6); }
   for (let x = 0; x < W; x += 12) {

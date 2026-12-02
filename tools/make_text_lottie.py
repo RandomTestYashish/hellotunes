@@ -123,6 +123,8 @@ deco, plain = Face("CinzelDecorative-Bold.ttf"), Face("Cinzel-Bold.ttf")
 italic = Face("CormorantGaramond-SemiBoldItalic.ttf")
 playfair = Face("PlayfairDisplay-ExtraBold.ttf")
 grotesk = Face("SpaceGrotesk-Bold.ttf")
+dmserif = Face("DMSerifDisplay-Regular.ttf")
+dmserif_i = Face("DMSerifDisplay-Italic.ttf")
 OVR = {"H": plain}
 
 THEMES = {
@@ -168,17 +170,17 @@ THEMES = {
             ("v4", "Jingle all the way with Hellotunes", [("Jingle all the way with", "Hellotunes", "bauble")]),
             ("v5", "Tune in to the Holidays → only on Hellotunes", [("Tune in to", "the Holidays", "burst"), ("only on", "Hellotunes", "tree")]),
         ],
-    },    "christmas-grid": {   # "Twinkle Grid": React Bits Blinking Squares idea, Christmas built from pixels
+    },    "christmas-grid": {   # "Twinkle Grid": Blinking-Squares idea, static pixel Christmas BG; elegant serif type
         "label": "Christmas · Twinkle Grid",
-        "lead": {"face": grotesk, "size": 15, "track": 3.0, "cap": 0.71, "ovr": None},
-        "key": {"face": grotesk, "size": 34, "track": -0.3, "cap": 0.71, "ovr": None},
+        "lead": {"face": dmserif_i, "size": 20, "track": 0.6, "cap": 0.7, "ovr": None},
+        "key": {"face": dmserif, "size": 36, "track": 0.4, "cap": 0.7, "ovr": None},
         "gap": 6,
-        "foil": [(0, "#FFFFFF"), (0.55, "#FFF1C9"), (1, "#F2C14E")],
-        "lead_fill": [(0, "#FF7A90"), (1, "#FF3D5E")],
+        "foil": [(0, "#FFFFFF"), (0.5, "#FFF3D6"), (1, "#F2C14E")],
+        "lead_fill": [(0, "#FF8FA3"), (1, "#FF4D6D")],
         "edge": "#03100B", "shadow": "#020806", "shadow_op": (55, 22),
         "palette": {"GOLD": "#FFD54A", "IVORY": "#FFF4DC", "EMBER": "#FF4D6D"},
-        "particles": "pixels", "pixel": True, "lead_upper": True,
-        "story": {"lead": (grotesk, 13, 3.2, 0.71), "key": (grotesk, 31, -0.2, 0.71), "sub": (grotesk, 7.5, 2.4, 0.71), "g1": 5, "g2": 6,
+        "particles": "pixels", "pixel": True,
+        "story": {"lead": (dmserif_i, 18, 0.5, 0.7), "key": (dmserif, 33, 0.3, 0.7), "sub": (grotesk, 7.5, 2.6, 0.71), "g1": 4, "g2": 6,
                   "sub_a": "MAKE THE SEASON SPARKLE", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#9BE7C4", "rule": "#2ED47A",
                   "comet": ("#FFFFFF", "#FFD54A", "#FF4D6D"), "spray": "pixel"},
         "versions": [

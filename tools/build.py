@@ -13,6 +13,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 FR, OP = 30, 180
+def static_bg_lottie(theme, uri, lottie_out):
+    doc = {"v": "5.7.4", "fr": FR, "ip": 0, "op": OP, "w": 375, "h": 353, "nm": f"hellotunes-{theme}-bg-375x353", "ddd": 0,
+           "assets": [{"id": "bg", "w": 1125, "h": 1059, "u": "", "p": uri, "e": 1}],
+           "layers": [{"ddd": 0, "ind": 1, "ty": 2, "nm": "bg", "refId": "bg", "sr": 1,
+                       "ks": {"o": {"a": 0, "k": 100}, "r": {"a": 0, "k": 0}, "p": {"a": 0, "k": [0, 0, 0]},
+                              "a": {"a": 0, "k": [0, 0, 0]}, "s": {"a": 0, "k": [100 / 3, 100 / 3, 100]}},
+                       "ao": 0, "ip": 0, "op": OP, "st": 0, "bm": 0}], "markers": []}
+    out = os.path.join(ROOT, lottie_out); os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
+    return out
+
 def build_bg(theme, jpg, lottie_out):
     dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--virtual-time-budget=5000", "--dump-dom",
                           "file://" + os.path.join(ROOT, "tools", "bg.html") + f"?theme={theme}"],
@@ -46,14 +57,20 @@ def build_covers(theme):
 
 build_bg("diwali", "assets/bg-diwali-beats.jpg", "lottie/diwali/bg-375x353.json")
 build_bg("christmas", "assets/bg-christmas-mixtape.jpg", "lottie/christmas/bg-375x353.json")
-# Twinkle Grid: animated vector BG Lottie + a still HD JPG (rendered from the Lottie at 3x)
+# Twinkle Grid: designed as a vector square grid (tools/make_grid_bg.py), shipped STATIC:
+# rendered once at 3x -> HD JPG, and a static BG Lottie holding that still (only the 375x70 text animates)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_grid_bg.py")], check=True)
-shot = os.path.join(ROOT, "assets", "_grid.png")
+src = os.path.join(ROOT, "lottie", "christmas-grid", "_grid-source.json")
+os.replace(os.path.join(ROOT, "lottie", "christmas-grid", "bg-375x353.json"), src)
+shot = os.path.join(ROOT, "assets", "_grid.png"); jpg = os.path.join(ROOT, "assets", "bg-christmas-twinkle-grid.jpg")
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=5000",
                 "--force-device-scale-factor=3", f"--screenshot={shot}", "--window-size=375,353",
-                "file://" + os.path.join(ROOT, "tools", "bg-shot.html") + "?file=lottie/christmas-grid/bg-375x353.json&f=8"], capture_output=True)
-subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", shot, "--out", os.path.join(ROOT, "assets", "bg-christmas-twinkle-grid.jpg")], capture_output=True)
-os.remove(shot); print("christmas-grid: assets/bg-christmas-twinkle-grid.jpg (still) + animated lottie/christmas-grid/bg-375x353.json")
+                "file://" + os.path.join(ROOT, "tools", "bg-shot.html") + "?file=lottie/christmas-grid/_grid-source.json&f=8"], capture_output=True)
+subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", shot, "--out", jpg], capture_output=True)
+os.remove(shot); os.remove(src)
+uri = "data:image/jpeg;base64," + base64.b64encode(open(jpg, "rb").read()).decode()
+static_bg_lottie("christmas-grid", uri, "lottie/christmas-grid/bg-375x353.json")
+print(f"christmas-grid: {os.path.relpath(jpg, ROOT)} {os.path.getsize(jpg) / 1e3:.0f} KB (static) + static lottie/christmas-grid/bg-375x353.json")
 build_covers("diwali")
 build_covers("christmas")
 

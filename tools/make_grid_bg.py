@@ -21,7 +21,8 @@ FADE_START, FADE_END, FALLOFF = 0.30, 1.0, 1.25
 MIN_B, STRENGTH, PERIOD = 0.55, 0.94, 30   # twinkle: 1 cycle/s -> 6 cycles per loop (seamless)
 PHASES = 8
 TEXT_Y0, TEXT_Y1 = 88, 168              # 375x70 text slot (+ margin): keep calm
-EDGE = 318                              # where the white page begins (dissolve above it)
+EDGE = 326                              # white dissolve starts below the thumbnail titles (y 284-310)
+TITLE_Y0, TITLE_Y1 = 282, 316           # thumbnail-title band: keep empty
 rng = random.Random(2512)
 
 def rgb(h): h = h.lstrip("#"); return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
@@ -108,7 +109,7 @@ for r in range(ROWS):
         if y >= EDGE - 2:                                 # white dissolve into the page
             t = min(1, (y - (EDGE - 2)) / (H - EDGE))
             if rng.random() < 0.25 + 0.75 * t ** 0.8:
-                cells.append((x, y, "#FFFFFF", rng.randrange(PHASES), 1, "snow" if t < 0.6 else "solid"))
+                cells.append((x, y, rng.choice(["#FFFFFF", "#DFF5EA", "#FFE3E9"]), rng.randrange(PHASES), 1, "snow" if t < 0.6 else "solid"))
             continue
         # blinking-squares field: dense at both side edges, empty toward the centre
         if near_mosaic(c, r): continue                                   # breathing room around the mosaics
@@ -117,7 +118,8 @@ for r in range(ROWS):
         if TEXT_Y0 < y < TEXT_Y1: p *= 0.12
         if y < 44: p *= 0.25                                 # status bar
         if 44 <= y <= 88 and (x < 48 or x > 316): p *= 0.15  # back / search buttons
-        if 178 < y < 306 and 10 < x < 365: p *= 0.5        # mostly hidden by the thumbnail row anyway
+        if TITLE_Y0 < y < TITLE_Y1: continue                # never behind the album titles
+        if 178 < y < 282 and 10 < x < 365: p *= 0.5        # mostly hidden by the thumbnail row anyway
         if rng.random() < p * 0.8:
             cells.append((x, y, pick(FIELD_COLS), rng.randrange(PHASES), rng.uniform(MIN_B, 1), "twinkle"))
 
@@ -179,6 +181,14 @@ glow_c = [{"ty": "gr", "nm": "centre light", "it": [{"ty": "el", "p": static([W 
                                                      "h": static(0), "a": static(0), "g": {"p": 2, "k": static([0, 0.2, 0.4, 0.35, 1, 0.2, 0.4, 0.35, 0, 0.18, 1, 0])}}, tr0]}]
 page = [{"ty": "gr", "nm": "page", "it": [{"ty": "rc", "p": static([W / 2, (EDGE + 14 + H) / 2]), "s": static([W, H - EDGE - 14]), "r": static(0), "nm": "r"},
                                           {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(100), "r": 1, "nm": "f"}, tr0]}]
+# stepped fade from night to white over the dissolve zone (no dark strip above the page)
+FADE_TOP = TITLE_Y1
+steps = 18; band_h = (EDGE + 14 - FADE_TOP) / steps
+for i in range(steps):
+    y0 = FADE_TOP + i * band_h
+    band = [{"ty": "gr", "nm": f"fade{i}", "it": [{"ty": "rc", "p": static([W / 2, y0 + band_h / 2]), "s": static([W, band_h + 0.6]), "r": static(0), "nm": "r"},
+                                               {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(round(100 * ((i + 1) / steps) ** 1.4, 1)), "r": 1, "nm": "f"}, tr0]}]
+    layers.append(layer(0, f"fade {i}", band, static(100)))
 layers.append(layer(0, "page", page, static(100)))
 layers.append(layer(0, "centre light", glow_c, static(100)))
 layers.append(layer(0, "sky", sky, static(100)))

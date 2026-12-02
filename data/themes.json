@@ -357,6 +357,6 @@
    "art": "assets/covers/real/last-christmas-tune.jpg",
    "match": "Last Christmas — Wham!"
   },
-  "animatedBg": true
+  "animatedBg": false
  }
 }
