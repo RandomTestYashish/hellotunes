@@ -1,7 +1,7 @@
 /* Header: vector Lottie text over a static HD background.
    Panel: text version picker (?text=v2), replay, preview lines (?lines=1), pause. */
 (() => {
-  const V = '202612021451';
+  const V = '202612021454';
   const body = document.body;
   const params = new URLSearchParams(location.search);
   const lines = document.getElementById('linesToggle');

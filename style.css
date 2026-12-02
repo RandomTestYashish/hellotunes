@@ -40,7 +40,7 @@ ul{list-style:none}
 .guide-bg span{right:6px;bottom:6px;background:#2EE6FF}
 .guide-text{top:92px;height:70px;outline:1.5px dashed #FF3DF2;outline-offset:-1.5px;background:rgba(255,61,242,.06)}
 .guide-text span{left:6px;top:4px;background:#FF3DF2;color:#fff}
-.guide-text::after{content:"";position:absolute;inset:20px 40px;outline:1px dashed #FFE45C}
+.guide-text::after{content:"";position:absolute;inset:6px 10px;outline:1px dashed #FFE45C}
 .guide-text .safe{left:auto;right:6px;top:auto;bottom:3px;background:#FFE45C;color:#2B0507}
 body.lines .guide{display:block}
 

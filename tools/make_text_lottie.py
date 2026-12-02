@@ -107,19 +107,19 @@ OVR = {"H": plain}                   # Cinzel Decorative's swash H is 46px tall;
 
 # Art direction: gold-foil key word on maroon, small tracked ivory lead-in above it, fine gold
 # line-art ornaments, calm editorial motion. Hierarchy instead of two equal big lines.
-# Safe area (user spec): 20px padding top/bottom, 40px left/right -> 295 x 30 content box.
-PAD_X, PAD_Y = 40, 20
+# Safe area (user spec): 6px padding top/bottom, 10px left/right -> 355 x 58 content box.
+PAD_X, PAD_Y = 10, 6
 X0, X1, Y0, Y1 = PAD_X, W - PAD_X, PAD_Y, H - PAD_Y
-ORN = 0.7                            # ornament scale inside the 30px-tall box
-S1, T1 = 10, 2.2                     # lead-in line: small, wide tracking
-S2, T2 = 26, 0.5                     # key word: gold foil
+ORN = 0.9                            # ornament scale inside the 58px-tall box
+S1, T1 = 21, 3.2                     # lead-in line: small caps feel, wide tracking
+S2, T2 = 34, 0.6                     # key word: gold foil
 CAP_R = 0.72                         # cap height / font size (Cinzel)
-GAP = 3
+GAP = 5
 _block = S1 * CAP_R + GAP + S2 * CAP_R
 B1 = round(Y0 + (Y1 - Y0 - _block) / 2 + S1 * CAP_R, 1)
 B2 = round(B1 + GAP + S2 * CAP_R, 1)
-MAXW = X1 - X0                       # 295
-MAXW_KEY = MAXW - 2 * 34             # leave room for flanking ornaments
+MAXW = X1 - X0                       # 355
+MAXW_KEY = MAXW - 2 * 44             # leave room for flanking ornaments
 
 FOIL = {
     "gold":  [(0, "#FFF4C8"), (0.28, "#F6CF6B"), (0.5, "#B8822A"), (0.55, "#E6B450"), (0.8, "#FFE9A8"), (1, "#C99234")],
@@ -221,7 +221,7 @@ def phuljhari(head, base, t_in, t_out, name, mirror=False):
     # embers falling from the head
     f = t_in + 14
     while f < t_out:
-        vx, life = rng.uniform(-0.5, 0.5), rng.randint(7, 10)
+        vx, life = rng.uniform(-0.6, 0.6), rng.randint(9, 13)
         pk = [(f + k, [round(hx + vx * k, 2), round(hy + 1 + 0.09 * k * k, 2), 0]) for k in range(0, life + 1, 2)]
         add(layer(0, "ember", [group([ell(1.3, 1.3), fill(rng.choice([GOLD, IVORY, EMBER]))], "e")],
                   ks(anim(pk, 3, LIN, spatial=True), o=anim([(f, [90]), (f + life, [0])], 1, LIN)),
@@ -265,7 +265,7 @@ def twinkle(pos, t_in, t_out, size, phase):
 def gold_dust(count):
     for n in range(count):
         P = rng.choice([60, 90]); phase = rng.uniform(0, P)
-        x0, y0 = rng.uniform(X0 + 2, X1 - 2), rng.uniform(Y0 + 10, Y1 - 1); r = rng.uniform(0.8, 1.3); rise = rng.uniform(6, 9)
+        x0, y0 = rng.uniform(X0 + 2, X1 - 2), rng.uniform(Y0 + 10, Y1 - 1); r = rng.uniform(0.9, 1.5); rise = rng.uniform(10, 16)
         sway = rng.uniform(-4, 4)
         start = phase - P
         while start < LOOP:
@@ -289,7 +289,7 @@ def build(vid, label, phrases):
     global rng
     rng = random.Random(1102); layers.clear()
     times = TIMING[len(phrases)]
-    TW = [((X0 + 6, Y0 + 5), 3.2), ((X1 - 6, Y0 + 4), 3), ((X0 + 4, Y1 - 4), 2.4), ((X1 - 4, Y1 - 5), 2.4)]
+    TW = [((X0 + 12, Y0 + 8), 4.5), ((X1 - 12, Y0 + 6), 4), ((X0 + 6, Y1 - 8), 3.2), ((X1 - 6, Y1 - 9), 3.2)]
     letter_layers = []
     for ph, (lead, key, orn) in zip(times, phrases):
         s1, s2 = fit(lead, S1, T1), fit(key, S2, T2, MAXW_KEY)
@@ -298,15 +298,15 @@ def build(vid, label, phrases):
         l2, r2 = bounds(g2)
         t_in, t_out = ph["in"], ph["out"]
         if orn == "phuljhari":
-            hx = max(X0 + 10, l2 - 14)
-            hy = B2 - 11
+            hx = max(X0 + 14, l2 - 18)
+            hy = B2 - 14
             # base given in unscaled ornament space (layer is scaled by ORN around the head)
-            bx = hx - 13 / ORN; by = hy + (Y1 - 1 - hy) / ORN
+            bx = hx - 18 / ORN; by = hy + (Y1 - 1 - hy) / ORN
             phuljhari((hx, hy), (bx, by), t_in + 12, t_out, "phuljhari left")
             phuljhari((W - hx, hy), (W - bx, by), t_in + 16, t_out, "phuljhari right")
         else:
-            dx = max(X0 + 11, l2 - 21)
-            diya((dx, B2 - 3), t_in + 10, t_out, "diya left")
+            dx = max(X0 + 16, l2 - 28)
+            diya((dx, B2 - 5), t_in + 10, t_out, "diya left")
             diya((W - dx, B2 - 3), t_in + 14, t_out, "diya right", mirror=True)
         l1, r1 = bounds(g1)
         for i, (p, sz) in enumerate(TW):
@@ -318,7 +318,7 @@ def build(vid, label, phrases):
             for g in glyphs:
                 letter_layers.append(letter(g, ph, style, line_no, min(xs), max(xs) - min(xs), size))
     layers.extend(letter_layers)
-    gold_dust(12)
+    gold_dust(16)
     for n, l in enumerate(layers): l["ind"] = n + 1
     doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-text-375x70-{vid}",
            "ddd": 0, "assets": [], "layers": list(layers), "markers": []}
