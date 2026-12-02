@@ -883,28 +883,54 @@ def twinkle_keys(ph, lo):
     return anim(keys, 1, SMOOTH)
 
 def matrix_phrase(text, face, size, track, base, cols, phase, style, two, ovr=None, cell=MCELL):
+    """pixel letters animated like the pixel trees: grow up from the baseline with overshoot,
+    gentle sway, a few 'light' squares twinkling; shrink back down on exit."""
     glyphs = layout(face, text, size, track, base, override=ovr)
-    cells = rasterize(glyphs, cell)
-    if not cells: return
     sq = round(cell * 0.8, 2)
-    bx0 = min(c[0] for c in cells); bx1 = max(c[0] for c in cells); by0 = min(c[1] for c in cells); by1 = max(c[1] for c in cells)
-    buckets = {}
-    for x, y in cells:
-        r = rng.random()
-        on, off = matrix_times(style, phase, x, y, bx0, bx1, by0, by1, r, two)
-        band = min(len(cols) - 1, int((y - by0) / max(1, by1 - by0 + 0.01) * len(cols)))
-        ph = rng.randrange(TW_PHASES); lvl = rng.choice([0, 1])          # random phase + brightness per square
-        key = (int(on // 3 * 3), int(off // 3 * 3))
-        buckets.setdefault(key, {}).setdefault((ph, lvl, band), []).append((x, y))
-    for (on, off), subs in sorted(buckets.items()):
+    n = len(glyphs)
+    order = list(range(n))
+    if style in ("cinematic", "story"): rng.shuffle(order)
+    elif style == "reveal": order = sorted(range(n), key=lambda i: abs(i - (n - 1) / 2))
+    rank = {i: r for r, i in enumerate(order)}
+    gap = {"cinematic": 4.0, "story": 2.6}.get(style, 2.4)
+    LIGHTS = ["#FF4D6D", "#FFD54A", "#FFFFFF"]
+    for i, g in enumerate(glyphs):
+        cells = rasterize([g], cell)
+        if not cells: continue
+        gx, gy = g["x"], g["y"]
+        y0 = min(c[1] for c in cells); y1 = max(c[1] for c in cells)
+        # timing
+        if style == "story":
+            t_in = (12 if phase == "A" else 0) + rank[i] * gap
+            if phase == "B": t_in = wipe_t(gx) + 2
+            t_out = (wipe_t(gx) if (phase == "A" and two) else 160 + i * 1.2)
+        else:
+            base_t = 6 if phase == "A" else 96
+            t_in = base_t + rank[i] * gap + (10 if style == "cascade" and i % 2 else 0)
+            t_out = (68 + i * 1.4) if (phase == "A" and two) else 160 + i * 1.2
+        # squares: steady body in colour bands + a few twinkling lights
+        body, lights = {}, {}
+        for x, y in cells:
+            if rng.random() < 0.12:
+                lights.setdefault(rng.choice(LIGHTS), []).append((x - gx, y - gy))
+            else:
+                band = min(len(cols) - 1, int((y - y0) / max(1, y1 - y0 + 0.01) * len(cols)))
+                body.setdefault(band, []).append((x - gx, y - gy))
+        rc = lambda pts: [{"ty": "rc", "p": static([round(x, 1), round(y, 1)]), "s": static([sq, sq]), "r": static(0.3)} for x, y in pts]
         items = []
-        for (ph, lvl, band), pts in subs.items():
-            gp = group([{"ty": "rc", "p": static([round(x, 1), round(y, 1)]), "s": static([sq, sq]), "r": static(0.3)} for x, y in pts] + [fill(cols[band])], "sq")
-            gp["it"][-1]["o"] = twinkle_keys(ph, 42 if lvl == 0 else 62)      # min brightness ~0.42-0.62
+        for col, pts in lights.items():
+            gp = group(rc(pts) + [fill(col)], "lights")
+            gp["it"][-1]["o"] = pulse(int(t_in) + 8, int(t_out), rng.choice([12, 14, 18]), 25, 100)
             items.append(gp)
-        ok = [(on, [0]), (on + 3, [100]), (off, [100]), (off + 3, [0])]
-        add(layer(0, f"{text} {on}", items, ks(static([0, 0, 0]), o=anim(ok, 1, LIN)), ip=max(0, on - 1), op=min(LOOP, off + 4)))
-    return bx0, bx1, by0, by1
+        for band, pts in sorted(body.items()):
+            items.append(group(rc(pts) + [fill(cols[band])], "body"))
+        items.append(group(rc([(x - gx, y - gy + 0.9) for x, y in cells]) + [fill("#020806", 55)], "shadow"))
+        ti, to = int(t_in), int(t_out)
+        sk = anim([(ti, [100, 0, 100]), (ti + 9, [104, 112, 100]), (ti + 14, [99, 96, 100]), (ti + 18, [100, 100, 100]),
+                   (to, [100, 100, 100]), (to + 7, [100, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, SMOOTH, IN_EASE])
+        sway = pulse(ti + 18, to, 60 + (i % 3) * 8, -1.6, 1.6, 1, i * 7)
+        ok = anim([(ti, [0]), (ti + 2, [100]), (to + 5, [100]), (to + 7, [0])], 1, LIN)
+        add(layer(0, f"{text}:{g['ch']}", items, ks(static([gx, gy, 0]), sk, sway, ok), ip=max(0, ti - 1), op=min(LOOP, to + 8)))
 
 add_back = []
 def build_matrix(theme_id, vid, phrases, style):
