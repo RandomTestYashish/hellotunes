@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Vector Lottie for the 375x70 text slot (Yatra One, 50px, two lines).
-"Celebrate / Diwali" with phuljhari sparklers + diyas, then "with / Hellotunes"
-with anar fountains + diyas. Letters rise in, glint, pulse and fly out together
-with their Diwali elements.
+"""Vector Lottie for the 375x70 text slot - Cinzel Decorative 45px, two lines per phrase.
+Art direction: gold-foil type on maroon, ivory secondary line, fine gold line-art ornaments,
+calm editorial motion. "Celebrate / Diwali" with phuljhari sparklers, then
+"with / Hellotunes" with diyas; gold dust drifts throughout.
 
 Needs fontTools:  python3 -m pip install fonttools
 Run from repo root: python3 tools/make_text_lottie.py
@@ -54,10 +54,13 @@ class Face:
     def width(self, text, size, track):
         return sum(self.glyph(c, size)[1] for c in text) + track * (len(text) - 1)
 
-def layout(face, text, size, track, baseline, cx=W / 2):
-    total = face.width(text, size, track); x = cx - total / 2; out = []
+def layout(face, text, size, track, baseline, cx=W / 2, override=None):
+    """override: {char: Face} to take single glyphs from another face (e.g. a plain H)."""
+    pick = lambda ch: (override or {}).get(ch, face)
+    total = sum(pick(c).glyph(c, size)[1] for c in text) + track * (len(text) - 1)
+    x = cx - total / 2; out = []
     for ch in text:
-        paths, adv = face.glyph(ch, size)
+        paths, adv = pick(ch).glyph(ch, size)
         if ch != " ": out.append({"ch": ch, "paths": paths, "x": x + adv / 2, "y": baseline, "adv": adv, "size": size})
         x += adv + track
     return out
@@ -99,199 +102,192 @@ def ks(p, s=None, r=None, o=None, a=(0, 0, 0)):
     return {"o": o or static(100), "r": r or static(0), "p": p, "a": static(list(a)), "s": s or static([100, 100, 100])}
 
 # ---------------------------------------------------------------- build
-yatra = Face("YatraOne-Regular.ttf")
+deco, plain = Face("CinzelDecorative-Bold.ttf"), Face("Cinzel-Bold.ttf")
+OVR = {"H": plain}                   # Cinzel Decorative's swash H is 46px tall; plain Cinzel H keeps both lines in 70px
 
-# Two phrases take turns, each on TWO lines at exactly 50px (user spec).
-# Yatra One at 50px: 35.5px above baseline, 1.5px below -> 37px per line; lines overlap 4px to fit 70px.
-SIZE = 50
-CAP = 35.5
-Y1, Y2 = 36, 68                    # 50px x 2 lines in 70px: ~2px line overlap, ~1px outline trim at edges
+# Art direction: gold-foil typography on maroon, ivory secondary line, fine gold line-art ornaments,
+# calm editorial motion (rise in, foil shimmer, lift out). Two lines per phrase at 45px (user: 50px - 10%).
+SIZE, TRACK = 45, 0.4
+CAP = 32.4
+B1, B2 = 33.5, 68.0                  # line 1 occupies ~1..34, line 2 ~36..69
 PHRASES = {
-    "A": [("Celebrate", Y1, "cream"), ("Diwali", Y2, "gold")],
-    "B": [("with", Y1, "cream"), ("Hellotunes", Y2, "gold")],
+    "A": [("Celebrate", B1, "ivory"), ("Diwali", B2, "gold")],
+    "B": [("with", B1, "ivory"), ("Hellotunes", B2, "gold")],
 }
-FILLS = {
-    "gold":  [(0, "#FFFBE0"), (0.3, "#FFE27A"), (0.65, "#FFB326"), (1, "#E8700F")],
-    "cream": [(0, "#FFFFFF"), (0.6, "#FFF1D6"), (1, "#FFD9A0")],
+FOIL = {
+    "gold":  [(0, "#FFF4C8"), (0.28, "#F6CF6B"), (0.5, "#B8822A"), (0.55, "#E6B450"), (0.8, "#FFE9A8"), (1, "#C99234")],
+    "ivory": [(0, "#FFFFFF"), (0.55, "#FBF1DC"), (1, "#E9D0A0")],
 }
-# timeline (frames @30fps, 180 = 6s loop)
-PH = {"A": {"in": 4, "out": 80, "glint": 44, "pulse": 58},
-      "B": {"in": 94, "out": 166, "glint": 128, "pulse": 142}}
-STEP = 2.0
+GOLD, IVORY, EMBER = "#F3CF78", "#FFF6E0", "#FFB347"
+OUT_EASE = (0.16, 1.0, 0.3, 1.0)     # ease-out (expo-like)
+IN_EASE = (0.7, 0.0, 0.84, 0.0)      # ease-in
+SMOOTH = (0.45, 0.0, 0.55, 1.0)
+
+PH = {"A": {"in": 6, "glint": 44, "out": 72}, "B": {"in": 96, "glint": 134, "out": 160}}
 
 layers = []
 add = lambda l: layers.append(l)
 
-def letter(i, g, ph, style):
-    t0 = ph["in"] + i * STEP
+def letter(g, ph, style, line_no, x_min, span):
+    k = (g["x"] - x_min) / max(span, 1)                    # 0..1 left -> right
+    t0 = ph["in"] + line_no * 7 + k * 12
+    tg = ph["glint"] + line_no * 3 + k * 14
+    to = ph["out"] + line_no * 3 + k * 8
     x, y = g["x"], g["y"]
-    rot0 = rng.choice([-1, 1]) * rng.uniform(6, 14)
-    tp, to = ph["pulse"] + i * 1.2, ph["out"] + i * 0.8
-    pk = [(t0, [x, y + 38, 0]), (t0 + 8, [x, y - 2, 0]), (t0 + 12, [x, y, 0]), (to, [x, y, 0]), (to + 9, [x, y - 30, 0])]
-    sk = [(t0, [60, 60, 100]), (t0 + 8, [108, 108, 100]), (t0 + 12, [100, 100, 100]),
-          (tp, [100, 100, 100]), (tp + 4, [109, 109, 100]), (tp + 9, [100, 100, 100]),
-          (to, [100, 100, 100]), (to + 9, [80, 80, 100])]
-    rk = [(t0, [rot0]), (t0 + 12, [0]), (to, [0]), (to + 9, [-rot0])]
-    ok = [(t0, [0]), (t0 + 5, [100]), (to, [100]), (to + 8, [0])]
-    tg = ph["glint"] + i * 1.4
-    shine = {"ty": "fl", "c": static(rgb("#FFFFFF") + [1]), "r": 1, "nm": "shine",
-             "o": anim([(0, [0]), (tg, [0]), (tg + 3, [75]), (tg + 8, [0])], 1)}
+    pk = [(t0, [x, y + 12, 0]), (t0 + 16, [x, y, 0]), (to, [x, y, 0]), (to + 11, [x, y - 9, 0])]
+    sk = [(t0, [94, 94, 100]), (t0 + 16, [100, 100, 100]), (to, [100, 100, 100]), (to + 11, [97, 97, 100])]
+    ok = [(t0, [0]), (t0 + 9, [100]), (to, [100]), (to + 10, [0])]
+    shine = {"ty": "fl", "c": static(rgb("#FFFFFF") + [1]), "r": 1, "nm": "foil shimmer",
+             "o": anim([(0, [0]), (tg, [0]), (tg + 4, [42]), (tg + 12, [0])], 1, SMOOTH)}
     shapes = [
-        group(path_items(g["paths"]) + [shine], "shine"),
-        group(path_items(g["paths"]) + [grad(FILLS[style], static([0, -CAP]), static([0, 1]))], "fill"),
-        group(path_items(g["paths"]) + [stroke("#3A0508", 3.2)], "outline"),
-        group(path_items(g["paths"]) + [fill("#1A0204", 80)], "shadow", p=(1, 1.4)),
-        group(path_items(g["paths"]) + [stroke("#FFA53A", 8, 22)], "glow"),
+        group(path_items(g["paths"]) + [shine], "shimmer"),
+        group(path_items(g["paths"]) + [grad(FOIL[style], static([0, -CAP - 1]), static([0, 1]))], "foil"),
+        group(path_items(g["paths"]) + [stroke("#5A2A06", 0.7, 75)], "edge"),
+        group(path_items(g["paths"]) + [fill("#14010A", 55)], "shadow near", p=(0, 1.2)),
+        group(path_items(g["paths"]) + [fill("#14010A", 22)], "shadow soft", p=(0, 3)),
     ]
-    return layer(0, g["ch"], shapes, ks(anim(pk, 3, spatial=True), anim(sk, 3), anim(rk, 1), anim(ok, 1)),
-                 ip=max(0, int(t0) - 1), op=min(LOOP, int(to + 10)))
-
-def pop_ks(pos, t_in, t_out, enter_dx=0, sway=0, anchor=(0, 0)):
-    x, y = pos
-    p = anim([(t_in, [x + enter_dx, y + 10, 0]), (t_in + 10, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 9, [x + enter_dx, y + 6, 0])], 3, spatial=True)
-    s = anim([(t_in, [0, 0, 100]), (t_in + 8, [112, 112, 100]), (t_in + 12, [100, 100, 100]), (t_out, [100, 100, 100]), (t_out + 9, [0, 0, 100])], 3)
-    r = static(0)
-    if sway:
-        rk = [(t_in, [0])]
-        f = t_in + 12
-        while f < t_out - 6:
-            rk.append((f, [sway])); rk.append((f + 9, [-sway])); f += 18
-        rk.append((t_out, [0]))
-        r = anim(rk, 1)
-    o = anim([(t_in, [0]), (t_in + 4, [100]), (t_out + 5, [100]), (t_out + 9, [0])], 1)
-    return ks(p, s, r, o, a=(anchor[0], anchor[1], 0))
+    return layer(0, g["ch"], shapes,
+                 ks(anim(pk, 3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True), anim(sk, 3, [OUT_EASE, SMOOTH, IN_EASE]),
+                    o=anim(ok, 1, [OUT_EASE, SMOOTH, IN_EASE])),
+                 ip=max(0, int(t0) - 1), op=min(LOOP, int(to + 12)))
 
 def radial(hexc, r, a0=1.0):
     return {"ty": "gf", "o": static(100), "r": 1, "t": 2, "nm": "radial", "s": static([0, 0]), "e": static([r, 0]),
             "h": static(0), "a": static(0), "g": {"p": 2, "k": static([0] + rgb(hexc) + [1] + rgb(hexc) + [0, a0, 1, 0])}}
 def line_path(x0, y0, x1, y1): return {"c": False, "v": [[x0, y0], [x1, y1]], "i": [[0, 0], [0, 0]], "o": [[0, 0], [0, 0]]}
 def ell(w, h, p=(0, 0)): return {"ty": "el", "p": static(list(p)), "s": static([w, h]), "nm": "el"}
+def sh(path, nm="p"): return {"ty": "sh", "ks": static(path), "nm": nm}
 
-# ---- phuljhari (sparkler): stick + crackling spark star at the tip
-def sparkler(tip, stick_dir, t_in, t_out, name):
-    tx, ty = tip; dx, dy = stick_dir
-    stick = group([{"ty": "sh", "ks": static(line_path(0, 0, dx * 30, dy * 30)), "nm": "s"}, stroke("#9A9A9A", 1.6)], "stick")
-    coat = group([{"ty": "sh", "ks": static(line_path(0, 0, dx * 9, dy * 9)), "nm": "c"}, stroke("#4A2A1A", 2.6)], "coat")
-    glow = group([ell(34, 34), radial("#FFE9A0", 17)], "glow")
-    glow["it"][-1]["o"] = anim([(t, [rng.choice([55, 75, 95])]) for t in range(t_in, t_out + 1, 2)], 1, hold=True)
-    core = group([ell(4.5, 4.5), fill("#FFFFFF")], "core")
-    spark_groups = []
-    for k, (r0, r1, col, wdt) in enumerate([(3, 15, "#FFF7D0", 1.1), (5, 12, "#FFC94A", 1.0), (4, 17, "#FF9EC7", 0.8)]):
-        n = 9
+def ornament_ks(pos, t_in, t_out, drift=(0, 6)):
+    x, y = pos
+    return ks(anim([(t_in, [x + drift[0], y + drift[1], 0]), (t_in + 18, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x - drift[0], y - 7, 0])],
+                   3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
+              anim([(t_in, [85, 85, 100]), (t_in + 18, [100, 100, 100]), (t_out, [100, 100, 100]), (t_out + 12, [92, 92, 100])], 3, [OUT_EASE, SMOOTH, IN_EASE]),
+              o=anim([(t_in, [0]), (t_in + 12, [100]), (t_out, [100]), (t_out + 11, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE]))
+
+def pulse(t_in, t_out, period, lo, hi, n=1, phase=0):
+    """smooth looping keyframes between lo and hi."""
+    keys, f, up = [], t_in + phase, True
+    keys.append((t_in, [lo] * n))
+    while f < t_out:
+        keys.append((f, [hi if up else lo] * n)); up = not up; f += period / 2
+    keys.append((t_out + 12, [lo] * n))
+    return anim(keys, n, SMOOTH)
+
+# ---- phuljhari: fine gold stick, radiant twinkling head, falling embers
+def phuljhari(head, base, t_in, t_out, name):
+    hx, hy = head; bx, by = base
+    dx, dy = bx - hx, by - hy; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L
+    rays = []
+    for setno, (n, r_in, r_long, r_short, w, col, ph) in enumerate([(12, 2.5, 12, 7, 0.9, IVORY, 0), (12, 2.5, 9, 5.5, 0.8, GOLD, 4)]):
         items = []
         for j in range(n):
-            a = j / n * math.tau + rng.uniform(-0.2, 0.2); rr = r1 * rng.uniform(0.6, 1)
-            items.append({"ty": "sh", "ks": static(line_path(math.cos(a) * r0, math.sin(a) * r0, math.cos(a) * rr, math.sin(a) * rr)), "nm": "l"})
-            # little fork at the end of some sparks
-            if j % 3 == 0:
-                b = a + 0.5
-                items.append({"ty": "sh", "ks": static(line_path(math.cos(a) * rr * 0.75, math.sin(a) * rr * 0.75,
-                              math.cos(a) * rr * 0.75 + math.cos(b) * 4, math.sin(a) * rr * 0.75 + math.sin(b) * 4)), "nm": "f"})
-        gr = group(items + [stroke(col, wdt)], f"sparks{k}")
+            a = (j + 0.5 * setno) / n * math.tau
+            r = r_long if j % 2 == 0 else r_short
+            items.append(sh(line_path(math.cos(a) * r_in, math.sin(a) * r_in, math.cos(a) * r, math.sin(a) * r)))
+        gr = group(items + [stroke(col, w)], f"rays {setno}")
         t = gr["it"][-1]
-        t["r"] = anim([(f, [rng.uniform(0, 360)]) for f in range(t_in, t_out + 1, 2)], 1, hold=True)
-        t["o"] = anim([(f, [rng.choice([0, 60, 100, 100])]) for f in range(t_in, t_out + 1, 2)], 1, hold=True)
-        t["s"] = anim([(f, [s_, s_]) for f in range(t_in, t_out + 1, 2) for s_ in [rng.uniform(80, 120)]], 2, hold=True)
-        spark_groups.append(gr)
-    shapes = spark_groups + [core, coat, stick, glow]
-    # anchor at the stick's bottom end so the sparkler sways from the hand
-    anchor = (dx * 30, dy * 30)
-    add(layer(0, name, shapes, pop_ks((tx + dx * 30, ty + dy * 30), t_in, t_out, enter_dx=-18 if dx < 0 else 18, sway=7, anchor=anchor),
-              ip=t_in, op=min(LOOP, t_out + 10)))
+        t["s"] = pulse(t_in, t_out, 8, 72, 112, 2, ph)
+        t["o"] = pulse(t_in, t_out, 8, 55, 100, 1, ph)
+        t["r"] = anim([(t_in, [setno * 7]), (t_out + 12, [setno * 7 + (40 if setno == 0 else -40)])], 1, LIN)
+        rays.append(gr)
+    core = group([ell(3.4, 3.4), fill("#FFFFFF")], "core")
+    halo = group([ell(30, 30), radial("#FFD98A", 15, 0.7)], "halo")
+    halo["it"][-1]["o"] = pulse(t_in, t_out, 10, 70, 100)
+    stick = group([sh(line_path(ux * 3, uy * 3, dx, dy)), stroke("#C9A86A", 1.1)], "stick")
+    coat = group([sh(line_path(ux * 3, uy * 3, ux * 11, uy * 11)), stroke("#5A3218", 2.2)], "coat")
+    add(layer(0, name, rays + [core, coat, stick, halo], ornament_ks(head, t_in, t_out), ip=t_in, op=min(LOOP, t_out + 13)))
+    # embers falling from the head
+    f = t_in + 14
+    while f < t_out:
+        vx, life = rng.uniform(-0.6, 0.6), rng.randint(12, 16)
+        pk = [(f + k, [round(hx + vx * k, 2), round(hy + 1 + 0.12 * k * k, 2), 0]) for k in range(0, life + 1, 2)]
+        add(layer(0, "ember", [group([ell(1.3, 1.3), fill(rng.choice([GOLD, IVORY, EMBER]))], "e")],
+                  ks(anim(pk, 3, LIN, spatial=True), o=anim([(f, [90]), (f + life, [0])], 1, LIN)),
+                  ip=int(f), op=min(LOOP, int(f + life) + 1)))
+        f += 3.2
 
-# ---- diya with flickering flame
-def diya(pos, t_in, t_out, name, scale=1.0):
-    s_ = scale
-    bowl = {"c": True, "v": [[-13 * s_, -2 * s_], [13 * s_, -3.5 * s_], [0, 7 * s_]],
-            "i": [[0, 0], [0, 0], [9 * s_, 0]], "o": [[0, 0], [-2 * s_, 7 * s_], [-9 * s_, 0]]}
-    flame_shape = {"c": True, "v": [[8 * s_, -4 * s_], [9 * s_, -17 * s_]],
-                   "i": [[-3.5 * s_, 0], [-4.5 * s_, 7 * s_]], "o": [[3.5 * s_, 0], [4.5 * s_, 7 * s_]]}
-    flame_shape = {"c": True, "v": [[8 * s_, -4 * s_], [9 * s_, -17 * s_]],
-                   "i": [[-4.5 * s_, 7 * s_], [0, 0]], "o": [[0, 0], [4.8 * s_, 8 * s_]]}
-    flame_shape = {"c": True, "v": [[8 * s_, -4 * s_], [6 * s_, -9 * s_], [9 * s_, -18 * s_], [11 * s_, -9 * s_]],
-                   "i": [[2 * s_, 0], [0, 3 * s_], [0, 0], [1 * s_, -4 * s_]], "o": [[-2 * s_, 0], [1 * s_, -4 * s_], [0, 0], [0, 3 * s_]]}
-    fl = group([{"ty": "sh", "ks": static(flame_shape), "nm": "f"},
-                grad([(0, "#FFFFFF"), (0.35, "#FFE066"), (1, "#FF6A13")], static([9 * s_, -18 * s_]), static([8 * s_, -4 * s_]))], "flame")
-    ftr = fl["it"][-1]
-    ftr["a"] = static([8 * s_, -4 * s_]); ftr["p"] = static([8 * s_, -4 * s_])
-    ftr["s"] = anim([(f, [rng.uniform(88, 104), rng.uniform(85, 118)]) for f in range(t_in, t_out + 1, 3)], 2, hold=True)
-    halo = group([ell(30 * s_, 30 * s_, (8 * s_, -10 * s_)), radial("#FFB347", 15 * s_, 0.75)], "halo")
-    rim = group([{"ty": "sh", "ks": static(line_path(-12 * s_, -2.3 * s_, 12.5 * s_, -3.6 * s_)), "nm": "r"}, stroke("#FFE08A", 1.4 * s_)], "rim")
-    body = group([{"ty": "sh", "ks": static(bowl), "nm": "b"},
-                  grad([(0, "#FFB347"), (0.5, "#D2601A"), (1, "#7A2A08")], static([0, -3 * s_]), static([0, 7 * s_])),
-                  stroke("#3A0508", 1.2)], "bowl")
-    dots = group([ell(1.6 * s_, 1.6 * s_, (k * 5 * s_, 1.5 * s_)) for k in (-1, 0, 1)] + [fill("#FFE3A0")], "dots")
-    add(layer(0, name, [dots, rim, body, fl, halo], pop_ks(pos, t_in, t_out), ip=t_in, op=min(LOOP, t_out + 10)))
+# ---- diya: gold-rimmed bowl, layered flame with gentle flicker, soft halo
+def diya(pos, t_in, t_out, name):
+    bowl = {"c": True, "v": [[-15, -3], [15, -3], [0, 7.5]], "i": [[0, 0], [0, 0], [11, 0]], "o": [[0, 0], [-3, 8], [-11, 0]]}
+    spout = {"c": True, "v": [[11, -3], [19, -5.5], [14, 0.5]], "i": [[0, 0], [0, 0], [0, 0]], "o": [[0, 0], [0, 0], [0, 0]]}
+    flame = lambda w, h: {"c": True, "v": [[0, 0], [-w, -h * 0.42], [0, -h], [w, -h * 0.42]],
+                          "i": [[w * 0.55, 0], [0, h * 0.25], [-w * 0.15, -h * 0.05], [0, -h * 0.25]],
+                          "o": [[-w * 0.55, 0], [0, -h * 0.3], [w * 0.15, -h * 0.05], [0, h * 0.3]]}
+    fx, fy = 17, -6
+    outer = group([sh(flame(4.2, 15)), grad([(0, "#FFE7A0"), (0.6, "#FFB347"), (1, "#E8640F")], static([0, -15]), static([0, 0]))], "flame outer")
+    inner = group([sh(flame(1.9, 8.5)), fill("#FFFDF2")], "flame core")
+    fl = group([inner, outer], "flame")
+    ftr = fl["it"][-1]; ftr["p"] = static([fx, fy])
+    ftr["s"] = anim([(f, [rng.uniform(96, 104), rng.uniform(94, 108)]) for f in range(t_in, t_out + 13, 5)], 2, SMOOTH)
+    ftr["r"] = anim([(f, [rng.uniform(-4, 4)]) for f in range(t_in, t_out + 13, 7)], 1, SMOOTH)
+    halo = group([ell(38, 38, (fx, fy - 7)), radial("#FFB347", 19, 0.55)], "halo")
+    halo["it"][-1]["o"] = pulse(t_in, t_out, 14, 75, 100)
+    rim = group([sh(line_path(-15, -3, 15, -3)), stroke("#FFE3A0", 1.0)], "rim")
+    body = group([sh(bowl), sh(spout, "spout"),
+                  grad([(0, "#E6B450"), (0.5, "#A8641C"), (1, "#5A2A08")], static([0, -3]), static([0, 7.5])),
+                  stroke("#FFE3A0", 0.6, 60)], "bowl")
+    motif = group([ell(1.4, 1.4, (k * 5, 1.4)) for k in (-2, -1, 0, 1, 2)] + [fill("#FFE9B0", 90)], "motif")
+    add(layer(0, name, [motif, rim, body, fl, halo], ornament_ks(pos, t_in, t_out), ip=t_in, op=min(LOOP, t_out + 13)))
 
-# ---- anar (flower-pot) fountain
-def anar(base, t_in, t_out, name):
-    bx, by = base
-    cone = {"c": True, "v": [[-8, 0], [8, 0], [3.5, -15], [-3.5, -15]], "i": [[0, 0]] * 4, "o": [[0, 0]] * 4}
-    stripes = [group([{"ty": "sh", "ks": static(line_path(-7 + k * 0.9, -3 - k * 4, 7 - k * 0.9, -3 - k * 4)), "nm": "st"},
-                      stroke("#FFE08A", 1.2)], "stripe") for k in range(3)]
-    body = group([{"ty": "sh", "ks": static(cone), "nm": "c"},
-                  grad([(0, "#2EC4B6"), (1, "#136F63")], static([-8, 0]), static([8, 0])), stroke("#0B3D36", 1)], "cone")
-    mouth = group([ell(22, 22, (0, -16)), radial("#FFE9A0", 11)], "mouth")
-    add(layer(0, name, stripes + [body, mouth], pop_ks((bx, by), t_in, t_out), ip=t_in, op=min(LOOP, t_out + 10)))
-    # fountain sparks
-    cols = ["#FFFFFF", "#FFE066", "#FFB347", "#FF7EB6"]
-    f = t_in + 8
-    while f < t_out - 4:
-        vx, vy, life = rng.uniform(-1.3, 1.3), rng.uniform(-3.9, -3.0), rng.randint(13, 18)
-        pk = []
-        for k in range(0, life + 1, 2):
-            pk.append((f + k, [round(bx + vx * k, 2), round(by - 16 + vy * k + 0.2 * k * k, 2), 0]))
-        r = rng.uniform(1.4, 2.2)
-        add(layer(0, "spark", [group([ell(r, r), fill(rng.choice(cols))], "p")],
-                  ks(anim(pk, 3, LIN, spatial=True), o=anim([(f, [100]), (f + life - 5, [100]), (f + life, [0])], 1, LIN)),
-                  ip=int(f), op=min(LOOP, int(f + life))))
-        f += 1.4
+# ---- fine twinkle star (long thin rays)
+def twinkle(pos, t_in, t_out, size, phase):
+    r, k = size, size * 0.12
+    star = {"c": True, "v": [[0, -r], [k, -k], [r, 0], [k, k], [0, r], [-k, k], [-r, 0], [-k, -k]],
+            "i": [[0, 0]] * 8, "o": [[0, 0]] * 8}
+    g_ = group([sh(star), fill(IVORY)], "star")
+    g_["it"][-1]["s"] = pulse(t_in, t_out, 18, 35, 100, 2, phase)
+    add(layer(0, "twinkle", [g_, group([ell(r * 1.6, r * 1.6), radial(GOLD, r * 0.8, 0.6)], "glow")],
+              ornament_ks(pos, t_in, t_out, drift=(0, 0)), ip=t_in, op=min(LOOP, t_out + 13)))
 
-# sparkles (stars) around each phrase
-def star_path(r):
-    k = r * 0.18
-    return {"c": True, "v": [[0, -r], [r, 0], [0, r], [-r, 0]],
-            "i": [[-k, 0], [0, -k], [k, 0], [0, k]], "o": [[0, k], [-k, 0], [0, -k], [k, 0]]}
-def sparkle(t, x, y, r):
-    sh = [group([{"ty": "sh", "ks": static(star_path(r)), "nm": "star"}, fill("#FFFFFF")], "core"),
-          group([ell(r * 2.6, r * 2.6), fill("#FFD27A", 30)], "halo")]
-    add(layer(0, "sparkle", sh, ks(static([x, y, 0]),
-              anim([(t, [0, 0, 100]), (t + 6, [100, 100, 100]), (t + 13, [0, 0, 100])], 3),
-              anim([(t, [0]), (t + 13, [90])], 1, LIN)), ip=t, op=min(LOOP, t + 14)))
+# ---- gold dust drifting up through the whole loop (seamless)
+def gold_dust(count):
+    for n in range(count):
+        P = rng.choice([60, 90]); phase = rng.uniform(0, P)
+        x0, y0 = rng.uniform(6, W - 6), rng.uniform(30, 72); r = rng.uniform(0.9, 1.6); rise = rng.uniform(14, 24)
+        sway = rng.uniform(-4, 4)
+        start = phase - P
+        while start < LOOP:
+            pk = [(start, [x0, y0, 0]), (start + P, [x0 + sway, y0 - rise, 0])]
+            add(layer(0, "dust", [group([ell(r, r), fill(rng.choice([GOLD, IVORY]))], "d")],
+                      ks(anim(pk, 3, LIN, spatial=True),
+                         o=anim([(start, [0]), (start + P * 0.25, [70]), (start + P * 0.7, [70]), (start + P, [0])], 1, SMOOTH)),
+                      ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
+            start += P
 
-# ---------------------------------------------------------------- assemble (first added = top)
+# ---------------------------------------------------------------- assemble (first added = top-most)
 A_in, A_out, B_in, B_out = PH["A"]["in"], PH["A"]["out"], PH["B"]["in"], PH["B"]["out"]
-for t in [30, 42, 56, 70, 120, 134, 150, 160]:
-    sparkle(t, rng.choice([rng.uniform(70, 110), rng.uniform(265, 305)]), rng.uniform(6, 64), rng.uniform(3, 5))
 
-# Phrase A elements: phuljhari on both sides, diyas beside "Diwali"
-sparkler((40, 22), (-0.45, 1), A_in + 6, A_out, "phuljhari L")
-sparkler((335, 22), (0.45, 1), A_in + 10, A_out, "phuljhari R")
-diya((94, 62), A_in + 18, A_out, "diya A L", 0.9)
-diya((281, 62), A_in + 22, A_out, "diya A R", 0.9)
+# Phrase A: phuljhari flanking "Diwali"
+phuljhari((64, 47), (40, 70), A_in + 10, A_out, "phuljhari left")
+phuljhari((311, 47), (335, 70), A_in + 14, A_out, "phuljhari right")
+for i, (p, sz) in enumerate([((28, 18), 5), ((349, 14), 4.5), ((86, 62), 3.5), ((290, 63), 3.5)]):
+    twinkle(p, A_in + 16 + i * 3, A_out, sz, i * 4)
 
-# Phrase B elements: anar fountains in bottom corners, diyas beside "with"
-anar((28, 70), B_in + 6, B_out, "anar L")
-anar((347, 70), B_in + 10, B_out, "anar R")
-diya((112, 30), B_in + 4, B_out, "diya B L", 0.9)
-diya((263, 30), B_in + 8, B_out, "diya B R", 0.9)
+# Phrase B: diyas flanking "with"
+diya((92, 30), B_in + 4, B_out, "diya left")
+diya((283, 30), B_in + 8, B_out, "diya right")
+for i, (p, sz) in enumerate([((40, 14), 5), ((338, 12), 4.5), ((22, 52), 3.5), ((354, 50), 3.5)]):
+    twinkle(p, B_in + 14 + i * 3, B_out, sz, i * 4)
 
-idx = 0
 for key in ("A", "B"):
-    for text, base, style in PHRASES[key]:
-        for g in layout(yatra, text, SIZE, 0, base):
-            add(letter(idx, g, PH[key], style)); idx += 1
-    idx = 0
+    for line_no, (text, base, style) in enumerate(PHRASES[key]):
+        glyphs = layout(deco, text, SIZE, TRACK, base, override=OVR)
+        xs = [g["x"] for g in glyphs]
+        for g in glyphs:
+            add(letter(g, PH[key], style, line_no, min(xs), max(xs) - min(xs)))
 
-# warm glow behind everything (bottom-most), dips between phrases
-glow_t = tr(); glow_t["s"] = static([100, 30])
-glow = {"ty": "gr", "nm": "glow", "it": [ell(340, 340), radial("#FF9A3C", 170), glow_t]}
+gold_dust(18)
+
+# warm glow behind the type (bottom-most)
+glow_t = tr(); glow_t["s"] = static([100, 34])
+glow = {"ty": "gr", "nm": "glow", "it": [ell(360, 360), radial("#FF9A3C", 180), glow_t]}
 add(layer(0, "warm glow", [glow], ks(static([W / 2, H / 2, 0]),
-          o=anim([(0, [0]), (20, [50]), (A_out, [50]), (B_in - 4, [12]), (B_in + 16, [50]), (B_out, [50]), (LOOP, [0])], 1))))
+          o=anim([(0, [0]), (24, [38]), (A_out + 8, [38]), (B_in, [14]), (B_in + 20, [38]), (B_out + 8, [38]), (LOOP, [0])], 1, SMOOTH))))
 
 for n, l in enumerate(layers): l["ind"] = n + 1
 doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": "hellotunes-text-375x70",
        "ddd": 0, "assets": [], "layers": layers, "markers": []}
 out = os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json")
 with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
-print(f"{out}: {len(layers)} vector layers, {LOOP} frames @ {FPS}fps, {os.path.getsize(out) / 1e3:.0f} KB, text {SIZE}px Yatra One")
+print(f"{out}: {len(layers)} vector layers, {LOOP} frames @ {FPS}fps, {os.path.getsize(out) / 1e3:.0f} KB, text {SIZE}px Cinzel Decorative")
