@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021732';
+  const V = '202612021746';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');

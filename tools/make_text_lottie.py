@@ -180,6 +180,10 @@ THEMES = {
         "edge": "#03100B", "shadow": "#020806", "shadow_op": (55, 22),
         "palette": {"GOLD": "#FFD54A", "IVORY": "#FFF4DC", "EMBER": "#FF4D6D"},
         "particles": "pixels", "pixel": True,
+        "matrix": {"lead": (grotesk, 16, 2.4, 0.71), "key": (grotesk, 35, 0.8, 0.71), "lead_cell": 1.12,       # even strokes read cleanly as dot-matrix
+                   "lead_cols": ["#FF8FA3", "#FF6B85", "#FF4D6D"],
+                   "key_cols": ["#FFFFFF", "#FFF6DE", "#FFE9A8", "#FFD86B", "#F2C14E"]},
+        "lead_upper": True,
         "story": {"lead": (dmserif_i, 18, 0.5, 0.7), "key": (dmserif, 33, 0.3, 0.7), "sub": (grotesk, 7.5, 2.6, 0.71), "g1": 4, "g2": 6,
                   "sub_a": "MAKE THE SEASON SPARKLE", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#9BE7C4", "rule": "#2ED47A",
                   "comet": ("#FFFFFF", "#FFD54A", "#FF4D6D"), "spray": "pixel"},
@@ -814,6 +818,140 @@ def fit(face, text, size, track, maxw, ovr=None):
 def bounds(glyphs):
     return min(g["x"] - g["adv"] / 2 for g in glyphs), max(g["x"] + g["adv"] / 2 for g in glyphs)
 
+
+# ======================================================================== MATRIX text (Blinking Squares type)
+# Glyph outlines are rasterised onto a fine square grid; every lit square blinks on, twinkles, blinks off.
+MCELL, MSQ = 1.55, 1.12
+
+def _flatten(contour, gx, gy, steps=8):
+    v, i_, o = contour["v"], contour["i"], contour["o"]; n = len(v); pts = []
+    for j in range(n):
+        k = (j + 1) % n
+        p0 = (gx + v[j][0], gy + v[j][1]); p3 = (gx + v[k][0], gy + v[k][1])
+        p1 = (p0[0] + o[j][0], p0[1] + o[j][1]); p2 = (p3[0] + i_[k][0], p3[1] + i_[k][1])
+        for t in range(steps):
+            u = t / steps; a = (1 - u) ** 3; b = 3 * u * (1 - u) ** 2; c = 3 * u * u * (1 - u); d = u ** 3
+            pts.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return pts
+
+def _winding(polys, x, y):
+    w = 0
+    for poly in polys:
+        n = len(poly)
+        for j in range(n):
+            (x0, y0), (x1, y1) = poly[j], poly[(j + 1) % n]
+            if y0 <= y < y1 and (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0) > 0: w += 1
+            elif y1 <= y < y0 and (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0) < 0: w -= 1
+    return w
+
+def rasterize(glyphs, cell=None):
+    MCELL = cell or globals()["MCELL"]
+    cells = []
+    for g in glyphs:
+        polys = [_flatten(c, g["x"], g["y"]) for c in g["paths"]]
+        if not polys: continue
+        xs = [p[0] for pl in polys for p in pl]; ys = [p[1] for pl in polys for p in pl]
+        c0, c1 = int(min(xs) // MCELL), int(max(xs) // MCELL) + 1
+        r0, r1 = int(min(ys) // MCELL), int(max(ys) // MCELL) + 1
+        for r in range(r0, r1 + 1):
+            for c in range(c0, c1 + 1):
+                x, y = (c + 0.5) * MCELL, (r + 0.5) * MCELL
+                if _winding(polys, x, y) != 0: cells.append((x, y))
+    return cells
+
+def matrix_times(style, phase, x, y, bx0, bx1, by0, by1, r, two):
+    u = (x - bx0) / max(1, bx1 - bx0); v = (y - by0) / max(1, by1 - by0)
+    if phase == "A":
+        base, out = 6, (72 if two else 164)
+    else:
+        base, out = 96, 162
+    if style == "story":
+        if phase == "A": return 14 + r * 30, (wipe_t(x) if two else 164 + r * 8)
+        return wipe_t(x) + 1 + r * 7, 164 + r * 8
+    if style == "sweep":   on = base + u * 26 + r * 4;            off = out + u * 12 + r * 3
+    elif style == "rise":  on = base + (1 - v) * 14 + r * 12;     off = out + v * 8 + r * 4
+    elif style == "cascade": on = base + u * 30 + v * 7 + r * 2; off = out + u * 10 + (1 - v) * 4
+    elif style == "reveal": on = base + u * 24 + r * 1.2;         off = out + u * 8 + r * 2
+    else:                  on = base + r * 42;                    off = out + r * 12            # cinematic: slow random dissolve
+    return on, off
+
+def blink_keys(on, off, ph, peak=100):
+    on, off = round(on), round(off)
+    keys = [(0, [0]), (max(0, on - 1), [0]), (on, [peak]), (on + 2, [peak * 0.25]), (on + 3, [peak]), (on + 5, [peak * 0.55]), (on + 7, [peak])]
+    t = on + 14 + ph * 2
+    while t < off - 8:
+        keys += [(t, [peak * 0.72]), (t + 5, [peak])]; t += 20
+    keys += [(off, [peak]), (off + 2, [peak * 0.15]), (off + 3, [peak * 0.8]), (off + 5, [0])]
+    keys = sorted({k[0]: k for k in keys}.values(), key=lambda k: k[0])
+    return anim(keys, 1, LIN)
+
+def matrix_phrase(text, face, size, track, base, cols, phase, style, two, ovr=None, cell=MCELL):
+    glyphs = layout(face, text, size, track, base, override=ovr)
+    cells = rasterize(glyphs, cell)
+    sq = round(cell * MSQ / MCELL, 2)
+    if not cells: return
+    bx0 = min(c[0] for c in cells); bx1 = max(c[0] for c in cells); by0 = min(c[1] for c in cells); by1 = max(c[1] for c in cells)
+    groups = {}
+    for x, y in cells:
+        r = rng.random()
+        on, off = matrix_times(style, phase, x, y, bx0, bx1, by0, by1, r, two)
+        band = min(len(cols) - 1, int((y - by0) / max(1, by1 - by0 + 0.01) * len(cols)))
+        key = (int(on // 2 * 2), int(off // 2 * 2), band)      # 2-frame buckets keep the file light
+        groups.setdefault(key, []).append((x, y))
+    on_min = min(k[0] for k in groups); off_max = max(k[1] for k in groups)
+    # ghost grid (unlit squares) behind the letters
+    ghost = [{"ty": "rc", "p": static([round(x, 1), round(y, 1)]), "s": static([sq, sq]), "r": static(0)} for x, y in cells]
+    gk = [(max(0, on_min - 8), [0]), (on_min - 2, [14]), (off_max, [14]), (off_max + 6, [0])]
+    add_back.append(layer(0, f"ghost {text}", [group(ghost + [fill(cols[0])], "ghost")], ks(static([0, 0, 0]), o=anim(gk, 1, SMOOTH)),
+                          ip=max(0, int(on_min) - 9), op=min(LOOP, int(off_max) + 7)))
+    for i, ((on, off, band), pts) in enumerate(sorted(groups.items())):
+        shapes = [group([{"ty": "rc", "p": static([round(x, 1), round(y, 1)]), "s": static([sq, sq]), "r": static(0)} for x, y in pts] + [fill(cols[band])], "lit")]
+        add(layer(0, f"{text} {on}", shapes, ks(static([0, 0, 0]), o=blink_keys(on, off, i % 5)), ip=max(0, on - 2), op=min(LOOP, off + 6)))
+    # soft glow plate behind the key word while lit
+    return bx0, bx1, by0, by1
+
+add_back = []
+def build_matrix(theme_id, vid, phrases, style):
+    ST = TH["story"]; MX = TH["matrix"]
+    (lf, ls, lt, lc), (kf, ks_, kt, kc), (sf, ss, stt, sc) = MX["lead"], MX["key"], ST["sub"]
+    block = ls * lc + ST["g1"] + ks_ * kc + ST["g2"] + ss * sc
+    B1 = round(Y0 + (Y1 - Y0 - block) / 2 + ls * lc, 1)
+    B2 = round(B1 + ST["g1"] + ks_ * kc, 1)
+    B3 = round(B2 + ST["g2"] + ss * sc, 1)
+    two = len(phrases) == 2
+    add_back.clear()
+    edge_spray(ST["spray"], "left", 2, 166)
+    edge_spray(ST["spray"], "right", 6, 166)
+    if style == "story" and two:
+        comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
+    if style == "reveal":
+        light_bar(30, W - 30, B2 - ks_ * kc / 2, 40, 6, 26, "scan A")
+        if two: light_bar(30, W - 30, B2 - ks_ * kc / 2, 40, 96, 26, "scan B")
+    for pi, (lead, key, _orn) in enumerate(phrases):
+        phase = "A" if pi == 0 else "B"
+        if TH.get("lead_upper"): lead = lead.upper()
+        s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56)
+        matrix_phrase(lead, lf, s1, lt, B1, MX["lead_cols"], phase, style, two, cell=MX.get("lead_cell", MCELL))
+        matrix_phrase(key, kf, s2, kt, B2, MX["key_cols"], phase, style, two)
+        # vector sub-line + rules (small text stays crisp)
+        sub = ST["sub_a"] if phase == "A" else ST["sub_b"]
+        g3 = layout(sf, sub, fit(sf, sub, ss, stt, MAXW - 2 * 56), stt, B3)
+        t_in = (40 if style == "story" else 30) if phase == "A" else (WIPE1 + 6 if style == "story" else 124)
+        t_out = (WIPE0 + 4 if style == "story" else 76) if (phase == "A" and two) else 164
+        for g in g3:
+            add(layer(0, "sub", [group(path_items(g["paths"]) + [fill(ST["sub_col"])], "t")],
+                      ks(static([g["x"], g["y"], 0]), o=anim([(t_in, [0]), (t_in + 10, [100]), (t_out, [100]), (t_out + 6, [0])], 1, SMOOTH)),
+                      ip=int(t_in) - 1, op=min(LOOP, int(t_out) + 7)))
+        l3 = min(g["x"] - g["adv"] / 2 for g in g3); r3 = max(g["x"] + g["adv"] / 2 for g in g3); ry = B3 - ss * sc / 2
+        for side, x_in in (("L", l3 - 6), ("R", r3 + 6)):
+            path = line_path(0, 0, -26, 0) if side == "L" else line_path(0, 0, 26, 0)
+            add(layer(0, f"rule {side}", [group([sh(path), stroke(ST["rule"], 0.8)], "rule")],
+                      ks(static([x_in, ry, 0]), anim([(t_in + 4, [0, 100, 100]), (t_in + 18, [100, 100, 100]), (t_out, [100, 100, 100]), (t_out + 6, [0, 100, 100])], 3, [OUT_EASE, SMOOTH, IN_EASE]),
+                         o=anim([(t_in + 4, [0]), (t_in + 10, [100]), (t_out, [100]), (t_out + 6, [0])], 1, SMOOTH)),
+                      ip=int(t_in) + 3, op=min(LOOP, int(t_out) + 7)))
+    layers.extend(add_back)
+    particles(TH["particles"], 16)
+
 def _write(theme_id, vid, style):
     for n, l in enumerate(layers): l["ind"] = n + 1
     doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{theme_id}-{vid}-{style}",
@@ -828,6 +966,9 @@ def build(theme_id, vid, phrases, style):
     TH = THEMES[theme_id]
     GOLD, IVORY, EMBER = TH["palette"]["GOLD"], TH["palette"]["IVORY"], TH["palette"]["EMBER"]
     rng = random.Random(1102); layers.clear()
+    if TH.get("matrix"):
+        build_matrix(theme_id, vid, phrases, style)
+        return _write(theme_id, vid, style)
     if style == "story":
         build_story(theme_id, vid, phrases)
         return _write(theme_id, vid, style)
