@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hellotunes · 8-bit Diwali</title>
+<title>Hellotunes · HD Diwali header</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,9 +14,13 @@
   <div class="phone">
     <div class="screen" id="screen">
 
-      <!-- ===== 8-bit red header (375 x 342) ===== -->
+      <!-- ===== HD hi-bit header: BG layer 375 x 353 ===== -->
       <header class="hero">
-        <canvas id="heroBg" class="hero-bg" width="125" height="114" aria-hidden="true"></canvas>
+        <div class="layer layer-bg" aria-hidden="true">
+          <canvas id="heroBg" class="hero-bg live"></canvas>
+          <canvas id="heroGlow" class="hero-glow live"></canvas>
+          <div id="lottieBg" class="lottie"></div>
+        </div>
 
         <div class="status">
           <span class="time">9:41</span>
@@ -36,13 +40,23 @@
           </button>
         </nav>
 
-        <!-- 375 x 70 animated 8-bit banner (the "Json / Img" slot) -->
-        <canvas id="banner" class="banner" role="img" aria-label="Happy Diwali"></canvas>
+        <!-- TEXT layer 375 x 70 (the "Json / Img" slot) -->
+        <div class="layer layer-text" role="img" aria-label="Happy Diwali">
+          <canvas id="banner" class="banner live"></canvas>
+          <canvas id="bannerGlow" class="banner banner-glow live"></canvas>
+          <div id="lottieText" class="lottie"></div>
+        </div>
+
+        <div class="guide guide-bg" aria-hidden="true"><span>BG · 375×353</span></div>
+        <div class="guide guide-text" aria-hidden="true"><span>Text · 375×70</span></div>
 
         <ul class="picks">
-          <li><span class="px-frame"><img src="assets/pasoori.png" alt=""></span><span class="pick-title">Pasoori</span></li>
-          <li><span class="px-frame"><img src="assets/morni-banke.png" alt=""></span><span class="pick-title">Morni Banke</span></li>
-          <li><span class="px-frame"><img src="assets/blinding-lights.png" alt=""></span><span class="pick-title">Blinding Lights</span></li>
+          <li><span class="pick-art"><img src="assets/pasoori.png" alt=""></span><span class="pick-title">Pasoori</span></li>
+          <li><span class="pick-art"><img src="assets/morni-banke.png" alt=""></span><span class="pick-title">Morni Banke</span></li>
+          <li><span class="pick-art"><img src="assets/blinding-lights.png" alt=""></span><span class="pick-title">Blinding Lights</span></li>
+          <li><span class="pick-art"><img src="assets/tu-mil-gaya.jpg" alt=""></span><span class="pick-title">Tu Mil Gaya</span></li>
+          <li><span class="pick-art"><img src="assets/chandu-champion.jpg" alt=""></span><span class="pick-title">Chandu Champion</span></li>
+          <li><span class="pick-art"><img src="assets/war.jpg" alt=""></span><span class="pick-title">Ghungroo</span></li>
         </ul>
       </header>
 
@@ -79,7 +93,24 @@
       </section>
     </div>
   </div>
+
+  <aside class="panel" aria-label="Preview options">
+    <p class="panel-title">Preview</p>
+    <div class="seg" role="radiogroup" aria-label="Render source">
+      <button role="radio" aria-checked="true" data-mode="live">Live</button>
+      <button role="radio" aria-checked="false" data-mode="lottie">Lottie</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="linesToggle"><span class="track"></span>Preview lines</label>
+    <label class="switch"><input type="checkbox" id="pauseToggle"><span class="track"></span>Pause</label>
+    <div class="downloads">
+      <a href="lottie/hellotunes-text-375x70.json" download>Text Lottie · 375×70</a>
+      <a href="lottie/hellotunes-bg-375x353.json" download>BG Lottie · 375×353</a>
+    </div>
+    <p class="panel-note" id="lottieNote"></p>
+  </aside>
 </main>
-<script src="pixel.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<script src="hd.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

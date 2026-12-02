@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+</head><body>
+<!-- offscreen copies of the live layers -->
+<canvas id="heroBg"></canvas><canvas id="heroGlow"></canvas>
+<canvas id="banner"></canvas><canvas id="bannerGlow"></canvas>
+<pre id="out"></pre>
+<script>window.HT_EXPORT = true; window.HT_DPR = 2;</script>
+<script src="../hd.js"></script>
+<script>
+(async () => {
+  const FPS = 24, S = 2;
+  await HT.ready;
+  const frames = Math.round(HT.L / 1000 * FPS);
+  const layer = (lowId, glowId, w, h, fmt) => {
+    const out = document.createElement('canvas'); out.width = w * S; out.height = h * S;
+    const c = out.getContext('2d'); c.imageSmoothingEnabled = false;
+    const low = document.getElementById(lowId), glow = document.getElementById(glowId);
+    return () => {
+      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, out.width, out.height);
+      c.drawImage(low, 0, 0, low.width * S * 2, low.height * S * 2);   // art px = 2 CSS px
+      c.globalCompositeOperation = 'screen'; c.drawImage(glow, 0, 0);
+      return fmt === 'jpg' ? out.toDataURL('image/jpeg', 0.88) : out.toDataURL('image/png');
+    };
+  };
+  const grabBg = layer('heroBg', 'heroGlow', 375, 353, 'jpg');
+  const grabText = layer('banner', 'bannerGlow', 375, 70, 'png');
+  const bg = [], text = [];
+  for (let i = 0; i < frames; i++) { HT.renderAt(i * HT.L / frames); bg.push(grabBg()); text.push(grabText()); }
+  document.getElementById('out').textContent = JSON.stringify({ fps: FPS, frames, scale: S, bg, text });
+})();
+</script></body></html>
