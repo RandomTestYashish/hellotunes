@@ -21,13 +21,14 @@
       c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, out.width, out.height);
       c.drawImage(low, 0, 0, low.width * S * 2, low.height * S * 2);   // art px = 2 CSS px
       c.globalCompositeOperation = 'screen'; c.drawImage(glow, 0, 0);
-      return fmt === 'jpg' ? out.toDataURL('image/jpeg', 0.88) : out.toDataURL('image/png');
+      return fmt === 'jpg' ? out.toDataURL('image/jpeg', 0.92) : out.toDataURL('image/png');
     };
   };
   const grabBg = layer('heroBg', 'heroGlow', 375, 353, 'jpg');
   const grabText = layer('banner', 'bannerGlow', 375, 70, 'png');
-  const bg = [], text = [];
-  for (let i = 0; i < frames; i++) { HT.renderAt(i * HT.L / frames); bg.push(grabBg()); text.push(grabText()); }
+  const text = [];
+  for (let i = 0; i < frames; i++) { HT.renderAt(i * HT.L / frames); text.push(grabText()); }
+  const bg = [grabBg()];   // BG is static: one still frame held for the whole loop
   document.getElementById('out').textContent = JSON.stringify({ fps: FPS, frames, scale: S, bg, text });
 })();
 </script></body></html>

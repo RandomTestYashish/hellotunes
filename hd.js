@@ -3,7 +3,7 @@
    + full-resolution light layer (glow / bloom / sparkles):
      BG   375 x 353   (#heroBg + #heroGlow)
      TEXT 375 x 70    (#banner + #bannerGlow)
-   Everything is a pure function of t on a seamless 4 s loop, so the
+   BG is static. TEXT is a pure function of t on a seamless 4 s loop, so the
    live page and the exported Lottie files play the exact same frames. */
 (() => {
   const L = 4000;                                   // loop length (ms)
@@ -53,8 +53,8 @@
   const hg = setupGlow(document.getElementById('heroGlow'), HW, HH);
 
   const EDGE = 152, SC = 16;
-  // 375x70 text slot (CSS y 92..162): BG stays still here, only text elements animate
-  const BAND_Y = 92, BAND_H = 70, BLY = BAND_Y / P, BLH_ = BAND_H / P;
+  // 375x70 text slot (CSS y 92..162): keep stars out of it
+  const BLY = 92 / P, BLH_ = 70 / P;
   const scallopY = x => { const dx = ((x % SC) + SC) % SC - SC / 2; return EDGE + Math.sqrt(Math.max(0, (SC / 2) ** 2 - dx * dx)) * 0.85; };
 
   const base = document.createElement('canvas'); base.width = LW; base.height = LH;
@@ -101,102 +101,29 @@
     }
   });
   const stars = Array.from({ length: 34 }, () => ({ x: Math.round(rnd(2, LW - 2)), y: Math.round(rand() < 0.5 ? rnd(24, BLY - 2) : rnd(BLY + BLH_ + 2, 140)), ph: rnd(0, TAU), n: ri(1, 3) }));
-  const EMB_TOP = 30, EMB_RANGE = EDGE - EMB_TOP;
-  const embers = Array.from({ length: 26 }, () => ({ x0: rnd(0, LW), y0: rnd(0, EMB_RANGE), k: ri(1, 2), ph: rnd(0, TAU) }));
 
-  const PALETTES = [
-    ['255,250,230', '255,209,102', '224,122,31'], ['255,240,250', '255,143,177', '194,24,91'],
-    ['235,255,255', '142,240,255', '45,140,176'], ['250,255,235', '200,255,138', '76,154,42'],
-    ['255,245,255', '200,160,255', '110,60,190'],
-  ];
-  const RISE = 650, FR = 16.7, D = 0.985, GR = 0.018;
-  const bursts = [0, 1350, 2650].map((t0, i) => {
-    const ring = i === 1, n = 46;
-    return {
-      t0, x: [52, 132, 88][i], ty: [24, 20, 30][i], pal: PALETTES[[0, 1, 2][i]],
-      parts: Array.from({ length: n }, (_, j) => {
-        const a = (j / n) * TAU + rnd(-0.05, 0.05), sp = ring ? 1.25 : rnd(0.3, 1.35);
-        return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, max: rnd(55, 80), tw: rand() < 0.4 };
-      }),
-    };
-  });
-  const sumD = n => (1 - D ** n) / (1 - D);
-  const partPos = (b, p, n) => [b.x + p.vx * sumD(n), b.ty + p.vy * sumD(n) + GR / (1 - D) * (n - sumD(n))];
-  const col = (pal, k) => (k < 0.15 ? pal[0] : k < 0.6 ? pal[1] : pal[2]);
-  const nDrops = Math.ceil(LW / SC) + 1;
-
-  function drawBg(t) {
+  // BG is fully static: drawn once (lit lights, stars, glows) and never redrawn
+  let bgDrawn = false;
+  function drawBg() {
+    if (bgDrawn) return;
+    bgDrawn = true;
     g.drawImage(base, 0, 0);
     hg.clearRect(0, 0, HW, HH);
     hg.globalCompositeOperation = 'lighter';
-
-    stars.forEach(s => {
-      const a = 0.25 + 0.75 * Math.max(0, cyc(t, s.n, s.ph)) ** 3;
+    stars.forEach((s, i) => {
+      const a = i % 4 === 0 ? 1 : 0.35 + (i % 3) * 0.15;
       g.fillStyle = `rgba(255,236,190,${a})`; g.fillRect(s.x, s.y, 1, 1);
-      if (a > 0.8) sparkle(hg, s.x * P + 1, s.y * P + 1, 6 * a, a * 0.8);
+      if (a === 1) sparkle(hg, s.x * P + 1, s.y * P + 1, 5, 0.7);
     });
-    embers.forEach(e => {
-      const y = EDGE - ((e.y0 + EMB_RANGE * e.k * t / L) % EMB_RANGE);
-      const x = e.x0 + cyc(t, 1, e.ph) * 3;
-      const a = clamp((y - EMB_TOP) / 60, 0, 1) * 0.7;
-      g.fillStyle = `rgba(255,170,80,${a})`; g.fillRect(Math.round(x), Math.round(y), 1, 1);
-      glowDot(hg, x * P + 1, y * P + 1, 5, '255,150,60', a * 0.35);
-    });
-
-    bursts.forEach(b => {
-      const age = ((t - b.t0) % L + L) % L;
-      if (age < RISE) {                                   // rocket
-        const k = age / RISE, e = 1 - (1 - k) ** 2;
-        const ry = 120 + (b.ty - 120) * e, rx = b.x + cyc(t, 33) * 0.6;
-        for (let i = 1; i <= 7; i++) {
-          const kk = Math.max(0, (age - i * 22) / RISE), ee = 1 - (1 - kk) ** 2;
-          g.fillStyle = `rgba(255,210,140,${(1 - i / 8) * 0.7})`; g.fillRect(Math.round(b.x), Math.round(120 + (b.ty - 120) * ee), 1, 1);
-        }
-        g.fillStyle = '#FFF6DA'; g.fillRect(Math.round(rx), Math.round(ry), 1, 1);
-        glowDot(hg, rx * P + 1, ry * P + 1, 7, '255,220,160', 0.6);
-        return;
-      }
-      const n = (age - RISE) / FR;
-      if (n < 18) glowDot(hg, b.x * P, b.ty * P, 70, b.pal[1], (1 - n / 18) * 0.45);
-      b.parts.forEach(p => {
-        if (n >= p.max) return;
-        const k = n / p.max;
-        let a = 1 - k * k;
-        if (p.tw && k > 0.45) a *= Math.sin(n * 1.3) > 0 ? 1 : 0.15;
-        const c = col(b.pal, k);
-        const [x, y] = partPos(b, p, n);
-        if (y >= EDGE - 2) return;
-        for (let i = 5; i >= 1; i--) {
-          if (n - i < 0) continue;
-          const [tx, ty] = partPos(b, p, n - i);
-          g.fillStyle = `rgba(${c},${a * (1 - i / 6) * 0.5})`; g.fillRect(Math.round(tx), Math.round(ty), 1, 1);
-        }
-        g.fillStyle = `rgba(${c},${a})`; g.fillRect(Math.round(x), Math.round(y), 1, 1);
-        glowDot(hg, x * P + 1, y * P + 1, 6, b.pal[1], a * 0.55);
-      });
-    });
-
     g.fillStyle = 'rgba(120,64,24,.85)';
     strings.forEach(s => s.pts.forEach(([x, y]) => g.fillRect(x, y, 1, 1)));
-    bulbs.forEach(bl => {
-      const a = 0.35 + 0.65 * (0.5 + 0.5 * cyc(t, bl.n, bl.ph));
+    bulbs.forEach((bl, i) => {
+      const a = i % 3 === 0 ? 1 : 0.7;
       const rgb = bl.warm ? '255,214,130' : '255,246,220';
       g.fillStyle = `rgba(${rgb},${0.4 + a * 0.6})`; g.fillRect(bl.x, bl.y, 2, 2);
       g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(bl.x, bl.y, 1, 1);
       glowDot(hg, bl.x * P + 2, bl.y * P + 2, 9 + a * 8, '255,190,90', a * 0.65);
     });
-
-    const gx = (Math.floor(t / L * nDrops * 2) % nDrops) * SC;
-    glowDot(hg, gx * P, (scallopY(gx) + 7) * P, 9, '255,120,120', 0.55);
-    hg.globalCompositeOperation = 'source-over';
-
-    // freeze the BG inside the 375x70 text slot: restore static art, fade the light layer out
-    g.drawImage(base, 0, BLY, LW, BLH_, 0, BLY, LW, BLH_);
-    const F = 10, fm = hg.createLinearGradient(0, BAND_Y - F, 0, BAND_Y + BAND_H + F);
-    fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(F / (BAND_H + 2 * F), 'rgba(0,0,0,1)');
-    fm.addColorStop(1 - F / (BAND_H + 2 * F), 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
-    hg.globalCompositeOperation = 'destination-out';
-    hg.fillStyle = fm; hg.fillRect(0, BAND_Y - F, HW, BAND_H + 2 * F);
     hg.globalCompositeOperation = 'source-over';
   }
 
@@ -297,7 +224,7 @@
   }
 
   /* ===================== public + loop ===================== */
-  const renderAt = t => { t = ((t % L) + L) % L; drawBg(t); drawText(t); };
+  const renderAt = t => { t = ((t % L) + L) % L; drawBg(); drawText(t); };
   const ready = (document.fonts ? document.fonts.load('700 21px "Cinzel Decorative"').catch(() => {}) : Promise.resolve()).then(buildText);
   window.HT = { L, renderAt, ready, size: { bg: [HW, HH], text: [BW, BH] } };
 
