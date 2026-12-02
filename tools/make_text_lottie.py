@@ -549,13 +549,13 @@ def pixel_particles(count):
     for n in range(count):
         P = rng.choice([90, 180]); phase = rng.uniform(0, P)
         x0 = rng.uniform(X0 + 2, 96) if n % 2 else rng.uniform(W - 96, X1 - 2)
-        x0 = round(x0 / 4.4) * 4.4                              # snap to a 4.4 px grid
+        x0 = round(x0 / 3.6) * 3.6                              # snap to the 3.6 px grid
         y0, fall = rng.uniform(Y0 - 2, Y0 + 8), rng.uniform(40, 56)
-        sz = rng.choice([2.6, 3.2, 3.6]); c = rng.choice(cols)
+        sz = rng.choice([1.8, 2.2, 2.4]); c = rng.choice(cols)
         shape = [group([{"ty": "rc", "p": static([0, 0]), "s": static([sz, sz]), "r": static(0.4), "nm": "sq"}, fill(c)], "px")]
         start = phase - P
         while start < LOOP:
-            steps = 8; pk = [(start + P * i / steps, [x0 + (4.4 if i % 4 in (1, 2) else 0), y0 + fall * i / steps, 0]) for i in range(steps + 1)]
+            steps = 8; pk = [(start + P * i / steps, [x0 + (3.6 if i % 4 in (1, 2) else 0), y0 + fall * i / steps, 0]) for i in range(steps + 1)]
             blink = [(start + P * i / 12, [85 if i % 2 == 0 else 25]) for i in range(13)]
             blink[0] = (start, [0]); blink[-1] = (start + P, [0])
             add(layer(0, "pixel", shape, ks(anim(pk, 3, None, spatial=True, hold=True), o=anim(blink, 1, SMOOTH)),
@@ -645,7 +645,7 @@ def edge_spray(kind, side, t_in, t_out):
     items = []
     if kind == "pixel":
         PT = ["...S...", "..SSS..", "...G...", "..GGG..", ".GGLGG.", "..GGG..", ".GLGGG.", "GGGGGLG", "...T..."]
-        cell, sq = 4.4, 3.5
+        cell, sq = 3.2, 2.3                              # fine pixels to match the Pixel Aurora grid
         cols = {"S": "#FFD54A", "G": None, "L": "#FF4D6D", "T": "#8A5A2B"}
         byc = {}
         for r_, row in enumerate(PT):
@@ -687,7 +687,7 @@ def edge_spray(kind, side, t_in, t_out):
 def comet(y, cols, t0, t1):
     head, mid, tail = cols
     if TH.get("pixel"):
-        trail = [group([{"ty": "rc", "p": static([6 + i * 6.5, (i % 3 - 1) * 2.2]), "s": static([4.4 - i * 0.25, 4.4 - i * 0.25]), "r": static(0.5), "nm": "sq"},
+        trail = [group([{"ty": "rc", "p": static([5 + i * 4.6, (i % 3 - 1) * 1.6]), "s": static([3 - i * 0.15, 3 - i * 0.15]), "r": static(0.35), "nm": "sq"},
                         fill(mid if i < 4 else tail, max(10, 95 - i * 9))], f"t{i}") for i in range(11)]
     else:
         trail = [group([ell(7 - i * 0.5, 7 - i * 0.5, (6 + i * 7, math.sin(i) * 0.8)), fill(mid if i < 4 else tail, max(8, 90 - i * 10))], f"t{i}") for i in range(10)]
@@ -700,7 +700,7 @@ def comet(y, cols, t0, t1):
     for i in range(14):                                         # sparks left behind
         f = t0 + (t1 - t0) * i / 14; x = W + 40 - (W + 80) * i / 14
         r = rng.uniform(1.6, 3)
-        dot = {"ty": "rc", "p": static([0, 0]), "s": static([r * 1.3, r * 1.3]), "r": static(0.3), "nm": "sq"} if TH.get("pixel") else ell(r, r)
+        dot = {"ty": "rc", "p": static([0, 0]), "s": static([r * 0.9, r * 0.9]), "r": static(0.3), "nm": "sq"} if TH.get("pixel") else ell(r, r)
         add(layer(0, "spark", [group([dot, fill(rng.choice([head, mid]))], "s")],
                   ks(anim([(f, [x, y + rng.uniform(-3, 3), 0]), (f + 16, [x + rng.uniform(-6, 6), y + rng.uniform(4, 12), 0])], 3, OUT_EASE, spatial=True),
                      o=anim([(f, [100]), (f + 16, [0])], 1, SMOOTH)),
