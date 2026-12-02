@@ -2,15 +2,15 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021649';
+  const V = '202612021656';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
   const holder = $('lottieText'), festSel = $('festival'), styleSel = $('styleSel'), verSel = $('versionSel');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BG = {
-    diwali: { img: 'assets/bg-hd.jpg', lottie: 'lottie/hellotunes-bg-375x353.json' },
-    christmas: { img: 'assets/bg-christmas-hd.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
+    diwali: { img: 'assets/bg-diwali-beats.jpg', lottie: 'lottie/diwali/bg-375x353.json' },
+    christmas: { img: 'assets/bg-christmas-mixtape.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
   };
   let anim = null, manifest = null, content = null;
   const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'story' };
@@ -55,7 +55,7 @@
 
     body.classList.toggle('theme-christmas', fest.id === 'christmas');
     body.classList.toggle('theme-diwali', fest.id === 'diwali');
-    $('bgImg').src = BG[fest.id].img;
+    $('bgImg').src = `${BG[fest.id].img}?v=${V}`;
     renderContent(fest.id);
     document.querySelector('.layer-text').setAttribute('aria-label', ver.label.replace('→', '').replace(/\s+/g, ' '));
 

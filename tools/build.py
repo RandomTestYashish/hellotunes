@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build both header assets.
   1. BG  : tools/bg.html?theme=... rendered in headless Chrome -> HD JPG (1125x1059, 3x) + static BG Lottie
-           diwali: assets/bg-hd.jpg, lottie/hellotunes-bg-375x353.json
-           christmas: assets/bg-christmas-hd.jpg, lottie/christmas/bg-375x353.json
+           diwali "Diwali Beats": assets/bg-diwali-beats.jpg, lottie/diwali/bg-375x353.json
+           christmas "Holiday Mixtape": assets/bg-christmas-mixtape.jpg, lottie/christmas/bg-375x353.json
   2. COVERS: tools/covers.html?theme=... -> assets/covers/<festival>/<song-id>.jpg (from data/themes.json)
   3. TEXT: tools/make_text_lottie.py -> lottie/<festival>/<version>-<style>.json + lottie/manifest.json
 Usage (repo root):  python3 tools/build.py      # needs: python3 -m pip install fonttools
@@ -44,8 +44,8 @@ def build_covers(theme):
         with open(os.path.join(d, f"{cid}.jpg"), "wb") as f: f.write(base64.b64decode(uri.split(",", 1)[1]))
     print(f"{theme}: {len(covers)} covers -> assets/covers/{theme}/")
 
-build_bg("diwali", "assets/bg-hd.jpg", "lottie/hellotunes-bg-375x353.json")
-build_bg("christmas", "assets/bg-christmas-hd.jpg", "lottie/christmas/bg-375x353.json")
+build_bg("diwali", "assets/bg-diwali-beats.jpg", "lottie/diwali/bg-375x353.json")
+build_bg("christmas", "assets/bg-christmas-mixtape.jpg", "lottie/christmas/bg-375x353.json")
 build_covers("diwali")
 build_covers("christmas")
 

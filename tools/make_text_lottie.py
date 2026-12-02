@@ -130,14 +130,14 @@ THEMES = {
         "lead": {"face": plain, "size": 19, "track": 4.2, "cap": 0.7, "ovr": None},
         "key": {"face": deco, "size": 34, "track": 0.6, "cap": 0.72, "ovr": OVR},
         "gap": 6,
-        "foil": [(0, "#C23A78"), (0.45, "#8E1F55"), (1, "#5E0F38")],          # "Diya Dawn": rich plum on warm cream
-        "lead_fill": [(0, "#FF9A2E"), (1, "#D9600B")],
-        "edge": "#FFFFFF", "shadow": "#8A3A10", "shadow_op": (16, 8),
-        "palette": {"GOLD": "#F0A020", "IVORY": "#FFB347", "EMBER": "#E2650C"},
-        "particles": "petals",
+        "foil": [(0, "#FFF6C2"), (0.45, "#FFD23F"), (1, "#F59E0B")],          # "Diwali Beats": sunny gold on magenta sunset
+        "lead_fill": [(0, "#FFFFFF"), (1, "#FFD6E8")],
+        "edge": "#4A0E3A", "shadow": "#2A0530", "shadow_op": (45, 20),
+        "palette": {"GOLD": "#FFD23F", "IVORY": "#FFF6E0", "EMBER": "#FF8FB1"},
+        "particles": "notes", "note_cols": ["#FFD23F", "#FFF6E0", "#FF8FB1"],
         "story": {"lead": (plain, 15, 3.6, 0.7), "key": (deco, 30, 0.5, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
-                  "sub_a": "FESTIVAL OF LIGHTS", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#9A4A12", "rule": "#E08A2C",
-                  "comet": ("#FFFFFF", "#FFB347", "#E2364F"), "spray": "marigold"},
+                  "sub_a": "FESTIVAL OF LIGHTS", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#FFE6A8", "rule": "#FFD23F",
+                  "comet": ("#FFFFFF", "#FFD23F", "#FF5FA2"), "spray": "marigold"},
         "versions": [
             ("v1", "Celebrate Diwali → with Hellotunes", [("Celebrate", "Diwali", "kandil"), ("with", "Hellotunes", "diya")]),
             ("v2", "Happy Diwali → from Hellotunes", [("Happy", "Diwali", "diya"), ("from", "Hellotunes", "phuljhari")]),
@@ -152,13 +152,13 @@ THEMES = {
         "lead": {"face": italic, "size": 24, "track": 0.6, "cap": 0.66, "ovr": None},
         "key": {"face": playfair, "size": 37, "track": 0.4, "cap": 0.72, "ovr": None},
         "gap": 7,
-        "foil": [(0, "#F04E5E"), (0.5, "#C8203A"), (1, "#8E1026")],          # "Snow Day": candy red on icy sky
+        "foil": [(0, "#F04E5E"), (0.5, "#C8203A"), (1, "#8E1026")],          # "Holiday Mixtape": cherry red on mint
         "lead_fill": [(0, "#2F8A5E"), (1, "#17583A")],
-        "edge": "#FFFFFF", "shadow": "#1E4E7A", "shadow_op": (18, 9),
+        "edge": "#FFFFFF", "shadow": "#1F5A46", "shadow_op": (18, 9),
         "palette": {"GOLD": "#F2B33D", "IVORY": "#FFFFFF", "EMBER": "#D7263D"},
-        "particles": "snow",
+        "particles": "notes", "note_cols": ["#D7263D", "#1F6B47", "#F2B33D"],
         "story": {"lead": (italic, 18, 0.4, 0.66), "key": (playfair, 31, 0.4, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
-                  "sub_a": "THE SEASON OF JOY", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#1E5E7A", "rule": "#D7263D",
+                  "sub_a": "THE SEASON OF JOY", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#1F6B47", "rule": "#D7263D",
                   "comet": ("#FFFFFF", "#F2B33D", "#D7263D"), "spray": "holly"},
         "versions": [
             ("v1", "Merry Christmas → with Hellotunes", [("Merry", "Christmas", "tree"), ("with", "Hellotunes", "burst")]),
@@ -496,7 +496,33 @@ def sparkle_trail(x_from, x_to, yc, t0, dur, n=9):
                   ip=int(f), op=min(LOOP, int(f + 17))))
 
 # ---- particles: Diwali gold dust rises, Christmas snow falls (seamless over the loop)
+def note_particles(count):
+    cols = TH.get("note_cols", [GOLD, IVORY])
+    for n in range(count):
+        P = rng.choice([90, 180]); phase = rng.uniform(0, P)
+        x0 = rng.uniform(X0 + 4, 92) if n % 2 else rng.uniform(W - 92, X1 - 4)      # side zones only, keep the title clean
+        y0 = rng.uniform(Y1 - 6, Y1 + 4)
+        rise, sway, sc = rng.uniform(30, 50), rng.uniform(-6, 6), rng.uniform(0.55, 0.85)
+        c = rng.choice(cols); double = rng.random() < 0.3
+        head = [ell(3.4, 2.5, (0, 0))]
+        stem = {"ty": "rc", "p": static([1.5, -4.2]), "s": static([0.9, 8.4]), "r": static(0), "nm": "stem"}
+        shapes = [group(head + [stem] + ([ell(3.4, 2.5, (5.6, -1.2)), {"ty": "rc", "p": static([7.1, -5.4]), "s": static([0.9, 8.4]), "r": static(0), "nm": "stem2"},
+                                          {"ty": "rc", "p": static([4.3, -9.2]), "s": static([6.4, 1.5]), "r": static(0), "nm": "beam"}] if double else
+                                         [sh({"c": False, "v": [[1.9, -8.4], [4.6, -4.4]], "i": [[0, 0], [0.4, -2.2]], "o": [[2.6, 1], [0, 0]]}, "flag")]) + [fill(c)], "note")]
+        if not double: shapes.insert(0, group([sh({"c": False, "v": [[1.9, -8.4], [4.6, -4.4]], "i": [[0, 0], [0.4, -2.2]], "o": [[2.6, 1], [0, 0]]}, "flag"), stroke(c, 1.0)], "flag"))
+        start = phase - P
+        while start < LOOP:
+            pk = [(start, [x0, y0, 0]), (start + P / 2, [x0 + sway, y0 - rise / 2, 0]), (start + P, [x0 - sway * 0.5, y0 - rise, 0])]
+            add(layer(0, "note", shapes,
+                      ks(anim(pk, 3, SMOOTH, spatial=True), static([sc * 100, sc * 100, 100]),
+                         anim([(start, [-14]), (start + P / 2, [12]), (start + P, [-14])], 1, SMOOTH),
+                         anim([(start, [0]), (start + P * 0.2, [85]), (start + P * 0.7, [85]), (start + P, [0])], 1, SMOOTH)),
+                      ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
+            start += P
+
 def particles(kind, count):
+    if kind == "notes":
+        return note_particles(max(6, count // 2))
     for n in range(count):
         if kind == "petals": kind_ = "snow"
         P = rng.choice([60, 90]) if kind == "dust" else rng.choice([90, 180])

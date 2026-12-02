@@ -1,9 +1,9 @@
 {
  "diwali": {
   "label": "Diwali",
-  "concept": "Midnight Mandala",
-  "bg": "assets/bg-hd.jpg",
-  "bgLottie": "lottie/hellotunes-bg-375x353.json",
+  "concept": "Diwali Beats",
+  "bg": "assets/bg-diwali-beats.jpg",
+  "bgLottie": "lottie/diwali/bg-375x353.json",
   "picks": [
    {
     "id": "happy-diwali",
@@ -122,8 +122,8 @@
  },
  "christmas": {
   "label": "Christmas",
-  "concept": "Mid-century Noir",
-  "bg": "assets/bg-christmas-hd.jpg",
+  "concept": "Holiday Mixtape",
+  "bg": "assets/bg-christmas-mixtape.jpg",
   "bgLottie": "lottie/christmas/bg-375x353.json",
   "picks": [
    {
