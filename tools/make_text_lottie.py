@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Vector Lottie for the 375x70 text slot: "Celebrate Diwali / with Hellotunes"
-with a party animation (letter pop-in, shimmer, hops, confetti, sparkles).
+"""Vector Lottie for the 375x70 text slot. Two phrases take turns in one line:
+"Celebrate Diwali" pops in, hops, flies away, then "with Hellotunes" comes in.
+Party animation: letter pop-in, glint ripple, hop, confetti, sparkles.
 
 Needs fontTools:  python3 -m pip install fonttools
 Run from repo root: python3 tools/make_text_lottie.py
@@ -95,77 +96,61 @@ def ks(p, s=None, r=None, o=None, a=(0, 0, 0)):
     return {"o": o or static(100), "r": r or static(0), "p": p, "a": static(list(a)), "s": s or static([100, 100, 100])}
 
 # ---------------------------------------------------------------- build
-cinzel, poppins = Face("CinzelDecorative-Bold.ttf"), Face("Poppins-SemiBold.ttf")
-size1, track1 = 29, 0.6
-while cinzel.width("Celebrate Diwali", size1, track1) > 339: size1 -= 0.5
-L1 = layout(cinzel, "Celebrate Diwali", size1, track1, baseline=38)
-L2 = layout(poppins, "with Hellotunes", 13.5, 1.4, baseline=60)
-CAP = size1 * 0.72
+cinzel = Face("CinzelDecorative-Bold.ttf")
+
+# Two phrases take turns in the same spot:  "Celebrate Diwali"  ->  "with Hellotunes"
+# Text is 20% smaller than the previous 29px version.
+SIZE, TRACK = round(29 * 0.8, 1), 0.5           # 23.2px
+CAP = SIZE * 0.72
+BASE = round(H / 2 + CAP / 2, 1)                # optically centred in 70px
+A = layout(cinzel, "Celebrate Diwali", SIZE, TRACK, BASE)
+B = layout(cinzel, "with Hellotunes", SIZE, TRACK, BASE)
+
+GOLD = [(0, "#FFF6D6"), (0.35, "#FFD978"), (0.7, "#F2A93B"), (1, "#B8640F")]
+CREAM = [(0, "#FFFFFF"), (0.5, "#FFEFD2"), (1, "#E9C892")]
+
+# timeline (frames @30fps, 180 = 6s loop)
+PH = {
+    "A": {"in": 4,  "step": 1.8, "glint": 40, "hop": 52,  "out": 72},
+    "B": {"in": 94, "step": 1.8, "glint": 128, "hop": 140, "out": 166},
+}
 
 layers = []
 add = lambda l: layers.append(l)
 
-# timeline (frames)
-INTRO1, STEP1 = 4, 2.2          # line 1 pop-in
-INTRO2, STEP2 = 38, 1.3          # line 2 slide-in
-SHINE = (60, 86)                 # gold shimmer sweep
-HOPS = [92, 128]                 # party wave hops
-OUT = 166                        # outro start (loop resets at 180)
-
-GOLD = [(0, "#FFF6D6"), (0.35, "#FFD978"), (0.7, "#F2A93B"), (1, "#B8640F")]
-
-def letter1(i, g):
-    t0 = INTRO1 + i * STEP1
+def letter(i, g, ph, grad_stops):
+    t0 = ph["in"] + i * ph["step"]
     x, y = g["x"], g["y"]
-    rot0 = rng.choice([-1, 1]) * rng.uniform(12, 28)
-    # position: drop in from below, party hops, outro float
-    pk = [(t0, [x, y + 22, 0]), (t0 + 7, [x, y - 7, 0]), (t0 + 12, [x, y + 1.5, 0]), (t0 + 16, [x, y, 0])]
-    for h in HOPS:
-        th = h + i * 1.6
-        pk += [(th, [x, y, 0]), (th + 5, [x, y - 6, 0]), (th + 10, [x, y + 1, 0]), (th + 13, [x, y, 0])]
-    to = OUT + i * 0.6
-    pk += [(to, [x, y, 0]), (to + 9, [x, y - 10, 0])]
+    rot0 = rng.choice([-1, 1]) * rng.uniform(12, 26)
+    th, to = ph["hop"] + i * 1.4, ph["out"] + i * 0.7
+    pk = [(t0, [x, y + 18, 0]), (t0 + 7, [x, y - 6, 0]), (t0 + 12, [x, y + 1.2, 0]), (t0 + 16, [x, y, 0]),
+          (th, [x, y, 0]), (th + 5, [x, y - 5, 0]), (th + 10, [x, y + 0.8, 0]), (th + 13, [x, y, 0]),
+          (to, [x, y, 0]), (to + 9, [x, y - 16, 0])]
     sk = [(t0, [0, 0, 100]), (t0 + 7, [122, 122, 100]), (t0 + 12, [94, 94, 100]), (t0 + 16, [100, 100, 100]),
-          (to, [100, 100, 100]), (to + 9, [40, 40, 100])]
-    rk = [(t0, [rot0]), (t0 + 10, [-rot0 * 0.15]), (t0 + 16, [0]), (to, [0]), (to + 9, [rot0 * 0.5])]
-    ok = [(t0, [0]), (t0 + 4, [100]), (to, [100]), (to + 9, [0])]
-    adv = g["adv"]
-    # shine: a white glint ripples across the letters, left to right
-    ts = SHINE[0] + i * 1.5
+          (to, [100, 100, 100]), (to + 9, [55, 55, 100])]
+    rk = [(t0, [rot0]), (t0 + 10, [-rot0 * 0.15]), (t0 + 16, [0]), (to, [0]), (to + 9, [-rot0 * 0.6])]
+    ok = [(t0, [0]), (t0 + 4, [100]), (to, [100]), (to + 8, [0])]
+    tg = ph["glint"] + i * 1.5
     shine = {"ty": "fl", "c": static(rgb("#FFFFFF") + [1]), "r": 1, "nm": "shine",
-             "o": anim([(0, [0]), (ts, [0]), (ts + 3, [70]), (ts + 8, [0])], 1)}
+             "o": anim([(0, [0]), (tg, [0]), (tg + 3, [70]), (tg + 8, [0])], 1)}
     shapes = [
-        group(path_items(g["paths"]) + [grad([(0, "#FFFFFF"), (1, "#FFFFFF")], static([0, 0]), static([1, 0]),
-              opac=[[0, 0], [1, 0]])], "pad"),           # keeps bbox stable
         group(path_items(g["paths"]) + [shine], "shine"),
-        group(path_items(g["paths"]) + [stroke("#7A3A0A", 0.7), grad(GOLD, static([0, -CAP - 2]), static([0, 2]))], "gold"),
-        group(path_items(g["paths"]) + [fill("#2B0507", 75)], "shadow", p=(1.2, 2)),
-        group(path_items(g["paths"]) + [stroke("#FFB347", 5, 18)], "glow"),
+        group(path_items(g["paths"]) + [stroke("#7A3A0A", 0.6), grad(grad_stops, static([0, -CAP - 2]), static([0, 2]))], "fill"),
+        group(path_items(g["paths"]) + [fill("#2B0507", 75)], "shadow", p=(1, 1.7)),
+        group(path_items(g["paths"]) + [stroke("#FFB347", 4.2, 18)], "glow"),
     ]
-    shapes = shapes[1:]                                 # drop pad group
-    return layer(0, f"L1 {g['ch']}", shapes,
-                 ks(anim(pk, 3, spatial=True), anim(sk, 3), anim(rk, 1), anim(ok, 1)))
-
-def letter2(i, g, hello):
-    t0 = INTRO2 + i * STEP2
-    x, y = g["x"], g["y"]
-    to = OUT + 4
-    pk = [(t0, [x, y + 9, 0]), (t0 + 8, [x, y, 0]), (to, [x, y, 0]), (to + 8, [x, y + 6, 0])]
-    ok = [(t0, [0]), (t0 + 6, [100]), (to, [100]), (to + 8, [0])]
-    col = "#FFD166" if hello else "#FFE7C4"
-    shapes = [group(path_items(g["paths"]) + [fill(col)], "txt"),
-              group(path_items(g["paths"]) + [fill("#2B0507", 70)], "shadow", p=(0.8, 1.2))]
-    return layer(0, f"L2 {g['ch']}", shapes, ks(anim(pk, 3, spatial=True), o=anim(ok, 1)))
+    return layer(0, f"{g['ch']}", shapes, ks(anim(pk, 3, spatial=True), anim(sk, 3), anim(rk, 1), anim(ok, 1)),
+                 ip=max(0, int(t0) - 1), op=min(LOOP, int(to + 10)))
 
 # sparkles (top-most)
 def star_path(r):
     k = r * 0.18
     return {"c": True, "v": [[0, -r], [r, 0], [0, r], [-r, 0]],
             "i": [[-k, 0], [0, -k], [k, 0], [0, k]], "o": [[0, k], [-k, 0], [0, -k], [k, 0]]}
-SPARK_T = [30, 44, 58, 70, 84, 96, 108, 118, 132, 146, 156, 18, 64, 124]
+SPARK_T = [26, 38, 50, 60, 68, 112, 122, 132, 144, 152, 160, 46, 138]
 for n, t in enumerate(SPARK_T):
-    sx, sy = rng.uniform(14, W - 14), rng.choice([rng.uniform(5, 16), rng.uniform(44, 66)])
-    r = rng.uniform(3.5, 6.5)
+    sx, sy = rng.uniform(14, W - 14), rng.choice([rng.uniform(5, 15), rng.uniform(55, 66)])
+    r = rng.uniform(3, 5.5)
     sh = [group([{"ty": "sh", "ks": static(star_path(r)), "nm": "star"}, fill("#FFFFFF")], "core"),
           group([{"ty": "el", "p": static([0, 0]), "s": static([r * 2.6, r * 2.6]), "nm": "halo"}, fill("#FFD27A", 30)], "halo")]
     add(layer(0, f"sparkle {n}", sh, ks(static([sx, sy, 0]),
@@ -179,7 +164,7 @@ def confetti_burst(t0, origins, count):
         ox, oy, dirx = origins[n % len(origins)]
         ang = math.radians(rng.uniform(55, 85)); sp = rng.uniform(3.2, 5.2)
         vx, vy = dirx * math.cos(ang) * sp, -math.sin(ang) * sp
-        x, y = ox, oy; life = rng.randint(34, 48); pk, sk = [], []
+        x, y = ox, oy; life = rng.randint(34, 46); pk, sk = [], []
         spin = rng.uniform(-24, 24); flip = rng.uniform(0.25, 0.5)
         for f in range(0, life + 1, 2):
             pk.append((t0 + f, [round(x, 2), round(y, 2), 0]))
@@ -188,20 +173,18 @@ def confetti_burst(t0, origins, count):
                 vx *= 0.965; vy = vy * 0.965 + 0.16; x += vx; y += vy
         w, h = (rng.uniform(3, 4.5), rng.uniform(6, 8)) if rng.random() < 0.7 else (3.6, 3.6)
         shape = {"ty": "rc", "p": static([0, 0]), "s": static([w, h]), "r": static(1 if w != h else 1.8), "nm": "bit"}
-        c = rng.choice(CONF)
-        add(layer(0, "confetti", [group([shape, fill(c)], "c")],
+        add(layer(0, "confetti", [group([shape, fill(rng.choice(CONF))], "c")],
                   ks(anim(pk, 3, LIN, spatial=True), anim(sk, 3, LIN), anim([(t0, [0]), (t0 + life, [spin * life])], 1, LIN),
                      anim([(t0, [100]), (t0 + life - 8, [100]), (t0 + life, [0])], 1, LIN)),
-                  ip=t0, op=t0 + life))
+                  ip=t0, op=min(LOOP, t0 + life)))
 
-confetti_burst(INTRO1 + len(L1) * STEP1 + 4, [(8, 72, 1), (W - 8, 72, -1)], 40)
-confetti_burst(HOPS[1] - 4, [(W * 0.25, 74, 1), (W * 0.75, 74, -1), (8, 72, 1), (W - 8, 72, -1)], 32)
+confetti_burst(int(PH["A"]["in"] + len(A) * PH["A"]["step"]) + 2, [(8, 72, 1), (W - 8, 72, -1)], 36)
+confetti_burst(int(PH["B"]["in"] + len(B) * PH["B"]["step"]) + 2, [(W * 0.25, 74, 1), (W * 0.75, 74, -1), (8, 72, 1), (W - 8, 72, -1)], 36)
 
-for i, g in enumerate(L1): add(letter1(i, g))
-hello_start = len("with")                  # letters after "with" are Hellotunes
-for i, g in enumerate(L2): add(letter2(i, g, i >= hello_start))
+for i, g in enumerate(A): add(letter(i, g, PH["A"], GOLD))
+for i, g in enumerate(B): add(letter(i, g, PH["B"], CREAM if i < 4 else GOLD))   # "with" cream, "Hellotunes" gold
 
-# warm glow behind text (bottom-most)
+# warm glow behind text (bottom-most), breathes between the two phrases
 glow_t = tr(); glow_t["s"] = static([100, 22])
 glow = {"ty": "gr", "nm": "glow", "it": [
     {"ty": "el", "p": static([0, 0]), "s": static([320, 320]), "nm": "e"},
@@ -209,15 +192,12 @@ glow = {"ty": "gr", "nm": "glow", "it": [
      "h": static(0), "a": static(0),
      "g": {"p": 2, "k": static([0] + rgb("#FF9A3C") + [1] + rgb("#FF9A3C") + [0, 1, 1, 0])}},
     glow_t]}
-glow_ks = ks(static([W / 2, 32, 0]), anim([(0, [60, 60, 100]), (INTRO1 + 20, [100, 100, 100]), (OUT, [100, 100, 100]), (LOOP, [60, 60, 100])], 3),
-             o=anim([(0, [0]), (INTRO1 + 20, [45]), (90, [60]), (OUT, [45]), (LOOP, [0])], 1))
-gl = layer(0, "warm glow", [glow], glow_ks)
-gl["ef"] = []
-add(gl)
+add(layer(0, "warm glow", [glow], ks(static([W / 2, H / 2, 0]),
+          o=anim([(0, [0]), (24, [55]), (78, [55]), (92, [15]), (114, [55]), (166, [55]), (LOOP, [0])], 1))))
 
 for n, l in enumerate(layers): l["ind"] = n + 1
 doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": "hellotunes-text-375x70",
        "ddd": 0, "assets": [], "layers": layers, "markers": []}
 out = os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json")
 with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
-print(f"{out}: {len(layers)} vector layers, {LOOP} frames @ {FPS}fps, {os.path.getsize(out) / 1e3:.0f} KB, line1 {size1}px")
+print(f"{out}: {len(layers)} vector layers, {LOOP} frames @ {FPS}fps, {os.path.getsize(out) / 1e3:.0f} KB, text {SIZE}px")
