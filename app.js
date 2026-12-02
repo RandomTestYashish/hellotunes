@@ -12,7 +12,7 @@
   if (window.lottie) {
     anim = lottie.loadAnimation({
       container: document.getElementById('lottieText'), renderer: 'svg', loop: true, autoplay: !reduce,
-      path: 'lottie/hellotunes-text-375x70.json?v=202612021419',
+      path: 'lottie/hellotunes-text-375x70.json?v=202612021432',
       rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: false },
     });
     anim.addEventListener('DOMLoaded', () => { if (reduce) anim.goToAndStop(110, true); });
