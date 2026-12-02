@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<canvas id="c"></canvas><pre id="out"></pre>
+<script>
+/* Full-HD static Diwali background, 375 x 353 CSS px rendered at 3x (1125 x 1059).
+   The 375x70 text slot (y 92..162) is kept clear of stars. */
+const W = 375, H = 353, S = 3, TAU = Math.PI * 2;
+const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S;
+const g = cv.getContext('2d'); g.scale(S, S);
+let seed = 7; const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
+
+const EDGE = 316, SC = 32, DEPTH = 10;
+const scallopY = x => { const dx = ((x % SC) + SC) % SC - SC / 2; return EDGE + Math.sqrt(Math.max(0, (SC / 2) ** 2 - dx * dx)) / (SC / 2) * DEPTH; };
+
+// sky
+let gr = g.createLinearGradient(0, 0, 0, EDGE + 16);
+gr.addColorStop(0, '#1E0308'); gr.addColorStop(0.35, '#52080F'); gr.addColorStop(0.75, '#851512'); gr.addColorStop(1, '#A8261A');
+g.fillStyle = gr; g.fillRect(0, 0, W, H);
+gr = g.createRadialGradient(W / 2, 140, 20, W / 2, 140, 260);
+gr.addColorStop(0, 'rgba(255,140,60,.20)'); gr.addColorStop(1, 'rgba(255,140,60,0)');
+g.fillStyle = gr; g.fillRect(0, 0, W, H);
+
+// rangoli lattice
+g.lineWidth = 0.9; g.strokeStyle = 'rgba(255,190,110,.075)';
+for (let y = 56, row = 0; y < EDGE; y += 44, row++) for (let x = (row % 2) * 22; x < W + 44; x += 44) {
+  g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 18, y); g.lineTo(x, y + 18); g.lineTo(x - 18, y); g.closePath(); g.stroke();
+  g.beginPath(); g.arc(x, y, 7, 0, TAU); g.stroke();
+  g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fillStyle = 'rgba(255,200,120,.12)'; g.fill();
+  for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.beginPath(); g.arc(x + Math.cos(a) * 11, y + Math.sin(a) * 11, 0.9, 0, TAU); g.fill(); }
+}
+
+// soft bokeh
+for (let i = 0; i < 14; i++) {
+  const x = rnd(0, W), y = rnd(40, 300), r = rnd(10, 26);
+  const b = g.createRadialGradient(x, y, 0, x, y, r);
+  b.addColorStop(0, 'rgba(255,190,110,.10)'); b.addColorStop(1, 'rgba(255,190,110,0)');
+  g.fillStyle = b; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+}
+
+// stars (outside the text slot)
+const sparkle = (x, y, s, a) => {
+  g.save(); g.globalAlpha = a; g.translate(x, y);
+  const r = g.createRadialGradient(0, 0, 0, 0, 0, s);
+  r.addColorStop(0, '#fff'); r.addColorStop(0.4, 'rgba(255,226,150,.9)'); r.addColorStop(1, 'rgba(255,190,80,0)');
+  g.fillStyle = r; g.beginPath();
+  g.moveTo(0, -s); g.quadraticCurveTo(0, 0, s, 0); g.quadraticCurveTo(0, 0, 0, s); g.quadraticCurveTo(0, 0, -s, 0); g.quadraticCurveTo(0, 0, 0, -s); g.fill();
+  g.restore();
+};
+for (let i = 0; i < 26; i++) {
+  const x = rnd(8, W - 8), y = i % 2 ? rnd(46, 88) : rnd(166, 176);
+  if (i % 4 === 0) sparkle(x, y, rnd(4, 7), 0.85);
+  else { g.fillStyle = `rgba(255,236,190,${rnd(0.35, 0.8)})`; g.beginPath(); g.arc(x, y, rnd(0.6, 1.1), 0, TAU); g.fill(); }
+}
+
+// festival light strings
+const strings = [{ y0: 2, y1: 18, sag: 32 }, { y0: 28, y1: 0, sag: 26 }, { y0: -4, y1: 36, sag: 20 }];
+strings.forEach((s, si) => {
+  const pt = k => [k * (W + 16) - 8, s.y0 + (s.y1 - s.y0) * k + s.sag * 4 * k * (1 - k)];
+  g.beginPath(); for (let k = 0; k <= 1.0001; k += 0.01) { const [x, y] = pt(k); k ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.strokeStyle = 'rgba(70,30,12,.95)'; g.lineWidth = 1; g.stroke();
+  const n = 18 + si * 2;
+  for (let i = 0; i <= n; i++) {
+    const k = (i + 0.5 * (si % 2)) / n; if (k > 1) continue;
+    const [x, y0] = pt(k), y = y0 + 3.5;
+    const lit = (i + si) % 3 === 0 ? 1 : 0.75;
+    g.globalCompositeOperation = 'lighter';
+    const halo = g.createRadialGradient(x, y, 0, x, y, 16 * lit);
+    halo.addColorStop(0, `rgba(255,200,100,${0.55 * lit})`); halo.addColorStop(0.35, `rgba(255,170,70,${0.2 * lit})`); halo.addColorStop(1, 'rgba(255,170,70,0)');
+    g.fillStyle = halo; g.fillRect(x - 16, y - 16, 32, 32);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#5A3010'; g.fillRect(x - 0.9, y - 3.6, 1.8, 1.6);           // socket
+    const bulb = g.createRadialGradient(x - 0.6, y - 0.6, 0, x, y, 2.6);
+    bulb.addColorStop(0, '#FFFFFF'); bulb.addColorStop(0.5, '#FFF1BF'); bulb.addColorStop(1, '#F2B544');
+    g.fillStyle = bulb; g.beginPath(); g.ellipse(x, y, 2, 2.6, 0, 0, TAU); g.fill();
+  }
+});
+
+// white page + scalloped border
+const curve = off => { g.beginPath(); g.moveTo(0, scallopY(0) + off); for (let x = 0; x <= W; x += 0.5) g.lineTo(x, scallopY(x) + off); };
+curve(0); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fillStyle = '#fff'; g.fill();
+const gold = g.createLinearGradient(0, 0, W, 0);
+gold.addColorStop(0, '#C97A1E'); gold.addColorStop(0.5, '#FFD27A'); gold.addColorStop(1, '#C97A1E');
+g.strokeStyle = gold; g.lineWidth = 2.2; curve(-1.1); g.stroke();
+g.strokeStyle = 'rgba(255,210,122,.5)'; g.lineWidth = 1.1; curve(-6); g.stroke();
+for (let x = 0; x <= W + SC; x += SC) {
+  const y = scallopY(x) + 6;
+  const dg = g.createLinearGradient(0, y, 0, y + 12);
+  dg.addColorStop(0, '#A41C22'); dg.addColorStop(1, '#5E0A0F');
+  g.fillStyle = dg; g.beginPath();
+  g.moveTo(x, y); g.bezierCurveTo(x + 5.4, y + 5, x + 5.4, y + 12, x, y + 12); g.bezierCurveTo(x - 5.4, y + 12, x - 5.4, y + 5, x, y); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(x - 1.6, y + 6.5, 0.9, 1.6, -0.3, 0, TAU); g.fill();
+  const mx = x + SC / 2; g.fillStyle = '#8A1419'; g.beginPath(); g.arc(mx, scallopY(mx) + 9, 2, 0, TAU); g.fill();
+}
+document.getElementById('out').textContent = cv.toDataURL('image/jpeg', 0.93);
+</script></body></html>

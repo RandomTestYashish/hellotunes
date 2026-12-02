@@ -3,47 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hellotunes · HD Diwali header</title>
+<title>Hellotunes · Celebrate Diwali</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612021407">
+<link rel="stylesheet" href="style.css?v=202612021415">
 </head>
 <body>
 <main class="stage">
   <div class="phone">
     <div class="screen" id="screen">
 
-      <!-- ===== HD hi-bit header: BG layer 375 x 353 ===== -->
+      <!-- ===== Full-HD header: static BG 375 x 353 + vector Lottie text 375 x 70 ===== -->
       <header class="hero">
         <div class="layer layer-bg" aria-hidden="true">
-          <canvas id="heroBg" class="hero-bg live"></canvas>
-          <canvas id="heroGlow" class="hero-glow live"></canvas>
-          <div id="lottieBg" class="lottie"></div>
+          <img src="assets/bg-hd.jpg" alt="" width="375" height="353" class="bg-img">
         </div>
 
         <div class="status">
           <span class="time">9:41</span>
           <span class="status-icons" aria-hidden="true">
-            <svg width="18" height="11" viewBox="0 0 18 11" shape-rendering="crispEdges"><rect x="0" y="7" width="3" height="4" fill="#fff"/><rect x="5" y="5" width="3" height="6" fill="#fff"/><rect x="10" y="2" width="3" height="9" fill="#fff"/><rect x="15" y="0" width="3" height="11" fill="#fff"/></svg>
-            <svg width="16" height="11" viewBox="0 0 16 11" shape-rendering="crispEdges"><rect x="0" y="2" width="2" height="2" fill="#fff"/><rect x="2" y="0" width="12" height="2" fill="#fff"/><rect x="14" y="2" width="2" height="2" fill="#fff"/><rect x="3" y="5" width="2" height="2" fill="#fff"/><rect x="5" y="3" width="6" height="2" fill="#fff"/><rect x="11" y="5" width="2" height="2" fill="#fff"/><rect x="6" y="8" width="4" height="3" fill="#fff"/></svg>
-            <svg width="26" height="12" viewBox="0 0 26 12" shape-rendering="crispEdges"><rect x="0.5" y="0.5" width="22" height="11" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="19" height="8" fill="#fff"/><rect x="23" y="4" width="2" height="4" fill="#fff" fill-opacity=".5"/></svg>
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.6c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 8 1 9.6 9.6 0 0 0 1.2 3.8l1.1 1.1A8 8 0 0 1 8 2.6zm0 3.3c1.3 0 2.5.5 3.4 1.3l1.1-1.1A6.4 6.4 0 0 0 8 4.3c-1.7 0-3.3.7-4.5 1.8l1.1 1.1c.9-.8 2.1-1.3 3.4-1.3zM8 9.2l2.3-2.3a3.3 3.3 0 0 0-4.6 0L8 9.2z" fill="#fff"/></svg>
+            <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#fff"/><path d="M24 4v4a2 2 0 0 0 0-4z" fill="#fff" fill-opacity=".45"/></svg>
           </span>
         </div>
 
         <nav class="nav">
           <button class="px-btn back" aria-label="Back">
-            <svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 1h1v1H4zM3 2h1v1H3zM2 3h1v2H2zM3 5h1v1H3zM4 6h1v1H4z"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <button class="px-btn search" aria-label="Search">
-            <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12.2 12.2L16 16" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
         </nav>
 
         <!-- TEXT layer 375 x 70 (the "Json / Img" slot) -->
-        <div class="layer layer-text" role="img" aria-label="Happy Diwali">
-          <canvas id="banner" class="banner live"></canvas>
-          <canvas id="bannerGlow" class="banner banner-glow live"></canvas>
+        <div class="layer layer-text" role="img" aria-label="Celebrate Diwali with Hellotunes">
           <div id="lottieText" class="lottie"></div>
         </div>
 
@@ -96,21 +92,17 @@
 
   <aside class="panel" aria-label="Preview options">
     <p class="panel-title">Preview</p>
-    <div class="seg" role="radiogroup" aria-label="Render source">
-      <button role="radio" aria-checked="true" data-mode="live">Live</button>
-      <button role="radio" aria-checked="false" data-mode="lottie">Lottie</button>
-    </div>
+    <button class="replay" id="replay">↺ Replay animation</button>
     <label class="switch"><input type="checkbox" id="linesToggle"><span class="track"></span>Preview lines</label>
     <label class="switch"><input type="checkbox" id="pauseToggle"><span class="track"></span>Pause</label>
     <div class="downloads">
       <a href="lottie/hellotunes-text-375x70.json" download>Text Lottie · 375×70</a>
       <a href="lottie/hellotunes-bg-375x353.json" download>BG Lottie · 375×353</a>
     </div>
-    <p class="panel-note" id="lottieNote"></p>
+    <p class="panel-note" id="lottieNote">Text is a vector Lottie (sharp at any size). BG is a static HD image.</p>
   </aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
-<script src="hd.js?v=202612021407"></script>
-<script src="app.js?v=202612021407"></script>
+<script src="app.js?v=202612021415"></script>
 </body>
 </html>
