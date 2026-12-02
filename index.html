@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612021627">
+<link rel="stylesheet" href="style.css?v=202612021628">
 </head>
 <body>
 <main class="stage">
@@ -96,12 +96,12 @@
     <label class="field">Festival
       <select id="festival" aria-label="Festival"></select>
     </label>
-    <fieldset class="styles" id="styles">
-      <legend>Animation style</legend>
-    </fieldset>
-    <fieldset class="versions" id="versions">
-      <legend>Text version</legend>
-    </fieldset>
+    <label class="field">Animation style
+      <select id="styleSel" aria-label="Animation style"></select>
+    </label>
+    <label class="field">Text version
+      <select id="versionSel" aria-label="Text version"></select>
+    </label>
     <button class="replay" id="replay"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay animation</button>
     <label class="switch"><input type="checkbox" id="linesToggle"><span class="track"></span>Preview lines</label>
     <label class="switch"><input type="checkbox" id="pauseToggle"><span class="track"></span>Pause</label>
@@ -118,6 +118,6 @@
   </aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
-<script src="app.js?v=202612021627"></script>
+<script src="app.js?v=202612021628"></script>
 </body>
 </html>

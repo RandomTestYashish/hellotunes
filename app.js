@@ -2,11 +2,11 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021627';
+  const V = '202612021628';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
-  const holder = $('lottieText'), festSel = $('festival'), styleBox = $('styles'), verBox = $('versions');
+  const holder = $('lottieText'), festSel = $('festival'), styleSel = $('styleSel'), verSel = $('versionSel');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BG = {
     diwali: { img: 'assets/bg-hd.jpg', lottie: 'lottie/hellotunes-bg-375x353.json' },
@@ -15,6 +15,12 @@
   let anim = null, manifest = null, content = null;
   const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'sweep' };
 
+  // keep the 375x812 phone fully visible: scale down on short windows (desktop fixed layout)
+  const fit = () => {
+    const sc = Math.min(1, (window.innerHeight - 40) / 836);
+    document.documentElement.style.setProperty('--phone-scale', sc.toFixed(3));
+  };
+  fit(); addEventListener('resize', fit);
   const toggle = $('panelToggle'), panel = $('panel');
   toggle.addEventListener('click', () => {
     const open = panel.classList.toggle('open');
@@ -93,9 +99,14 @@
     body.dataset.content = id;
   };
 
+  const fillSelect = (sel, items, current, label = it => it.label) => {
+    sel.replaceChildren(...items.map(it => { const o = document.createElement('option'); o.value = it.id; o.textContent = label(it); return o; }));
+    sel.value = items.some(it => it.id === current) ? current : items[0].id;
+  };
   const renderLists = () => {
     const fest = manifest.festivals.find(f => f.id === state.fest) || manifest.festivals[0];
-    radio(verBox, 'textver', fest.versions, state.text, id => { state.text = id; play(); }, 'ver');
+    fillSelect(verSel, fest.versions, state.text, v => `${v.id.toUpperCase()} · ${v.label}`);
+    state.text = verSel.value;
   };
 
   Promise.all([fetch(`lottie/manifest.json?v=${V}`).then(r => r.json()), fetch(`data/themes.json?v=${V}`).then(r => r.json())]).then(([m, c]) => {
@@ -104,7 +115,9 @@
     festSel.value = m.festivals.some(f => f.id === state.fest) ? state.fest : m.festivals[0].id;
     state.fest = festSel.value;
     festSel.addEventListener('change', () => { state.fest = festSel.value; state.text = 'v1'; renderLists(); play(); });
-    radio(styleBox, 'style', m.styles, state.style, id => { state.style = id; play(); }, 'chip');
+    fillSelect(styleSel, m.styles, state.style); state.style = styleSel.value;
+    styleSel.addEventListener('change', () => { state.style = styleSel.value; play(); });
+    verSel.addEventListener('change', () => { state.text = verSel.value; play(); });
     renderLists(); play();
   }).catch(() => { note.textContent = 'Could not load the festival list.'; });
 

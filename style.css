@@ -123,3 +123,14 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
 .rail strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;line-height:18px}
 .rail span{font-size:12px;color:#6b6b6b;line-height:18px}
 
+
+/* ---------- desktop: phone fixed in the centre, panel fixed on the right ---------- */
+@media (min-width:1100px){
+  .stage{display:block;min-height:100vh;padding:0}
+  .phone{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--phone-scale,1));transform-origin:center}
+  .panel{position:fixed;right:28px;top:50%;transform:translateY(-50%);width:288px;max-height:calc(100vh - 40px);overflow:auto;scrollbar-width:thin}
+}
+/* tablet widths: keep phone + panel side by side, panel sticks while scrolling */
+@media (min-width:761px) and (max-width:1099px){
+  .panel{position:sticky;top:20px;align-self:start}
+}
