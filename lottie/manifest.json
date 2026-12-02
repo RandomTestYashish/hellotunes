@@ -1,6 +1,10 @@
 {
  "styles": [
   {
+   "id": "story",
+   "label": "Story · comet wipe"
+  },
+  {
    "id": "sweep",
    "label": "Side sweep"
   },

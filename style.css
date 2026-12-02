@@ -134,3 +134,12 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
 @media (min-width:761px) and (max-width:1099px){
   .panel{position:sticky;top:20px;align-self:start}
 }
+
+/* ---------- content takes the festival tint (benchmark: cards follow the banner theme) ---------- */
+.screen,.manage,.see{transition:background-color .4s ease,border-color .4s ease,color .4s ease}
+body.theme-diwali .screen{background:#F7F6FD}
+body.theme-diwali .manage{background:#EFECFC;border-color:#DCD6F6}
+body.theme-diwali .see{color:#4B3FB5}
+body.theme-christmas .screen{background:#F3F8F6}
+body.theme-christmas .manage{background:#E6F1ED;border-color:#C9E1D9}
+body.theme-christmas .see{color:#1D5A57}

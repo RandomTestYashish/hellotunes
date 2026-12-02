@@ -76,6 +76,8 @@ def ease(n, ox=0.33, oy=0.0, ix=0.67, iy=1.0):
 def anim(keys, n, easing=None, spatial=False, hold=False):
     """keys: list of (frame, value list). easing: per-segment tuple or None (smooth). hold: step keys."""
     keys = sorted(keys, key=lambda k: k[0]); out = []
+    if len(keys) == 1:
+        return {"a": 0, "k": keys[0][1] if len(keys[0][1]) > 1 else keys[0][1][0]}
     for j, (t, v) in enumerate(keys):
         k = {"t": round(t, 3), "s": v}
         if hold and j < len(keys) - 1:
@@ -132,6 +134,9 @@ THEMES = {
         "lead_fill": [(0, "#FFFFFF"), (0.6, "#F6E9FF"), (1, "#D8C6F0")],
         "edge": "#1A1446", "shadow": "#03041A",
         "particles": "dust",
+        "story": {"lead": (plain, 15, 3.6, 0.7), "key": (deco, 30, 0.5, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
+                  "sub_a": "FESTIVAL OF LIGHTS", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#F3CF78", "rule": "#E2B45C",
+                  "comet": ("#FFF4D6", "#FFB347", "#FF6A13"), "spray": "marigold"},
         "versions": [
             ("v1", "Celebrate Diwali → with Hellotunes", [("Celebrate", "Diwali", "kandil"), ("with", "Hellotunes", "diya")]),
             ("v2", "Happy Diwali → from Hellotunes", [("Happy", "Diwali", "diya"), ("from", "Hellotunes", "phuljhari")]),
@@ -150,6 +155,9 @@ THEMES = {
         "lead_fill": [(0, "#FFFFFF"), (0.6, "#FFE6DC"), (1, "#F3B6A2")],
         "edge": "#06141C", "shadow": "#01070B",
         "particles": "snow",
+        "story": {"lead": (italic, 18, 0.4, 0.66), "key": (playfair, 31, 0.4, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
+                  "sub_a": "THE SEASON OF JOY", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#EBD6A6", "rule": "#D9BC7A",
+                  "comet": ("#FFFFFF", "#F1DEAE", "#7FD6C2"), "spray": "holly"},
         "versions": [
             ("v1", "Merry Christmas → with Hellotunes", [("Merry", "Christmas", "tree"), ("with", "Hellotunes", "burst")]),
             ("v2", "Season’s Greetings → from Hellotunes", [("Season’s", "Greetings", "burst"), ("from", "Hellotunes", "bauble")]),
@@ -160,6 +168,7 @@ THEMES = {
     },
 }
 STYLES = [
+    ("story", "Story · comet wipe"),
     ("sweep", "Side sweep"),
     ("rise", "Rise & shimmer"),
     ("cascade", "Cascade drop"),
@@ -525,6 +534,182 @@ def snowflake(pos, size, t_in, t_out, phase):
                  o=anim([(t_in, [0]), (t_in + 16, [80]), (t_out, [80]), (t_out + 12, [0])], 1, SMOOTH)),
               ip=t_in, op=min(LOOP, t_out + 13)))
 
+
+# ======================================================================== STORY style (benchmark-inspired)
+# edge sprays grow in -> 3-tier lockup reveals in random letter order, rules draw from centre ->
+# comet sweeps right-to-left wiping phrase A and revealing phrase B -> sprays retract for the loop.
+WIPE0, WIPE1 = 96, 118
+def wipe_t(x):
+    return WIPE0 + (W + 40 - x) / (W + 80) * (WIPE1 - WIPE0)
+
+def leaf(pos, L_, w, ang, cols):
+    lens = {"c": True, "v": [[0, 0], [L_, 0]], "o": [[L_ * .35, -w], [-L_ * .35, w]], "i": [[L_ * .35, w], [-L_ * .35, -w]]}
+    g_ = group([sh(lens), grad([(0, cols[0]), (1, cols[1])], static([0, 0]), static([L_, 0])),
+                sh(line_path(1, 0, L_ - 1, 0), "vein"), stroke(cols[2], 0.4, 70)], "leaf", p=pos)
+    g_["it"][-1]["r"] = static(ang); return g_
+
+def marigold(pos, r):
+    petals = [ell(r * .7, r * .7, (math.cos(a) * r * .72, math.sin(a) * r * .72)) for a in [j * math.tau / 10 for j in range(10)]]
+    return group([group([ell(r * .55, r * .55), fill("#9A4A06")], "eye"),
+                  group([ell(r * 1.2, r * 1.2), fill("#FFC24A")], "inner"),
+                  group(petals + [ell(r * 1.6, r * 1.6)] + [grad([(0, "#FFB13B"), (1, "#E2650C")], static([0, -r]), static([0, r]))], "petals")],
+                 "marigold", p=pos)
+
+def holly_leaf(pos, s_, ang):
+    pts = [[0, 0], [3, -3.2], [6, -1.6], [9, -4], [12, -1.8], [15, -3.6], [18, 0], [15, 3.6], [12, 1.8], [9, 4], [6, 1.6], [3, 3.2]]
+    pts = [[x * s_, y * s_] for x, y in pts]
+    g_ = group([sh({"c": True, "v": pts, "i": [[0, 0]] * 12, "o": [[0, 0]] * 12}),
+                grad([(0, "#2F8A5E"), (1, "#0F4A33")], static([0, 0]), static([18 * s_, 0])),
+                sh(line_path(0, 0, 18 * s_, 0), "vein"), stroke("#8FD0A8", 0.4, 60)], "holly", p=pos)
+    g_["it"][-1]["r"] = static(ang); return g_
+
+def edge_spray(kind, side, t_in, t_out):
+    """benchmark 'tulips': decoration grows in from the left/right edge and sways."""
+    m = 1 if side == "left" else -1
+    base = (X0 - 2, Y1 + 1) if side == "left" else (X1 + 2, Y1 + 1)
+    stem = {"c": False, "v": [[0, 0], [16, -22], [30, -40]], "i": [[0, 0], [-6, 8], [-4, 8]], "o": [[6, -6], [6, -8], [0, 0]]}
+    items = []
+    if kind == "marigold":
+        items += [marigold((30, -40), 6.2), marigold((15, -22), 5.2), marigold((36, -17), 4.4), marigold((5, -33), 3.6)]
+        items += [leaf((4, -6), 15, 5, -70, ("#3FA66A", "#14522F", "#B6E8C6")), leaf((19, -27), 14, 4.5, -20, ("#3FA66A", "#14522F", "#B6E8C6")),
+                  leaf((24, -8), 13, 4, 15, ("#2E8A57", "#0F4126", "#B6E8C6"))]
+        items.append(group([sh(stem), stroke("#2E6B3E", 1.4)], "stem"))
+    else:
+        needles, needles2 = [], []
+        for j in range(11):                                   # soft fir branch: varied, swept-back needles
+            k_ = 0.08 + 0.9 * j / 10; x = 30 * k_; y = -40 * k_ + 6 * math.sin(k_ * 3)
+            ln = 4.2 * (1 - 0.45 * k_) + rng.uniform(-0.6, 0.6)
+            for sgn in (1, -1):
+                (needles if j % 2 else needles2).append(sh(line_path(x, y, x + sgn * ln * 0.75 - ln * 0.45, y + ln * 0.55 + sgn * ln * 0.35)))
+        items.append(group([sh(stem)] + [stroke("#3A2A1A", 1.1)], "twig"))
+        items.append(group(needles + [stroke("#2E7A5E", 0.9, 90)], "pine a"))
+        items.append(group(needles2 + [stroke("#1C5A45", 0.9, 90)], "pine b"))
+        items += [holly_leaf((10, -18), 1.15, -40), holly_leaf((18, -24), 1.0, 25), holly_leaf((4, -8), 0.9, -80)]
+        items += [group([ell(5.4, 5.4, p), grad([(0, "#E0566E"), (1, "#6E0A1E")], static([p[0] - 1.5, p[1] - 1.5]), static([p[0] + 2.5, p[1] + 2.5]))], "berry")
+                  for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
+        items += [group([ell(1.2, 1.2, (p[0] - 0.9, p[1] - 0.9)), fill("#FFFFFF", 80)], "glint") for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
+    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m)
+    rot = {"a": 1, "k": [{"t": t_in, "s": [-35 * m], **ease(1, *OUT_EASE)}, {"t": t_in + 22, "s": [0]}]} if False else None
+    sk = anim([(t_in, [0, 0, 100]), (t_in + 14, [108 * m, 108, 100]), (t_in + 22, [100 * m, 100, 100]),
+               (t_out, [100 * m, 100, 100]), (t_out + 10, [0, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
+    add(layer(0, f"{kind} {side}", items, ks(static([base[0], base[1], 0]), sk, sway), ip=t_in, op=min(LOOP, t_out + 11)))
+
+def comet(y, cols, t0, t1):
+    head, mid, tail = cols
+    trail = [group([ell(7 - i * 0.5, 7 - i * 0.5, (6 + i * 7, math.sin(i) * 0.8)), fill(mid if i < 4 else tail, max(8, 90 - i * 10))], f"t{i}") for i in range(10)]
+    core = [group([ell(4.2, 4.2), fill(head)], "core"), group([ell(26, 26), radial(mid, 13, 0.85)], "glow"),
+            group([ell(70, 14, (24, 0)), radial(mid, 35, 0.35)], "streak")]
+    add(layer(0, "comet", core + trail,
+              ks(anim([(t0, [W + 40, y + 6, 0]), (t0 + (t1 - t0) / 2, [W / 2, y - 2, 0]), (t1, [-40, y + 4, 0])], 3, [SMOOTH, SMOOTH], spatial=True),
+                 o=anim([(t0, [0]), (t0 + 2, [100]), (t1 - 2, [100]), (t1, [0])], 1, LIN)),
+              ip=t0, op=t1 + 1))
+    for i in range(14):                                         # sparks left behind
+        f = t0 + (t1 - t0) * i / 14; x = W + 40 - (W + 80) * i / 14
+        r = rng.uniform(1.6, 3)
+        add(layer(0, "spark", [group([ell(r, r), fill(rng.choice([head, mid]))], "s")],
+                  ks(anim([(f, [x, y + rng.uniform(-3, 3), 0]), (f + 16, [x + rng.uniform(-6, 6), y + rng.uniform(4, 12), 0])], 3, OUT_EASE, spatial=True),
+                     o=anim([(f, [100]), (f + 16, [0])], 1, SMOOTH)),
+                  ip=int(f), op=min(LOOP, int(f + 17))))
+
+def foil_letter(g, fills, size, cap_r, pk, sk, ok, pe, se, oe, shine_keys, ip, op, rk=None):
+    cap = size * cap_r
+    sk_ = sorted(shine_keys, key=lambda kv: kv[0])
+    shine_o = anim(sk_, 1, SMOOTH) if len(sk_) > 1 else static(0)      # 1-key animated props break lottie-web
+    shine = {"ty": "fl", "c": static(rgb("#FFFFFF") + [1]), "r": 1, "nm": "shimmer", "o": shine_o}
+    shapes = [
+        group(path_items(g["paths"]) + [shine], "shimmer"),
+        group(path_items(g["paths"]) + [grad(fills, static([0, -cap - 1]), static([0, 1]))], "foil"),
+        group(path_items(g["paths"]) + [stroke(TH["edge"], 0.5, 75)], "edge"),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], 55)], "shadow near", p=(0, 1.0)),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], 20)], "shadow soft", p=(0, 2.2)),
+    ]
+    return layer(0, g["ch"], shapes, ks(anim(pk, 3, pe, spatial=True), anim(sk, 3, se), rk, anim(ok, 1, oe)), ip=max(0, int(ip)), op=min(LOOP, int(op)))
+
+def build_story(theme_id, vid, phrases):
+    ST = TH["story"]
+    (lf, ls, lt, lc), (kf, ks_, kt, kc), (sf, ss, stt, sc) = ST["lead"], ST["key"], ST["sub"]
+    block = ls * lc + ST["g1"] + ks_ * kc + ST["g2"] + ss * sc
+    B1 = round(Y0 + (Y1 - Y0 - block) / 2 + ls * lc, 1)
+    B2 = round(B1 + ST["g1"] + ks_ * kc, 1)
+    B3 = round(B2 + ST["g2"] + ss * sc, 1)
+    single = len(phrases) == 1
+    ovr = OVR if kf is deco else None
+    # ---- edge sprays + comet + gentle bloom
+    edge_spray(ST["spray"], "left", 2, 166)
+    edge_spray(ST["spray"], "right", 6, 166)
+    comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
+    letters = []
+    def lockup(lead, key, sub, phase):
+        s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56); s3 = fit(sf, sub, ss, stt, MAXW - 2 * 56)
+        g1 = layout(lf, lead, s1, lt, B1, override=ovr if lf is deco else None)
+        g2 = layout(kf, key, s2, kt, B2, override=ovr)
+        g3 = layout(sf, sub, s3, stt, B3)
+        order = list(range(len(g2))); rng.shuffle(order)
+        rnk = {i: r for r, i in enumerate(order)}
+        out_end = 166
+        for i, g in enumerate(g1):                                # eyebrow: soft rise, left -> right
+            k = i / max(1, len(g1) - 1)
+            if phase == "A":
+                t0 = 8 + k * 10; to = wipe_t(g["x"]) if not single else out_end
+            else:
+                t0 = wipe_t(g["x"]) + 2; to = out_end + k * 3
+            pk = [(t0, [g["x"], g["y"] + 4, 0]), (t0 + 12, [g["x"], g["y"], 0]), (to, [g["x"], g["y"], 0]), (to + 7, [g["x"] - 8, g["y"] - 2, 0])]
+            sk = [(t0, [96, 96, 100]), (t0 + 12, [100, 100, 100]), (to, [100, 100, 100]), (to + 7, [80, 80, 100])]
+            ok = [(t0, [0]), (t0 + 10, [100]), (to, [100]), (to + 6, [0])]
+            letters.append(foil_letter(g, TH["lead_fill"], s1, lc, pk, sk, ok, [OUT_EASE, SMOOTH, IN_EASE], [OUT_EASE, SMOOTH, IN_EASE],
+                                       [OUT_EASE, SMOOTH, IN_EASE], [(0, [0])], t0 - 1, to + 8))
+        for i, g in enumerate(g2):                                # key word: RANDOM-order reveal (benchmark Women's Day)
+            x, y = g["x"], g["y"]; k = (x - g2[0]["x"]) / max(1, g2[-1]["x"] - g2[0]["x"])
+            if phase == "A":
+                t0 = 16 + rnk[i] * 2.4; to = wipe_t(x) if not single else out_end
+                pk = [(t0, [x, y + 5, 0]), (t0 + 12, [x, y - 0.8, 0]), (t0 + 18, [x, y, 0]), (to, [x, y, 0]), (to + 6, [x - 14, y - 3, 0])]
+                sk = [(t0, [86, 86, 100]), (t0 + 12, [103, 103, 100]), (t0 + 18, [100, 100, 100]), (to, [100, 100, 100]), (to + 6, [70, 70, 100])]
+                ok = [(t0, [0]), (t0 + 9, [100]), (to, [100]), (to + 5, [0])]
+                tg = 64 + k * 14
+                shine = [(0, [0]), (tg, [0]), (tg + 6, [40]), (tg + 18, [0])]
+                if single:
+                    tw = wipe_t(x); shine += [(tw - 1, [0]), (tw + 2, [85]), (tw + 12, [0])]
+            else:
+                t0 = wipe_t(x) + 1; to = out_end + k * 4
+                pk = [(t0, [x + 14, y, 0]), (t0 + 10, [x - 1.2, y, 0]), (t0 + 15, [x, y, 0]), (to, [x, y, 0]), (to + 9, [x, y - 6, 0])]
+                sk = [(t0, [125, 85, 100]), (t0 + 10, [96, 103, 100]), (t0 + 15, [100, 100, 100]), (to, [100, 100, 100]), (to + 9, [94, 94, 100])]
+                ok = [(t0, [0]), (t0 + 5, [100]), (to, [100]), (to + 9, [0])]
+                shine = [(0, [0]), (t0 + 1, [80]), (t0 + 12, [0]), (138 + k * 14, [0]), (144 + k * 14, [38]), (156 + k * 14, [0])]
+            letters.append(foil_letter(g, TH["foil"], s2, kc, pk, sk, ok, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE], [OUT_EASE, SMOOTH, SMOOTH, IN_EASE],
+                                       [OUT_EASE, SMOOTH, IN_EASE], shine, t0 - 1, to + 10))
+        # sub-line: centre-out fade + rules drawing outward
+        cx_ = W / 2; xs = [g["x"] for g in g3]; half = max(1, (max(xs) - min(xs)) / 2)
+        base_t = 40 if phase == "A" else WIPE1 + 6
+        end_t = (WIPE0 + 4 if not single else out_end) if phase == "A" else out_end
+        for g in g3:
+            d = abs(g["x"] - cx_) / half
+            t0 = base_t + d * 10
+            pk = [(t0, [g["x"], g["y"] + 2, 0]), (t0 + 10, [g["x"], g["y"], 0]), (end_t, [g["x"], g["y"], 0]), (end_t + 6, [g["x"], g["y"] - 2, 0])]
+            letters.append(layer(0, "sub", [group(path_items(g["paths"]) + [fill(ST["sub_col"])], "t"),
+                                            group(path_items(g["paths"]) + [fill(TH["shadow"], 60)], "s", p=(0, 0.8))],
+                                 ks(anim(pk, 3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
+                                    o=anim([(t0, [0]), (t0 + 10, [100]), (end_t, [100]), (end_t + 6, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
+                                 ip=int(t0) - 1, op=min(LOOP, int(end_t + 7))))
+        l3 = min(g["x"] - g["adv"] / 2 for g in g3); r3 = max(g["x"] + g["adv"] / 2 for g in g3)
+        ry = B3 - ss * sc / 2
+        for side, x_in, x_out in (("L", l3 - 6, l3 - 34), ("R", r3 + 6, r3 + 34)):
+            ln = 28; ax = 0 if side == "L" else 0
+            path = line_path(0, 0, -ln, 0) if side == "L" else line_path(0, 0, ln, 0)
+            dot = ell(2.2, 2.2, (-ln - 2, 0) if side == "L" else (ln + 2, 0))
+            letters.append(layer(0, f"rule {side}", [group([sh(path), stroke(ST["rule"], 0.8)], "rule"), group([dot, fill(ST["rule"])], "dot")],
+                                 ks(static([x_in, ry, 0]),
+                                    anim([(base_t + 4, [0, 100, 100]), (base_t + 20, [100, 100, 100]), (end_t, [100, 100, 100]), (end_t + 6, [0, 100, 100])], 3,
+                                         [OUT_EASE, SMOOTH, IN_EASE]),
+                                    o=anim([(base_t + 4, [0]), (base_t + 10, [100]), (end_t, [100]), (end_t + 6, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
+                                 ip=int(base_t) + 3, op=min(LOOP, int(end_t + 7))))
+    if single:
+        lockup(phrases[0][0], phrases[0][1], ST["sub_a"], "A")
+    else:
+        lockup(phrases[0][0], phrases[0][1], ST["sub_a"], "A")
+        lockup(phrases[1][0], phrases[1][1], ST["sub_b"], "B")
+    layers.extend(letters)
+    particles(TH["particles"], 12 if TH["particles"] == "dust" else 16)
+
 # ---------------------------------------------------------------- assemble
 def fit(face, text, size, track, maxw, ovr=None):
     while face.width(text, size, track) > maxw and size > 6: size -= 0.5
@@ -533,10 +718,22 @@ def fit(face, text, size, track, maxw, ovr=None):
 def bounds(glyphs):
     return min(g["x"] - g["adv"] / 2 for g in glyphs), max(g["x"] + g["adv"] / 2 for g in glyphs)
 
+def _write(theme_id, vid, style):
+    for n, l in enumerate(layers): l["ind"] = n + 1
+    doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{theme_id}-{vid}-{style}",
+           "ddd": 0, "assets": [], "layers": list(layers), "markers": []}
+    os.makedirs(os.path.join(ROOT, "lottie", theme_id), exist_ok=True)
+    out = os.path.join(ROOT, "lottie", theme_id, f"{vid}-{style}.json")
+    with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
+    return out
+
 def build(theme_id, vid, phrases, style):
     global rng, TH
     TH = THEMES[theme_id]
     rng = random.Random(1102); layers.clear()
+    if style == "story":
+        build_story(theme_id, vid, phrases)
+        return _write(theme_id, vid, style)
     L, K = TH["lead"], TH["key"]
     block = L["size"] * L["cap"] + TH["gap"] + K["size"] * K["cap"]
     B1 = round(Y0 + (Y1 - Y0 - block) / 2 + L["size"] * L["cap"], 1)
@@ -606,13 +803,7 @@ def build(theme_id, vid, phrases, style):
                 letter_layers.append(letter(g, ph, fills, line_no, k, idx, cx, size, cap_r, style))
     layers.extend(letter_layers)
     particles(TH["particles"], 16 if TH["particles"] == "dust" else 22)
-    for n, l in enumerate(layers): l["ind"] = n + 1
-    doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{theme_id}-{vid}-{style}",
-           "ddd": 0, "assets": [], "layers": list(layers), "markers": []}
-    os.makedirs(os.path.join(ROOT, "lottie", theme_id), exist_ok=True)
-    out = os.path.join(ROOT, "lottie", theme_id, f"{vid}-{style}.json")
-    with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
-    return out
+    return _write(theme_id, vid, style)
 
 if __name__ == "__main__":
     import shutil
@@ -627,5 +818,5 @@ if __name__ == "__main__":
         manifest["festivals"].append(fest)
         print(f"{tid}: {len(th['versions'])} versions x {len(STYLES)} styles")
     with open(os.path.join(ROOT, "lottie", "manifest.json"), "w") as f: json.dump(manifest, f, indent=1, ensure_ascii=False)
-    shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-sweep.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
+    shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-story.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
     print(f"total {total / 1e6:.1f} MB; manifest + default written")

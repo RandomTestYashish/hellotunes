@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021628';
+  const V = '202612021640';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -13,7 +13,7 @@
     christmas: { img: 'assets/bg-christmas-hd.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
   };
   let anim = null, manifest = null, content = null;
-  const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'sweep' };
+  const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'story' };
 
   // keep the 375x812 phone fully visible: scale down on short windows (desktop fixed layout)
   const fit = () => {
