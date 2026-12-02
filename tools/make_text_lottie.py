@@ -130,13 +130,14 @@ THEMES = {
         "lead": {"face": plain, "size": 19, "track": 4.2, "cap": 0.7, "ovr": None},
         "key": {"face": deco, "size": 34, "track": 0.6, "cap": 0.72, "ovr": OVR},
         "gap": 6,
-        "foil": [(0, "#FFF6D2"), (0.28, "#F8D27A"), (0.5, "#BF8A2E"), (0.55, "#EDBB55"), (0.8, "#FFEBB0"), (1, "#CC9536")],
-        "lead_fill": [(0, "#FFFFFF"), (0.6, "#F6E9FF"), (1, "#D8C6F0")],
-        "edge": "#1A1446", "shadow": "#03041A",
-        "particles": "dust",
+        "foil": [(0, "#C23A78"), (0.45, "#8E1F55"), (1, "#5E0F38")],          # "Diya Dawn": rich plum on warm cream
+        "lead_fill": [(0, "#FF9A2E"), (1, "#D9600B")],
+        "edge": "#FFFFFF", "shadow": "#8A3A10", "shadow_op": (16, 8),
+        "palette": {"GOLD": "#F0A020", "IVORY": "#FFB347", "EMBER": "#E2650C"},
+        "particles": "petals",
         "story": {"lead": (plain, 15, 3.6, 0.7), "key": (deco, 30, 0.5, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
-                  "sub_a": "FESTIVAL OF LIGHTS", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#F3CF78", "rule": "#E2B45C",
-                  "comet": ("#FFF4D6", "#FFB347", "#FF6A13"), "spray": "marigold"},
+                  "sub_a": "FESTIVAL OF LIGHTS", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#9A4A12", "rule": "#E08A2C",
+                  "comet": ("#FFFFFF", "#FFB347", "#E2364F"), "spray": "marigold"},
         "versions": [
             ("v1", "Celebrate Diwali → with Hellotunes", [("Celebrate", "Diwali", "kandil"), ("with", "Hellotunes", "diya")]),
             ("v2", "Happy Diwali → from Hellotunes", [("Happy", "Diwali", "diya"), ("from", "Hellotunes", "phuljhari")]),
@@ -151,13 +152,14 @@ THEMES = {
         "lead": {"face": italic, "size": 24, "track": 0.6, "cap": 0.66, "ovr": None},
         "key": {"face": playfair, "size": 37, "track": 0.4, "cap": 0.72, "ovr": None},
         "gap": 7,
-        "foil": [(0, "#FFF9E8"), (0.3, "#F1DEAE"), (0.5, "#B8984E"), (0.56, "#DCC07A"), (0.82, "#FFF3D2"), (1, "#B48E40")],
-        "lead_fill": [(0, "#FFFFFF"), (0.6, "#FFE6DC"), (1, "#F3B6A2")],
-        "edge": "#06141C", "shadow": "#01070B",
+        "foil": [(0, "#F04E5E"), (0.5, "#C8203A"), (1, "#8E1026")],          # "Snow Day": candy red on icy sky
+        "lead_fill": [(0, "#2F8A5E"), (1, "#17583A")],
+        "edge": "#FFFFFF", "shadow": "#1E4E7A", "shadow_op": (18, 9),
+        "palette": {"GOLD": "#F2B33D", "IVORY": "#FFFFFF", "EMBER": "#D7263D"},
         "particles": "snow",
         "story": {"lead": (italic, 18, 0.4, 0.66), "key": (playfair, 31, 0.4, 0.72), "sub": (plain, 8, 2.6, 0.7), "g1": 4, "g2": 6,
-                  "sub_a": "THE SEASON OF JOY", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#EBD6A6", "rule": "#D9BC7A",
-                  "comet": ("#FFFFFF", "#F1DEAE", "#7FD6C2"), "spray": "holly"},
+                  "sub_a": "THE SEASON OF JOY", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#1E5E7A", "rule": "#D7263D",
+                  "comet": ("#FFFFFF", "#F2B33D", "#D7263D"), "spray": "holly"},
         "versions": [
             ("v1", "Merry Christmas → with Hellotunes", [("Merry", "Christmas", "tree"), ("with", "Hellotunes", "burst")]),
             ("v2", "Season’s Greetings → from Hellotunes", [("Season’s", "Greetings", "burst"), ("from", "Hellotunes", "bauble")]),
@@ -256,9 +258,9 @@ def letter(g, ph, fill_stops, line_no, k, idx, cx, size, cap_r, style):
     shapes = [
         group(path_items(g["paths"]) + [shine], "shimmer"),
         group(path_items(g["paths"]) + [grad(fill_stops, static([0, -cap - 1]), static([0, 1]))], "foil"),
-        group(path_items(g["paths"]) + [stroke(TH["edge"], 0.6, 75)], "edge"),
-        group(path_items(g["paths"]) + [fill(TH["shadow"], 55)], "shadow near", p=(0, 1.0 if size < 30 else 1.2)),
-        group(path_items(g["paths"]) + [fill(TH["shadow"], 20)], "shadow soft", p=(0, 2.4)),
+        group(path_items(g["paths"]) + [stroke(TH["edge"], 1.1, 90)], "edge"),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], TH["shadow_op"][0])], "shadow near", p=(0, 1.0 if size < 30 else 1.2)),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], TH["shadow_op"][1])], "shadow soft", p=(0, 2.4)),
     ]
     return layer(0, g["ch"], shapes,
                  ks(anim(pk, 3, pe, spatial=True), anim(sk, 3, se), rk, anim(ok, 1, oe)),
@@ -496,6 +498,7 @@ def sparkle_trail(x_from, x_to, yc, t0, dur, n=9):
 # ---- particles: Diwali gold dust rises, Christmas snow falls (seamless over the loop)
 def particles(kind, count):
     for n in range(count):
+        if kind == "petals": kind_ = "snow"
         P = rng.choice([60, 90]) if kind == "dust" else rng.choice([90, 180])
         phase = rng.uniform(0, P)
         x0 = rng.uniform(X0 + 2, X1 - 2)
@@ -503,9 +506,10 @@ def particles(kind, count):
             y0, dy = rng.uniform(Y0 + 10, Y1 - 1), -rng.uniform(10, 16)
         else:
             y0, dy = rng.uniform(Y0, Y0 + 12), rng.uniform(34, 46)
-        r = rng.uniform(0.9, 1.5) if kind == "dust" else rng.uniform(1.0, 2.0)
+        r = rng.uniform(0.9, 1.5) if kind == "dust" else rng.uniform(1.6, 2.6) if kind == "petals" else rng.uniform(1.2, 2.2)
         sway = rng.uniform(-5, 5)
-        col = rng.choice([GOLD, IVORY]) if kind == "dust" else rng.choice(["#FFFFFF", "#F4EEDD"])
+        col = (rng.choice([GOLD, IVORY]) if kind == "dust" else
+               rng.choice(["#FF9A2E", "#F0A020", "#E2650C", "#FF5FA2"]) if kind == "petals" else rng.choice(["#FFFFFF", "#FFFFFF", "#EAF6FF"]))
         start = phase - P
         while start < LOOP:
             pk = [(start, [x0, y0, 0]), (start + P / 2, [x0 + sway, y0 + dy / 2, 0]), (start + P, [x0, y0 + dy, 0])]
@@ -619,9 +623,9 @@ def foil_letter(g, fills, size, cap_r, pk, sk, ok, pe, se, oe, shine_keys, ip, o
     shapes = [
         group(path_items(g["paths"]) + [shine], "shimmer"),
         group(path_items(g["paths"]) + [grad(fills, static([0, -cap - 1]), static([0, 1]))], "foil"),
-        group(path_items(g["paths"]) + [stroke(TH["edge"], 0.5, 75)], "edge"),
-        group(path_items(g["paths"]) + [fill(TH["shadow"], 55)], "shadow near", p=(0, 1.0)),
-        group(path_items(g["paths"]) + [fill(TH["shadow"], 20)], "shadow soft", p=(0, 2.2)),
+        group(path_items(g["paths"]) + [stroke(TH["edge"], 1.1, 90)], "edge"),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], TH["shadow_op"][0])], "shadow near", p=(0, 1.0)),
+        group(path_items(g["paths"]) + [fill(TH["shadow"], TH["shadow_op"][1])], "shadow soft", p=(0, 2.2)),
     ]
     return layer(0, g["ch"], shapes, ks(anim(pk, 3, pe, spatial=True), anim(sk, 3, se), rk, anim(ok, 1, oe)), ip=max(0, int(ip)), op=min(LOOP, int(op)))
 
@@ -686,7 +690,7 @@ def build_story(theme_id, vid, phrases):
             t0 = base_t + d * 10
             pk = [(t0, [g["x"], g["y"] + 2, 0]), (t0 + 10, [g["x"], g["y"], 0]), (end_t, [g["x"], g["y"], 0]), (end_t + 6, [g["x"], g["y"] - 2, 0])]
             letters.append(layer(0, "sub", [group(path_items(g["paths"]) + [fill(ST["sub_col"])], "t"),
-                                            group(path_items(g["paths"]) + [fill(TH["shadow"], 60)], "s", p=(0, 0.8))],
+                                            group(path_items(g["paths"]) + [fill("#FFFFFF", 70)], "s", p=(0, 0.8))],
                                  ks(anim(pk, 3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
                                     o=anim([(t0, [0]), (t0 + 10, [100]), (end_t, [100]), (end_t + 6, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
                                  ip=int(t0) - 1, op=min(LOOP, int(end_t + 7))))
@@ -728,8 +732,9 @@ def _write(theme_id, vid, style):
     return out
 
 def build(theme_id, vid, phrases, style):
-    global rng, TH
+    global rng, TH, GOLD, IVORY, EMBER
     TH = THEMES[theme_id]
+    GOLD, IVORY, EMBER = TH["palette"]["GOLD"], TH["palette"]["IVORY"], TH["palette"]["EMBER"]
     rng = random.Random(1102); layers.clear()
     if style == "story":
         build_story(theme_id, vid, phrases)

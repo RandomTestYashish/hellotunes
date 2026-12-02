@@ -49,8 +49,6 @@ body.lines .guide{display:block}
 .picks li{flex:0 0 105px;display:flex;flex-direction:column;align-items:center;gap:8px;scroll-snap-align:start}
 .pick-art{display:block;width:105px;height:105px;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(30,0,0,.35)}
 .pick-art img{display:block;width:100%;height:100%;object-fit:cover}
-body.theme-christmas .pick-title{color:#F3E2C2}
-body.theme-diwali .pick-title{color:#FFE2A8}
 .pick-art img,.rail img,.manage-art{background:#1b1b2b}
 .pick-title{text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);max-width:105px;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;line-height:15px;color:#FFE7B8;white-space:nowrap}
 
@@ -135,11 +133,17 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
   .panel{position:sticky;top:20px;align-self:start}
 }
 
-/* ---------- content takes the festival tint (benchmark: cards follow the banner theme) ---------- */
+/* ---------- light festival themes: dark header ink + matching content tint ---------- */
 .screen,.manage,.see{transition:background-color .4s ease,border-color .4s ease,color .4s ease}
-body.theme-diwali .screen{background:#F7F6FD}
-body.theme-diwali .manage{background:#EFECFC;border-color:#DCD6F6}
-body.theme-diwali .see{color:#4B3FB5}
-body.theme-christmas .screen{background:#F3F8F6}
-body.theme-christmas .manage{background:#E6F1ED;border-color:#C9E1D9}
-body.theme-christmas .see{color:#1D5A57}
+body.theme-diwali{--ink:#4A1530;--ink-soft:rgba(74,21,48,.10);--tint:#FFF8F1;--card:#FFF0E2;--card-b:#FADCC2;--accent:#B0306A}
+body.theme-christmas{--ink:#123A5A;--ink-soft:rgba(18,58,90,.10);--tint:#F3F9FE;--card:#E6F2FB;--card-b:#C9E2F5;--accent:#C8203A}
+body[class*="theme-"] .status{color:var(--ink)}
+body[class*="theme-"] .status svg [fill="#fff"]{fill:var(--ink)}
+body[class*="theme-"] .status svg [stroke="#fff"]{stroke:var(--ink)}
+body[class*="theme-"] .nav svg [stroke="#fff"]{stroke:var(--ink)}
+body[class*="theme-"] .search{background:rgba(255,255,255,.55);border-color:var(--ink-soft)}
+body[class*="theme-"] .pick-title{color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+body[class*="theme-"] .pick-art{box-shadow:0 6px 16px var(--ink-soft),0 0 0 2px #fff}
+body[class*="theme-"] .screen{background:var(--tint)}
+body[class*="theme-"] .manage{background:var(--card);border-color:var(--card-b)}
+body[class*="theme-"] .see{color:var(--accent)}
