@@ -1,7 +1,7 @@
 /* Header: vector Lottie text over a static HD background.
    Panel: text version picker (?text=v2), replay, preview lines (?lines=1), pause. */
 (() => {
-  const V = '202612021454';
+  const V = '202612021509';
   const body = document.body;
   const params = new URLSearchParams(location.search);
   const lines = document.getElementById('linesToggle');
@@ -10,6 +10,8 @@
   const box = document.getElementById('versions');
   const dl = document.getElementById('textDownload');
   const holder = document.getElementById('lottieText');
+  const toggle = document.getElementById('panelToggle'), panel = document.getElementById('panel');
+  toggle.addEventListener('click', () => { const open = panel.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); toggle.textContent = open ? '✕ Close' : '⚙ Preview & downloads'; });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let anim = null, versions = [];
 
@@ -29,7 +31,8 @@
     anim.addEventListener('DOMLoaded', () => { if (reduce) anim.goToAndStop(60, true); });
     anim.addEventListener('data_failed', () => { note.textContent = 'Could not load the text Lottie.'; });
     dl.href = `lottie/${v.file}`;
-    dl.textContent = `Text Lottie · 375×70 (${v.id})`;
+    dl.setAttribute('download', v.file);
+    document.getElementById('textDownloadMeta').textContent = `Lottie JSON · 375×70 · ${v.id}`;
     document.querySelector('.layer-text').setAttribute('aria-label', v.label.replace(/[→(].*?$/, '').trim());
     params.set('text', v.id); syncUrl();
   };

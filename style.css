@@ -53,6 +53,7 @@ body.lines .guide{display:block}
 
 /* ---------- preview panel ---------- */
 .stage{grid-auto-flow:column;gap:32px;justify-content:center;align-content:center}
+.panel-toggle{display:none}
 .panel{width:260px;padding:18px;border-radius:16px;background:#1f1a1f;color:#eee;font-size:13px;display:flex;flex-direction:column;gap:14px;border:1px solid #2e282e}
 .panel-title{font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a99}
 .versions{border:0;display:flex;flex-direction:column;gap:6px}
@@ -70,16 +71,21 @@ body.lines .guide{display:block}
 .switch input:checked+.track{background:#FF3DF2}
 .switch input:checked+.track::after{transform:translateX(16px)}
 .switch input:focus-visible+.track{outline:2px solid #2EE6FF;outline-offset:2px}
-.downloads{display:flex;flex-direction:column;gap:6px;padding-top:4px;border-top:1px solid #2e282e}
-.downloads a{color:#FFD166;text-decoration:none;font-weight:500;padding-top:6px}
-.downloads a:hover{text-decoration:underline}
+.downloads{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid #2e282e}
+.dl-title{font-size:12px;color:#a99;margin-bottom:2px}
+.dl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#120e12;border:1px solid #2e282e;color:#eee;text-decoration:none;transition:border-color .15s,background .15s}
+.dl:hover{border-color:#FFD166;background:#2a1f12}
+.dl:focus-visible{outline:2px solid #2EE6FF;outline-offset:2px}
+.dl strong{display:block;font-size:12.5px;font-weight:600}
+.dl small{display:block;font-size:11px;color:#a99;margin-top:1px}
+.dl-ico{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#FFD166;color:#2B0507;font-weight:700}
 .panel-note{color:#998;font-size:12px;line-height:1.4;min-height:1em}
 @media (max-width:760px){.stage{grid-auto-flow:row}}
 @media (max-width:440px){
-  .panel{position:fixed;right:10px;bottom:10px;width:auto;padding:10px 12px;gap:8px;z-index:50;background:rgba(31,26,31,.94);backdrop-filter:blur(8px)}
-  .panel-title,.downloads,.panel-note,.ver b{display:none}
-  .versions legend{display:none}
-  .ver{padding:5px 8px;font-size:11px}
+  .panel-toggle{display:block;position:fixed;right:12px;bottom:12px;z-index:60;padding:10px 14px;border-radius:999px;background:#FFD166;color:#2B0507;font-weight:600;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .panel{display:none;position:fixed;left:10px;right:10px;bottom:62px;width:auto;max-height:70dvh;overflow:auto;z-index:50;background:rgba(31,26,31,.97);backdrop-filter:blur(8px)}
+  .panel.open{display:flex}
+  .panel-note{display:none}
 }
 
 /* ---------- content ---------- */
