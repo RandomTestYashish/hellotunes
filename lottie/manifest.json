@@ -28,7 +28,7 @@
  "festivals": [
   {
    "id": "diwali",
-   "label": "Diwali",
+   "label": "Diwali · Diwali Beats",
    "versions": [
     {
      "id": "v1",
@@ -58,7 +58,33 @@
   },
   {
    "id": "christmas",
-   "label": "Christmas",
+   "label": "Christmas · Holiday Mixtape",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "Merry Christmas → with Hellotunes"
+    },
+    {
+     "id": "v2",
+     "label": "Season’s Greetings → from Hellotunes"
+    },
+    {
+     "id": "v3",
+     "label": "Make it merry with Hellotunes"
+    },
+    {
+     "id": "v4",
+     "label": "Jingle all the way with Hellotunes"
+    },
+    {
+     "id": "v5",
+     "label": "Tune in to the Holidays → only on Hellotunes"
+    }
+   ]
+  },
+  {
+   "id": "christmas-grid",
+   "label": "Christmas · Twinkle Grid",
    "versions": [
     {
      "id": "v1",

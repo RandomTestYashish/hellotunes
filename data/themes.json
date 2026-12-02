@@ -238,5 +238,125 @@
    "art": "assets/covers/real/last-christmas-tune.jpg",
    "match": "Last Christmas — Wham!"
   }
+ },
+ "christmas-grid": {
+  "label": "Christmas · Twinkle Grid",
+  "concept": "Twinkle Grid",
+  "bg": "assets/bg-christmas-twinkle-grid.jpg",
+  "bgLottie": "lottie/christmas-grid/bg-375x353.json",
+  "picks": [
+   {
+    "id": "all-i-want",
+    "title": "All I Want for Christmas Is You",
+    "sub": "Mariah Carey",
+    "motif": "star",
+    "art": "assets/covers/real/all-i-want.jpg",
+    "match": "All I Want for Christmas Is You — Mariah Carey"
+   },
+   {
+    "id": "last-christmas",
+    "title": "Last Christmas",
+    "sub": "Wham!",
+    "motif": "ornament",
+    "art": "assets/covers/real/last-christmas.jpg",
+    "match": "Last Christmas — Wham!"
+   },
+   {
+    "id": "beginning-to-look",
+    "title": "It's Beginning to Look a Lot Like Christmas",
+    "sub": "Michael Bublé",
+    "motif": "tree",
+    "art": "assets/covers/real/beginning-to-look.jpg",
+    "match": "It's Beginning To Look a Lot Like Christmas — Michael Bublé"
+   },
+   {
+    "id": "rockin-around",
+    "title": "Rockin' Around the Christmas Tree",
+    "sub": "Brenda Lee",
+    "motif": "burst",
+    "art": "assets/covers/real/rockin-around.jpg",
+    "match": "Rockin' Around the Christmas Tree (Single) — Brenda Lee"
+   },
+   {
+    "id": "santa-tell-me",
+    "title": "Santa Tell Me",
+    "sub": "Ariana Grande",
+    "motif": "moon",
+    "art": "assets/covers/real/santa-tell-me.jpg",
+    "match": "Santa Tell Me (Naughty Version) — Ariana Grande"
+   },
+   {
+    "id": "jingle-bell-rock",
+    "title": "Jingle Bell Rock",
+    "sub": "Bobby Helms",
+    "motif": "snow",
+    "art": "assets/covers/real/jingle-bell-rock.jpg",
+    "match": "Jingle Bell Rock — Bobby Helms"
+   }
+  ],
+  "trending": [
+   {
+    "id": "underneath-the-tree",
+    "title": "Underneath the Tree",
+    "sub": "Song • Kelly Clarkson",
+    "motif": "tree",
+    "art": "assets/covers/real/underneath-the-tree.jpg",
+    "match": "Underneath the Tree — Kelly Clarkson"
+   },
+   {
+    "id": "feliz-navidad",
+    "title": "Feliz Navidad",
+    "sub": "Song • José Feliciano",
+    "motif": "burst",
+    "art": "assets/covers/real/feliz-navidad.jpg",
+    "match": "Feliz Navidad — José Feliciano"
+   },
+   {
+    "id": "let-it-snow",
+    "title": "Let It Snow!",
+    "sub": "Song • Dean Martin",
+    "motif": "snow",
+    "art": "assets/covers/real/let-it-snow.jpg",
+    "match": "Let It Snow! Let It Snow! Let It Snow! — Dean Martin"
+   }
+  ],
+  "special": [
+   {
+    "id": "mistletoe",
+    "title": "Mistletoe",
+    "sub": "Song • Justin Bieber",
+    "motif": "ornament",
+    "q": "Mistletoe Justin Bieber",
+    "art": "assets/covers/real/mistletoe.jpg",
+    "match": "Mistletoe — Justin Bieber"
+   },
+   {
+    "id": "christmas-tree-farm",
+    "title": "Christmas Tree Farm",
+    "sub": "Song • Taylor Swift",
+    "motif": "tree",
+    "q": "Christmas Tree Farm Taylor Swift",
+    "art": "assets/covers/real/christmas-tree-farm.jpg",
+    "match": "Christmas Tree Farm — Taylor Swift"
+   },
+   {
+    "id": "snowman",
+    "title": "Snowman",
+    "sub": "Song • Sia",
+    "motif": "snow",
+    "q": "Snowman Sia",
+    "art": "assets/covers/real/snowman.jpg",
+    "match": "Snowman — Sia"
+   }
+  ],
+  "manage": {
+   "id": "last-christmas-tune",
+   "title": "Last Christmas",
+   "sub": "Wham!",
+   "motif": "ornament",
+   "art": "assets/covers/real/last-christmas-tune.jpg",
+   "match": "Last Christmas — Wham!"
+  },
+  "animatedBg": true
  }
 }

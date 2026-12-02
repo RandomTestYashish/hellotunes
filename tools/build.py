@@ -46,6 +46,14 @@ def build_covers(theme):
 
 build_bg("diwali", "assets/bg-diwali-beats.jpg", "lottie/diwali/bg-375x353.json")
 build_bg("christmas", "assets/bg-christmas-mixtape.jpg", "lottie/christmas/bg-375x353.json")
+# Twinkle Grid: animated vector BG Lottie + a still HD JPG (rendered from the Lottie at 3x)
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_grid_bg.py")], check=True)
+shot = os.path.join(ROOT, "assets", "_grid.png")
+subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=5000",
+                "--force-device-scale-factor=3", f"--screenshot={shot}", "--window-size=375,353",
+                "file://" + os.path.join(ROOT, "tools", "bg-shot.html") + "?file=lottie/christmas-grid/bg-375x353.json&f=8"], capture_output=True)
+subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", shot, "--out", os.path.join(ROOT, "assets", "bg-christmas-twinkle-grid.jpg")], capture_output=True)
+os.remove(shot); print("christmas-grid: assets/bg-christmas-twinkle-grid.jpg (still) + animated lottie/christmas-grid/bg-375x353.json")
 build_covers("diwali")
 build_covers("christmas")
 

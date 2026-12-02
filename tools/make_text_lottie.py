@@ -122,11 +122,12 @@ GOLD, IVORY, EMBER = "#F3CF78", "#FFF6E0", "#FFB347"
 deco, plain = Face("CinzelDecorative-Bold.ttf"), Face("Cinzel-Bold.ttf")
 italic = Face("CormorantGaramond-SemiBoldItalic.ttf")
 playfair = Face("PlayfairDisplay-ExtraBold.ttf")
+grotesk = Face("SpaceGrotesk-Bold.ttf")
 OVR = {"H": plain}
 
 THEMES = {
     "diwali": {   # "Midnight Mandala": indigo night, gold foil, saffron glow, kandil lanterns
-        "label": "Diwali",
+        "label": "Diwali · Diwali Beats",
         "lead": {"face": plain, "size": 19, "track": 4.2, "cap": 0.7, "ovr": None},
         "key": {"face": deco, "size": 34, "track": 0.6, "cap": 0.72, "ovr": OVR},
         "gap": 6,
@@ -148,7 +149,7 @@ THEMES = {
         ],
     },
     "christmas": {   # "Mid-century Noir": ink-teal, champagne foil, coral accent, geometric trees
-        "label": "Christmas",
+        "label": "Christmas · Holiday Mixtape",
         "lead": {"face": italic, "size": 24, "track": 0.6, "cap": 0.66, "ovr": None},
         "key": {"face": playfair, "size": 37, "track": 0.4, "cap": 0.72, "ovr": None},
         "gap": 7,
@@ -167,7 +168,28 @@ THEMES = {
             ("v4", "Jingle all the way with Hellotunes", [("Jingle all the way with", "Hellotunes", "bauble")]),
             ("v5", "Tune in to the Holidays → only on Hellotunes", [("Tune in to", "the Holidays", "burst"), ("only on", "Hellotunes", "tree")]),
         ],
+    },    "christmas-grid": {   # "Twinkle Grid": React Bits Blinking Squares idea, Christmas built from pixels
+        "label": "Christmas · Twinkle Grid",
+        "lead": {"face": grotesk, "size": 15, "track": 3.0, "cap": 0.71, "ovr": None},
+        "key": {"face": grotesk, "size": 34, "track": -0.3, "cap": 0.71, "ovr": None},
+        "gap": 6,
+        "foil": [(0, "#FFFFFF"), (0.55, "#FFF1C9"), (1, "#F2C14E")],
+        "lead_fill": [(0, "#FF7A90"), (1, "#FF3D5E")],
+        "edge": "#03100B", "shadow": "#020806", "shadow_op": (55, 22),
+        "palette": {"GOLD": "#FFD54A", "IVORY": "#FFF4DC", "EMBER": "#FF4D6D"},
+        "particles": "pixels", "pixel": True, "lead_upper": True,
+        "story": {"lead": (grotesk, 13, 3.2, 0.71), "key": (grotesk, 31, -0.2, 0.71), "sub": (grotesk, 7.5, 2.4, 0.71), "g1": 5, "g2": 6,
+                  "sub_a": "MAKE THE SEASON SPARKLE", "sub_b": "YOUR FESTIVE SOUNDTRACK", "sub_col": "#9BE7C4", "rule": "#2ED47A",
+                  "comet": ("#FFFFFF", "#FFD54A", "#FF4D6D"), "spray": "pixel"},
+        "versions": [
+            ("v1", "Merry Christmas → with Hellotunes", [("Merry", "Christmas", "tree"), ("with", "Hellotunes", "burst")]),
+            ("v2", "Season’s Greetings → from Hellotunes", [("Season’s", "Greetings", "burst"), ("from", "Hellotunes", "bauble")]),
+            ("v3", "Make it merry with Hellotunes", [("Make it merry with", "Hellotunes", "tree")]),
+            ("v4", "Jingle all the way with Hellotunes", [("Jingle all the way with", "Hellotunes", "bauble")]),
+            ("v5", "Tune in to the Holidays → only on Hellotunes", [("Tune in to", "the Holidays", "burst"), ("only on", "Hellotunes", "tree")]),
+        ],
     },
+
 }
 STYLES = [
     ("story", "Story · comet wipe"),
@@ -520,7 +542,27 @@ def note_particles(count):
                       ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
             start += P
 
+def pixel_particles(count):
+    cols = ["#FFFFFF", "#FFF4DC", "#9BE7C4", "#FF4D6D", "#FFD54A"]
+    for n in range(count):
+        P = rng.choice([90, 180]); phase = rng.uniform(0, P)
+        x0 = rng.uniform(X0 + 2, 96) if n % 2 else rng.uniform(W - 96, X1 - 2)
+        x0 = round(x0 / 4.4) * 4.4                              # snap to a 4.4 px grid
+        y0, fall = rng.uniform(Y0 - 2, Y0 + 8), rng.uniform(40, 56)
+        sz = rng.choice([2.6, 3.2, 3.6]); c = rng.choice(cols)
+        shape = [group([{"ty": "rc", "p": static([0, 0]), "s": static([sz, sz]), "r": static(0.4), "nm": "sq"}, fill(c)], "px")]
+        start = phase - P
+        while start < LOOP:
+            steps = 8; pk = [(start + P * i / steps, [x0 + (4.4 if i % 4 in (1, 2) else 0), y0 + fall * i / steps, 0]) for i in range(steps + 1)]
+            blink = [(start + P * i / 12, [85 if i % 2 == 0 else 25]) for i in range(13)]
+            blink[0] = (start, [0]); blink[-1] = (start + P, [0])
+            add(layer(0, "pixel", shape, ks(anim(pk, 3, None, spatial=True, hold=True), o=anim(blink, 1, SMOOTH)),
+                      ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
+            start += P
+
 def particles(kind, count):
+    if kind == "pixels":
+        return pixel_particles(max(8, count // 2))
     if kind == "notes":
         return note_particles(max(6, count // 2))
     for n in range(count):
@@ -599,7 +641,23 @@ def edge_spray(kind, side, t_in, t_out):
     base = (X0 - 2, Y1 + 1) if side == "left" else (X1 + 2, Y1 + 1)
     stem = {"c": False, "v": [[0, 0], [16, -22], [30, -40]], "i": [[0, 0], [-6, 8], [-4, 8]], "o": [[6, -6], [6, -8], [0, 0]]}
     items = []
-    if kind == "marigold":
+    if kind == "pixel":
+        PT = ["...S...", "..SSS..", "...G...", "..GGG..", ".GGLGG.", "..GGG..", ".GLGGG.", "GGGGGLG", "...T..."]
+        cell, sq = 4.4, 3.5
+        cols = {"S": "#FFD54A", "G": None, "L": "#FF4D6D", "T": "#8A5A2B"}
+        byc = {}
+        for r_, row in enumerate(PT):
+            for c_, ch in enumerate(row):
+                if ch == ".": continue
+                col = cols[ch] or rng.choice(["#1FA35B", "#2ED47A", "#178A4A"])
+                byc.setdefault((ch, col), []).append((c_ * cell + 2, -(len(PT) - r_) * cell + 2))
+        for (ch, col), pts in byc.items():
+            gp = group([{"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([sq, sq]), "r": static(0.6), "nm": "sq"} for x, y in pts] + [fill(col)], ch)
+            if ch in ("S", "L"):
+                gp["it"][-1]["o"] = pulse(t_in + 10, t_out, 14 if ch == "L" else 30, 25 if ch == "L" else 55, 100)
+            items.append(gp)
+        sway_amp = 2
+    elif kind == "marigold":
         items += [marigold((30, -40), 6.2), marigold((15, -22), 5.2), marigold((36, -17), 4.4), marigold((5, -33), 3.6)]
         items += [leaf((4, -6), 15, 5, -70, ("#3FA66A", "#14522F", "#B6E8C6")), leaf((19, -27), 14, 4.5, -20, ("#3FA66A", "#14522F", "#B6E8C6")),
                   leaf((24, -8), 13, 4, 15, ("#2E8A57", "#0F4126", "#B6E8C6"))]
@@ -618,7 +676,7 @@ def edge_spray(kind, side, t_in, t_out):
         items += [group([ell(5.4, 5.4, p), grad([(0, "#E0566E"), (1, "#6E0A1E")], static([p[0] - 1.5, p[1] - 1.5]), static([p[0] + 2.5, p[1] + 2.5]))], "berry")
                   for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
         items += [group([ell(1.2, 1.2, (p[0] - 0.9, p[1] - 0.9)), fill("#FFFFFF", 80)], "glint") for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
-    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m)
+    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m) if kind != "pixel" else pulse(t_in + 22, t_out, 64, -1.5 * m, 1.5 * m)
     rot = {"a": 1, "k": [{"t": t_in, "s": [-35 * m], **ease(1, *OUT_EASE)}, {"t": t_in + 22, "s": [0]}]} if False else None
     sk = anim([(t_in, [0, 0, 100]), (t_in + 14, [108 * m, 108, 100]), (t_in + 22, [100 * m, 100, 100]),
                (t_out, [100 * m, 100, 100]), (t_out + 10, [0, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
@@ -626,7 +684,11 @@ def edge_spray(kind, side, t_in, t_out):
 
 def comet(y, cols, t0, t1):
     head, mid, tail = cols
-    trail = [group([ell(7 - i * 0.5, 7 - i * 0.5, (6 + i * 7, math.sin(i) * 0.8)), fill(mid if i < 4 else tail, max(8, 90 - i * 10))], f"t{i}") for i in range(10)]
+    if TH.get("pixel"):
+        trail = [group([{"ty": "rc", "p": static([6 + i * 6.5, (i % 3 - 1) * 2.2]), "s": static([4.4 - i * 0.25, 4.4 - i * 0.25]), "r": static(0.5), "nm": "sq"},
+                        fill(mid if i < 4 else tail, max(10, 95 - i * 9))], f"t{i}") for i in range(11)]
+    else:
+        trail = [group([ell(7 - i * 0.5, 7 - i * 0.5, (6 + i * 7, math.sin(i) * 0.8)), fill(mid if i < 4 else tail, max(8, 90 - i * 10))], f"t{i}") for i in range(10)]
     core = [group([ell(4.2, 4.2), fill(head)], "core"), group([ell(26, 26), radial(mid, 13, 0.85)], "glow"),
             group([ell(70, 14, (24, 0)), radial(mid, 35, 0.35)], "streak")]
     add(layer(0, "comet", core + trail,
@@ -636,7 +698,8 @@ def comet(y, cols, t0, t1):
     for i in range(14):                                         # sparks left behind
         f = t0 + (t1 - t0) * i / 14; x = W + 40 - (W + 80) * i / 14
         r = rng.uniform(1.6, 3)
-        add(layer(0, "spark", [group([ell(r, r), fill(rng.choice([head, mid]))], "s")],
+        dot = {"ty": "rc", "p": static([0, 0]), "s": static([r * 1.3, r * 1.3]), "r": static(0.3), "nm": "sq"} if TH.get("pixel") else ell(r, r)
+        add(layer(0, "spark", [group([dot, fill(rng.choice([head, mid]))], "s")],
                   ks(anim([(f, [x, y + rng.uniform(-3, 3), 0]), (f + 16, [x + rng.uniform(-6, 6), y + rng.uniform(4, 12), 0])], 3, OUT_EASE, spatial=True),
                      o=anim([(f, [100]), (f + 16, [0])], 1, SMOOTH)),
                   ip=int(f), op=min(LOOP, int(f + 17))))
@@ -670,6 +733,7 @@ def build_story(theme_id, vid, phrases):
     comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
     letters = []
     def lockup(lead, key, sub, phase):
+        if TH.get("lead_upper"): lead = lead.upper()
         s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56); s3 = fit(sf, sub, ss, stt, MAXW - 2 * 56)
         g1 = layout(lf, lead, s1, lt, B1, override=ovr if lf is deco else None)
         g2 = layout(kf, key, s2, kt, B2, override=ovr)
@@ -772,6 +836,7 @@ def build(theme_id, vid, phrases, style):
     TW = [((X0 + 12, Y0 + 8), 4.5), ((X1 - 12, Y0 + 6), 4), ((X0 + 6, Y1 - 8), 3.2), ((X1 - 6, Y1 - 9), 3.2)]
     letter_layers = []
     for ph, (lead, key, orn) in zip(TIMING[len(phrases)], phrases):
+        if TH.get("lead_upper"): lead = lead.upper()
         s1 = fit(L["face"], lead, L["size"], L["track"], MAXW)
         s2 = fit(K["face"], key, K["size"], K["track"], MAXW_KEY)
         g1 = layout(L["face"], lead, s1, L["track"], B1, override=L["ovr"])

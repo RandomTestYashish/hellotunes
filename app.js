@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021656';
+  const V = '202612021722';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -11,6 +11,19 @@
   const BG = {
     diwali: { img: 'assets/bg-diwali-beats.jpg', lottie: 'lottie/diwali/bg-375x353.json' },
     christmas: { img: 'assets/bg-christmas-mixtape.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
+    'christmas-grid': { img: 'assets/bg-christmas-twinkle-grid.jpg', lottie: 'lottie/christmas-grid/bg-375x353.json', animated: true },
+  };
+  let bgAnim = null;
+  const setBg = id => {           // animated BG (Twinkle Grid) plays its Lottie; others use the still HD image
+    const b = BG[id], holder = $('lottieBg');
+    $('bgImg').src = `${b.img}?v=${V}`;
+    if (bgAnim) { bgAnim.destroy(); bgAnim = null; }
+    holder.replaceChildren(); holder.hidden = !b.animated;
+    if (b.animated && window.lottie) {
+      bgAnim = lottie.loadAnimation({ container: holder, renderer: 'canvas', loop: true, autoplay: !reduce && !pause.checked,
+        path: `${b.lottie}?v=${V}`, rendererSettings: { preserveAspectRatio: 'xMidYMid slice', clearCanvas: true } });
+      bgAnim.addEventListener('DOMLoaded', () => { if (reduce) bgAnim.goToAndStop(8, true); });
+    }
   };
   let anim = null, manifest = null, content = null;
   const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'story' };
@@ -53,9 +66,9 @@
     const ver = fest.versions.find(v => v.id === state.text);
     const file = `lottie/${fest.id}/${ver.id}-${state.style}.json`;
 
-    body.classList.toggle('theme-christmas', fest.id === 'christmas');
-    body.classList.toggle('theme-diwali', fest.id === 'diwali');
-    $('bgImg').src = `${BG[fest.id].img}?v=${V}`;
+    [...body.classList].filter(c => c.startsWith('theme-')).forEach(c => body.classList.remove(c));
+    body.classList.add(`theme-${fest.id}`);
+    setBg(fest.id);
     renderContent(fest.id);
     document.querySelector('.layer-text').setAttribute('aria-label', ver.label.replace('→', '').replace(/\s+/g, ' '));
 
@@ -75,6 +88,7 @@
     $('bgLottieMeta').textContent = `Lottie JSON · 375×353 · ${fest.label} · static`;
     const bi = $('bgImgDownload'); bi.href = BG[fest.id].img; bi.setAttribute('download', `${base}-bg-375x353@3x.jpg`);
     $('bgImgMeta').textContent = `JPG · 1125×1059 (@3x) · ${fest.label}`;
+    $('bgLottieMeta').textContent = `Lottie JSON · 375×353 · ${fest.label} · ${BG[fest.id].animated ? 'animated' : 'static'}`;
     syncUrl();
   };
 
@@ -121,8 +135,8 @@
     renderLists(); play();
   }).catch(() => { note.textContent = 'Could not load the festival list.'; });
 
-  $('replay').addEventListener('click', () => { if (!anim) return; pause.checked = false; anim.goToAndPlay(0, true); });
-  pause.addEventListener('change', () => anim && (pause.checked ? anim.pause() : anim.play()));
+  $('replay').addEventListener('click', () => { if (!anim) return; pause.checked = false; anim.goToAndPlay(0, true); if (bgAnim) bgAnim.goToAndPlay(0, true); });
+  pause.addEventListener('change', () => [anim, bgAnim].forEach(a => a && (pause.checked ? a.pause() : a.play())));
   const setLines = on => { body.classList.toggle('lines', on); on ? params.set('lines', '1') : params.delete('lines'); history.replaceState(null, '', `${location.pathname}?${params}`); };
   lines.addEventListener('change', () => setLines(lines.checked));
   lines.checked = params.get('lines') === '1'; body.classList.toggle('lines', lines.checked);

@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0"><div id="a" style="width:375px;height:353px"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+fetch('../' + q.get('file')).then(r => r.json()).then(d => {
+  const an = lottie.loadAnimation({ container: document.getElementById('a'), renderer: 'svg', loop: false, autoplay: false, animationData: d });
+  an.addEventListener('DOMLoaded', () => an.goToAndStop(+(q.get('f') || 0), true));
+});
+</script></body></html>
