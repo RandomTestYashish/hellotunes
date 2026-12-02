@@ -1,6 +1,10 @@
 {
  "styles": [
   {
+   "id": "sweep",
+   "label": "Side sweep"
+  },
+  {
    "id": "rise",
    "label": "Rise & shimmer"
   },

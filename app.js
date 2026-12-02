@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021536';
+  const V = '202612021627';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -13,13 +13,13 @@
     christmas: { img: 'assets/bg-christmas-hd.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
   };
   let anim = null, manifest = null, content = null;
-  const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'rise' };
+  const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'sweep' };
 
   const toggle = $('panelToggle'), panel = $('panel');
   toggle.addEventListener('click', () => {
     const open = panel.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? '✕ Close' : '⚙ Preview & downloads';
+    toggle.querySelector('span').textContent = open ? 'Close' : 'Preview & downloads';
   });
 
   const syncUrl = () => {
@@ -77,7 +77,7 @@
   const img = (src, size, cls) => { const i = new Image(size, size); i.src = src; i.alt = ''; i.loading = 'lazy'; if (cls) i.className = cls; return i; };
   const renderContent = id => {
     if (!content || !content[id] || body.dataset.content === id) return;
-    const t = content[id], cov = s => `assets/covers/${id}/${s.id}.jpg?v=${V}`;
+    const t = content[id], cov = s => `${s.art || `assets/covers/${id}/${s.id}.jpg`}?v=${V}`;
     $('picks').replaceChildren(...t.picks.map(s => {
       const li = el('li'), art = el('span', 'pick-art'); art.append(img(cov(s), 105)); li.title = `${s.title} · ${s.sub}`;
       li.append(art, el('span', 'pick-title', s.title)); return li;

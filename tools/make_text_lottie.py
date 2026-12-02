@@ -160,6 +160,7 @@ THEMES = {
     },
 }
 STYLES = [
+    ("sweep", "Side sweep"),
     ("rise", "Rise & shimmer"),
     ("cascade", "Cascade drop"),
     ("reveal", "Light reveal"),
@@ -180,7 +181,20 @@ def letter(g, ph, fill_stops, line_no, k, idx, cx, size, cap_r, style):
     x, y = g["x"], g["y"]
     E3 = [OUT_EASE, SMOOTH, IN_EASE]
     SPRING = [OUT_EASE, SMOOTH, SMOOTH, SMOOTH, IN_EASE]
-    if style == "rise":            # springy rise: overshoot up, settle, slight tilt
+    if style == "sweep":           # lead-in streams in from the LEFT, key word sweeps in from the RIGHT; they cross out
+        BACK = (0.2, 1.0, 0.3, 1.0)
+        if line_no == 0:
+            t0 = ph["in"] + (1 - k) * 9; to = ph["out"] + (1 - k) * 5     # rightmost leaves first (moving right)
+            sx, ox_, ex = x - 260 - (1 - k) * 30, x + 7, x + 230
+        else:
+            t0 = ph["in"] + 7 + k * 9; to = ph["out"] + k * 5           # leftmost leaves first (moving left)
+            sx, ox_, ex = x + 300 + k * 30, x - 7, x - 260
+        pk = [(t0, [sx, y, 0]), (t0 + 14, [ox_, y, 0]), (t0 + 20, [x + (x - ox_) * 0.25, y, 0]), (t0 + 25, [x, y, 0]), (to, [x, y, 0]), (to + 10, [ex, y, 0])]
+        sk = [(t0, [135, 92, 100]), (t0 + 14, [94, 104, 100]), (t0 + 20, [102, 99, 100]), (t0 + 25, [100, 100, 100]), (to, [100, 100, 100]), (to + 10, [130, 94, 100])]
+        rk = None
+        ok = [(t0, [0]), (t0 + 6, [100]), (to + 5, [100]), (to + 10, [0])]
+        pe = se = [BACK, SMOOTH, SMOOTH, SMOOTH, IN_EASE]; oe = E3
+    elif style == "rise":            # springy rise: overshoot up, settle, slight tilt
         t0 = ph["in"] + line_no * 7 + k * 16; to = ph["out"] + line_no * 3 + k * 9
         tilt = (k - 0.5) * 8
         pk = [(t0, [x, y + 14, 0]), (t0 + 12, [x, y - 3, 0]), (t0 + 20, [x, y + 0.8, 0]), (to, [x, y, 0]), (to + 14, [x, y - 9, 0])]
@@ -258,12 +272,17 @@ def line_path(x0, y0, x1, y1): return {"c": False, "v": [[x0, y0], [x1, y1]], "i
 def ell(w, h, p=(0, 0)): return {"ty": "el", "p": static(list(p)), "s": static([w, h]), "nm": "el"}
 def sh(path, nm="p"): return {"ty": "sh", "ks": static(path), "nm": nm}
 
-def ornament_ks(pos, t_in, t_out, drift=(0, 4), mirror=False, sc=1.0):
+def side_off(x, d=52):
+    """ornaments enter from (and leave to) their nearest side edge."""
+    return -d if x < W / 2 else d
+
+def ornament_ks(pos, t_in, t_out, drift=None, mirror=False, sc=1.0):
     x, y = pos; m = (-1 if mirror else 1) * sc
-    return ks(anim([(t_in, [x + drift[0], y + drift[1], 0]), (t_in + 20, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 14, [x - drift[0], y - 4, 0])],
+    drift = drift if drift is not None else (side_off(x), 3)
+    return ks(anim([(t_in, [x + drift[0], y + drift[1], 0]), (t_in + 20, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 10, [x + drift[0] * 0.8, y - 3, 0])],
                    3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
-              anim([(t_in, [85 * m, 85 * sc, 100]), (t_in + 20, [100 * m, 100 * sc, 100]), (t_out, [100 * m, 100 * sc, 100]), (t_out + 14, [92 * m, 92 * sc, 100])], 3, [OUT_EASE, SMOOTH, IN_EASE]),
-              o=anim([(t_in, [0]), (t_in + 12, [100]), (t_out, [100]), (t_out + 11, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE]))
+              anim([(t_in, [85 * m, 85 * sc, 100]), (t_in + 20, [100 * m, 100 * sc, 100]), (t_out, [100 * m, 100 * sc, 100]), (t_out + 10, [92 * m, 92 * sc, 100])], 3, [OUT_EASE, SMOOTH, IN_EASE]),
+              o=anim([(t_in, [0]), (t_in + 10, [100]), (t_out, [100]), (t_out + 10, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE]))
 
 def pulse(t_in, t_out, period, lo, hi, n=1, phase=0):
     """smooth looping keyframes between lo and hi."""
@@ -361,7 +380,7 @@ def bauble(attach, drop, t_in, t_out, name, color="burgundy", r=7.5):
     shapes = [hi, band, ball, cap, thread, halo]
     swing = pulse(t_in, t_out, 70, -5, 5)
     add(layer(0, name, shapes,
-              ks(anim([(t_in, [ax, ay - 14, 0]), (t_in + 22, [ax, ay, 0]), (t_out, [ax, ay, 0]), (t_out + 14, [ax, ay - 10, 0])],
+              ks(anim([(t_in, [ax + side_off(ax), ay - 6, 0]), (t_in + 22, [ax, ay, 0]), (t_out, [ax, ay, 0]), (t_out + 10, [ax + side_off(ax), ay - 6, 0])],
                       3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
                  static([100 * ORN, 100 * ORN, 100]), swing,
                  anim([(t_in, [0]), (t_in + 10, [100]), (t_out, [100]), (t_out + 12, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
@@ -401,7 +420,7 @@ def kandil(attach, drop, t_in, t_out, name, w=15, h=20, hue=("#FFD27A", "#FF7A3C
     glow = group([ell(w * 3.2, w * 3.2, (0, top + h * 0.45)), radial("#FFB65C", w * 1.6, 0.55)], "glow")
     glow["it"][-1]["o"] = pulse(t_in, t_out, 36, 60, 100)
     add(layer(0, name, [tassels, ribs, body, thread, glow],
-              ks(anim([(t_in, [ax, ay - 16, 0]), (t_in + 16, [ax, ay + 2, 0]), (t_in + 24, [ax, ay, 0]), (t_out, [ax, ay, 0]), (t_out + 14, [ax, ay - 12, 0])],
+              ks(anim([(t_in, [ax + side_off(ax), ay - 6, 0]), (t_in + 16, [ax - side_off(ax, 4), ay + 1, 0]), (t_in + 24, [ax, ay, 0]), (t_out, [ax, ay, 0]), (t_out + 10, [ax + side_off(ax), ay - 6, 0])],
                       3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE], spatial=True),
                  static([100 * ORN, 100 * ORN, 100]), pulse(t_in, t_out, 56, -7, 7),
                  anim([(t_in, [0]), (t_in + 8, [100]), (t_out, [100]), (t_out + 12, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
@@ -427,7 +446,7 @@ def geo_tree(base, h, t_in, t_out, name, w=None):
     halo = group([ell(18, 18, (0, -h - 3)), radial("#FFE3A0", 9, 0.6)], "halo")
     halo["it"][-1]["o"] = pulse(t_in + 20, t_out, 30, 50, 100)
     add(layer(0, name, [star, halo, dots, trunk, body],
-              ks(static([bx, by, 0]),
+              ks(anim([(t_in, [bx + side_off(bx), by, 0]), (t_in + 16, [bx, by, 0]), (t_out, [bx, by, 0]), (t_out + 10, [bx + side_off(bx), by, 0])], 3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
                  anim([(t_in, [100 * ORN, 0, 100]), (t_in + 14, [100 * ORN, 108 * ORN, 100]), (t_in + 20, [100 * ORN, 100 * ORN, 100]),
                        (t_out, [100 * ORN, 100 * ORN, 100]), (t_out + 12, [100 * ORN, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE]),
                  None, anim([(t_in, [0]), (t_in + 6, [100]), (t_out, [100]), (t_out + 12, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
@@ -444,7 +463,7 @@ def atomic(pos, R, t_in, t_out, name):
     dots = group([ell(1.8, 1.8, (math.cos(j * math.pi / 2 + math.pi / 4) * R * 0.72, math.sin(j * math.pi / 2 + math.pi / 4) * R * 0.72)) for j in range(4)] + [fill("#F2836B")], "beads")
     core = group([ell(3, 3), fill("#FFF6DE")], "core")
     halo = group([ell(R * 2.6, R * 2.6), radial("#F1DEAE", R * 1.3, 0.45)], "halo")
-    k_ = ks(anim([(t_in, [pos[0], pos[1] + 4, 0]), (t_in + 18, [pos[0], pos[1], 0]), (t_out, [pos[0], pos[1], 0]), (t_out + 12, [pos[0], pos[1] - 4, 0])],
+    k_ = ks(anim([(t_in, [pos[0] + side_off(pos[0]), pos[1], 0]), (t_in + 18, [pos[0], pos[1], 0]), (t_out, [pos[0], pos[1], 0]), (t_out + 10, [pos[0] + side_off(pos[0]), pos[1], 0])],
                  3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
             anim([(t_in, [0, 0, 100]), (t_in + 14, [118 * ORN, 118 * ORN, 100]), (t_in + 22, [100 * ORN, 100 * ORN, 100]), (t_out, [100 * ORN, 100 * ORN, 100]), (t_out + 12, [0, 0, 100])],
                  3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE]),
@@ -608,5 +627,5 @@ if __name__ == "__main__":
         manifest["festivals"].append(fest)
         print(f"{tid}: {len(th['versions'])} versions x {len(STYLES)} styles")
     with open(os.path.join(ROOT, "lottie", "manifest.json"), "w") as f: json.dump(manifest, f, indent=1, ensure_ascii=False)
-    shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-rise.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
+    shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-sweep.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
     print(f"total {total / 1e6:.1f} MB; manifest + default written")
