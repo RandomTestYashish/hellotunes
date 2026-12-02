@@ -180,7 +180,7 @@ THEMES = {
         "edge": "#03100B", "shadow": "#020806", "shadow_op": (55, 22),
         "palette": {"GOLD": "#FFD54A", "IVORY": "#FFF4DC", "EMBER": "#FF4D6D"},
         "particles": "pixels", "pixel": True,
-        "matrix": {"lead": (grotesk, 17, 2.6, 0.71), "key": (grotesk, 36, 1.2, 0.71), "key_cell": 2.7, "lead_cell": 1.85,       # bigger pixels, even strokes
+        "matrix": {"lead": (grotesk, 17, 2.6, 0.71), "key": (grotesk, 36, 1.2, 0.71), "key_cell": 2.2, "lead_cell": 1.6,       # bigger pixels, even strokes
                    "lead_cols": ["#FF8FA3", "#FF6B85", "#FF4D6D"],
                    "key_cols": ["#FFFFFF", "#FFF6DE", "#FFE9A8", "#FFD86B", "#F2C14E"]},
         "lead_upper": True,
@@ -883,54 +883,59 @@ def twinkle_keys(ph, lo):
     return anim(keys, 1, SMOOTH)
 
 def matrix_phrase(text, face, size, track, base, cols, phase, style, two, ovr=None, cell=MCELL):
-    """pixel letters animated like the pixel trees: grow up from the baseline with overshoot,
-    gentle sway, a few 'light' squares twinkling; shrink back down on exit."""
+    """clean solid pixel letters that BUILD row by row from the bottom (like a growing pixel tree),
+    with a little bounce; they dismantle top-down on exit. Twinkling pixel sparkles sit around the word."""
     glyphs = layout(face, text, size, track, base, override=ovr)
-    sq = round(cell * 0.8, 2)
+    sq = round(cell - 0.38, 2)                       # near-solid squares: reads as clean pixel type
     n = len(glyphs)
     order = list(range(n))
     if style in ("cinematic", "story"): rng.shuffle(order)
     elif style == "reveal": order = sorted(range(n), key=lambda i: abs(i - (n - 1) / 2))
     rank = {i: r for r, i in enumerate(order)}
-    gap = {"cinematic": 4.0, "story": 2.6}.get(style, 2.4)
-    LIGHTS = ["#FF4D6D", "#FFD54A", "#FFFFFF"]
+    gap = {"cinematic": 3.6, "story": 2.2}.get(style, 2.0)
+    row_dt = 0.75 if style != "cinematic" else 1.1
+    all_cells = []
     for i, g in enumerate(glyphs):
         cells = rasterize([g], cell)
         if not cells: continue
-        gx, gy = g["x"], g["y"]
-        y0 = min(c[1] for c in cells); y1 = max(c[1] for c in cells)
-        # timing
+        all_cells += cells
+        gx = g["x"]
         if style == "story":
-            t_in = (12 if phase == "A" else 0) + rank[i] * gap
-            if phase == "B": t_in = wipe_t(gx) + 2
-            t_out = (wipe_t(gx) if (phase == "A" and two) else 160 + i * 1.2)
+            t_in = 12 + rank[i] * gap if phase == "A" else wipe_t(gx) + 2
+            t_out = wipe_t(gx) if (phase == "A" and two) else 158 + i * 1.0
         else:
-            base_t = 6 if phase == "A" else 96
-            t_in = base_t + rank[i] * gap + (10 if style == "cascade" and i % 2 else 0)
-            t_out = (68 + i * 1.4) if (phase == "A" and two) else 160 + i * 1.2
-        # squares: steady body in colour bands + a few twinkling lights
-        body, lights = {}, {}
-        for x, y in cells:
-            if rng.random() < 0.12:
-                lights.setdefault(rng.choice(LIGHTS), []).append((x - gx, y - gy))
-            else:
-                band = min(len(cols) - 1, int((y - y0) / max(1, y1 - y0 + 0.01) * len(cols)))
-                body.setdefault(band, []).append((x - gx, y - gy))
-        rc = lambda pts: [{"ty": "rc", "p": static([round(x, 1), round(y, 1)]), "s": static([sq, sq]), "r": static(0.3)} for x, y in pts]
+            t_in = (6 if phase == "A" else 96) + rank[i] * gap + (6 if style == "cascade" and i % 2 else 0)
+            t_out = (68 + i * 1.2) if (phase == "A" and two) else 158 + i * 1.0
+        rows = {}
+        for x, y in cells: rows.setdefault(round(y, 2), []).append(x)
+        ys = sorted(rows)                              # top -> bottom
+        y_top, y_bot = ys[0], ys[-1]
+        nrows = len(ys)
         items = []
-        for col, pts in lights.items():
-            gp = group(rc(pts) + [fill(col)], "lights")
-            gp["it"][-1]["o"] = pulse(int(t_in) + 8, int(t_out), rng.choice([12, 14, 18]), 25, 100)
+        for k, y in enumerate(ys):
+            from_bottom = nrows - 1 - k
+            band = min(len(cols) - 1, int((y - y_top) / max(1, y_bot - y_top + 0.01) * len(cols)))
+            ti = t_in + from_bottom * row_dt                 # build bottom -> top
+            to = t_out + k * 0.45                            # dismantle top -> bottom
+            rects = [{"ty": "rc", "p": static([round(x, 1), 0]), "s": static([sq, sq]), "r": static(0.25)} for x in rows[y]]
+            gp = group(rects + [fill(cols[band])], "row")
+            t = gp["it"][-1]
+            t["p"] = anim([(ti, [0, y + 3.2]), (ti + 4, [0, y - 0.9]), (ti + 7, [0, y]), (to, [0, y]), (to + 4, [0, y + 2.4])], 2, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
+            t["s"] = anim([(ti, [100, 0]), (ti + 4, [100, 125]), (ti + 7, [100, 100]), (to, [100, 100]), (to + 4, [100, 0])], 2, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
             items.append(gp)
-        for band, pts in sorted(body.items()):
-            items.append(group(rc(pts) + [fill(cols[band])], "body"))
-        items.append(group(rc([(x - gx, y - gy + 0.9) for x, y in cells]) + [fill("#020806", 55)], "shadow"))
-        ti, to = int(t_in), int(t_out)
-        sk = anim([(ti, [100, 0, 100]), (ti + 9, [104, 112, 100]), (ti + 14, [99, 96, 100]), (ti + 18, [100, 100, 100]),
-                   (to, [100, 100, 100]), (to + 7, [100, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, SMOOTH, IN_EASE])
-        sway = pulse(ti + 18, to, 60 + (i % 3) * 8, -1.6, 1.6, 1, i * 7)
-        ok = anim([(ti, [0]), (ti + 2, [100]), (to + 5, [100]), (to + 7, [0])], 1, LIN)
-        add(layer(0, f"{text}:{g['ch']}", items, ks(static([gx, gy, 0]), sk, sway, ok), ip=max(0, ti - 1), op=min(LOOP, to + 8)))
+        shadow = group([{"ty": "rc", "p": static([round(x, 1), round(y + 1, 1)]), "s": static([sq, sq]), "r": static(0.25)} for x, y in cells] + [fill("#020806", 50)], "shadow")
+        t_last_in = t_in + nrows * row_dt
+        shadow["it"][-1]["o"] = anim([(t_last_in, [0]), (t_last_in + 4, [100]), (t_out, [100]), (t_out + 2, [0])], 1, SMOOTH)
+        items.append(shadow)
+        add(layer(0, f"{text}:{g['ch']}", items, ks(static([0, 0, 0])), ip=max(0, int(t_in) - 1), op=min(LOOP, int(t_out + nrows * 0.45) + 6)))
+    return all_cells
+
+def pixel_sparkle(x, y, t0, t1, col, big=True):
+    pts = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)] + ([(2, 0), (-2, 0), (0, 2), (0, -2)] if big else [])
+    c = 1.6
+    gp = group([{"ty": "rc", "p": static([dx * c, dy * c]), "s": static([1.3, 1.3]), "r": static(0)} for dx, dy in pts] + [fill(col)], "spark")
+    add(layer(0, "sparkle", [gp], ks(static([x, y, 0]), anim([(t0, [0, 0, 100]), (t0 + 6, [120, 120, 100]), (t0 + 10, [100, 100, 100]), (t1, [100, 100, 100]), (t1 + 6, [0, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE]),
+              None, pulse(t0 + 10, t1, rng.choice([16, 20, 24]), 30, 100)), ip=int(t0), op=min(LOOP, int(t1) + 7)))
 
 add_back = []
 def build_matrix(theme_id, vid, phrases, style):
@@ -951,7 +956,14 @@ def build_matrix(theme_id, vid, phrases, style):
         if TH.get("lead_upper"): lead = lead.upper()
         s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56)
         matrix_phrase(lead, lf, s1, lt, B1, MX["lead_cols"], phase, style, two, cell=MX.get("lead_cell", MCELL))
-        matrix_phrase(key, kf, s2, kt, B2, MX["key_cols"], phase, style, two, cell=MX.get("key_cell", MCELL))
+        kc_cells = matrix_phrase(key, kf, s2, kt, B2, MX["key_cols"], phase, style, two, cell=MX.get("key_cell", MCELL))
+        if kc_cells:
+            kx0 = min(c[0] for c in kc_cells); kx1 = max(c[0] for c in kc_cells); ky0 = min(c[1] for c in kc_cells); ky1 = max(c[1] for c in kc_cells)
+            if phase == "A": s0, s1_ = 40, ((WIPE0 if style == "story" else 70) if two else 160)
+            else: s0, s1_ = 128, 160
+            pixel_sparkle(kx1 + 7, ky0 + 2, s0, s1_, "#FFD54A")
+            pixel_sparkle(kx0 - 8, ky1 - 3, s0 + 6, s1_, "#FFFFFF", False)
+            pixel_sparkle(kx1 - 18, ky1 + 6, s0 + 12, s1_, "#FF4D6D", False)
         # vector sub-line + rules (small text stays crisp)
         sub = ST["sub_a"] if phase == "A" else ST["sub_b"]
         g3 = layout(sf, sub, fit(sf, sub, ss, stt, MAXW - 2 * 56), stt, B3)

@@ -24,7 +24,7 @@ COLS, ROWS = GRID, int(math.ceil(H / CELL))
 MIN_B, PHASES = 0.55, 8
 SLOT_Y0, SLOT_Y1 = 88, 166             # 375x70 title slot (+margin)
 TITLE_Y0, TITLE_Y1 = 282, 316          # album-title row
-EDGE = 326
+EDGE = 350                             # white page below the pixel lights + snowbank
 rng = random.Random(2512)
 
 def rgb(h): h = h.lstrip("#"); return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1]
@@ -91,10 +91,7 @@ for r in range(ROWS):
             cells.append((x, y, rng.choice(MOS_COL[ch]), rng.randrange(PHASES), 1.0 if ch in "SOHB" else rng.uniform(0.85, 1), kind)); continue
         if TITLE_Y0 < y < TITLE_Y1: continue
         if y >= TITLE_Y1:
-            t = (y - TITLE_Y1) / (H - TITLE_Y1)
-            if rng.random() < 0.10 + 0.45 * t ** 1.4:
-                cells.append((x, y, rng.choice(["#FFFFFF", "#DFF5EA", "#E6EEFF", "#FFE3E9"]), rng.randrange(PHASES), rng.uniform(0.7, 1), "snow"))
-            continue
+            continue                                                    # bottom handled by the light string + snowbank below
         if near_mosaic(c, r): continue
         a, d = aurora(x, y)
         p = min(1, a * 1.05)
@@ -111,8 +108,34 @@ for sx, sy in [(150, 22), (214, 70), (120, 176), (262, 172), (24, 140), (352, 12
     for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
         cells.append((sx + dx * CELL, sy + dy * CELL, "#FFFFFF" if (dx, dy) == (0, 0) else "#CFE8FF", 0, 1 if (dx, dy) == (0, 0) else 0.6, "light"))
 
+# ---------------------------------------------------------------- the ending: pixel light string + snowbank
+def snap(v): return (int(v / CELL) + 0.5) * CELL
+wire_y = lambda x: 317 + 3.2 * (1 - math.cos(2 * math.pi * x / 125))            # three swags just below the album titles
+for c in range(COLS):
+    x = (c + 0.5) * CELL
+    cells.append((x, snap(wire_y(x)), "#4A6458", 0, 1, "solid"))                  # wire
+BULBS = ["#FF4D6D", "#FFD54A", "#2ED47A", "#6EC6FF", "#FF9F43"]
+for i, bx_ in enumerate(range(10, W, 21)):
+    x = snap(bx_); y = snap(wire_y(bx_)) + CELL
+    col = BULBS[i % len(BULBS)]
+    cells.append((x, y, "#8A8F98", 0, 1, "solid"))                                 # socket
+    for dy in (1, 2, 3):
+        for dx in ((0,) if dy == 3 else (-1, 0, 1)) if dy > 1 else (0,):
+            cells.append((x + dx * CELL, y + dy * CELL, col, i % PHASES, 1.0, "bulb"))
+# snowbank: stepped pixel mounds forming the edge into the white page
+for c in range(COLS):
+    x = (c + 0.5) * CELL
+    top = EDGE - 3 - 4 * (0.5 + 0.5 * math.sin(x / 19)) - 2.5 * (0.5 + 0.5 * math.sin(x / 7.3 + 1))
+    for r in range(int(top / CELL), int(EDGE / CELL) + 1):
+        y = (r + 0.5) * CELL
+        cells.append((x, y, "#FFFFFF" if y > top + CELL else rng.choice(["#E8F2FF", "#FFFFFF", "#DDEBFA"]), 0, 1, "snowsolid"))
+    if rng.random() < 0.18:                                                       # sparkles on the snow
+        cells.append((x, snap(top) - CELL * 0, "#FFFFFF", rng.randrange(PHASES), 1, "light"))
+
 # ---------------------------------------------------------------- Lottie
-def rect(x, y): return {"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([round(SIDE, 2), round(SIDE, 2)]), "r": static(0.35), "nm": "sq"}
+def rect(x, y, full=False):
+    sz = CELL + 0.15 if full else SIDE
+    return {"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([round(sz, 2), round(sz, 2)]), "r": static(0 if full else 0.35), "nm": "sq"}
 def tw(phase, b, strength, period):
     keys = []; n = LOOP // period * 4
     for i in range(n + 1):
@@ -128,18 +151,18 @@ def layer(nm, shapes, opacity):
 
 groups = {}
 for x, y, col, ph, b, kind in cells:
-    key = (kind, col, ph if kind != "solid" else 0, round(b * 4) / 4)
+    key = (kind, col, ph if kind not in ("solid", "snowsolid") else 0, round(b * 4) / 4)
     groups.setdefault(key, []).append((x, y))
 
 layers = []
-order = {"star": 0, "light": 1, "solid": 2, "twinkle": 3, "snow": 4}
+order = {"star": 0, "light": 1, "bulb": 1, "solid": 2, "snowsolid": 2, "twinkle": 3, "snow": 4}
 for (kind, col, ph, b), pts in sorted(groups.items(), key=lambda kv: order[kv[0][0]]):
-    shapes = [{"ty": "gr", "nm": "g", "it": [rect(x, y) for x, y in pts] + [{"ty": "fl", "c": static(rgb(col)), "o": static(100), "r": 1, "nm": "f"}, tr0]}]
-    op = static(round(100 * b, 1)) if kind == "solid" else tw(ph, 1.0, 0.35, 30) if kind == "star" else tw(ph, b, 0.5, 20) if kind == "light" \
+    shapes = [{"ty": "gr", "nm": "g", "it": [rect(x, y, kind in ("snowsolid", "bulb")) for x, y in pts] + [{"ty": "fl", "c": static(rgb(col)), "o": static(100), "r": 1, "nm": "f"}, tr0]}]
+    op = tw(ph, 1.0, 0.55, 24) if kind == "bulb" else static(round(100 * b, 1)) if kind in ("solid", "snowsolid") else tw(ph, 1.0, 0.35, 30) if kind == "star" else tw(ph, b, 0.5, 20) if kind == "light" \
         else tw(ph, 1.0, 0.5, 60) if kind == "snow" else tw(ph, b, 0.9, 30)
     layers.append(layer(f"{kind} {col}", shapes, op))
-    if kind in ("star", "light"):
-        gs = SIDE * (3.6 if kind == "star" else 4.2)
+    if kind in ("star", "light", "bulb"):
+        gs = SIDE * (3.6 if kind == "star" else 5.0 if kind == "bulb" else 4.2)
         glow = [{"ty": "gr", "nm": "glow", "it": [{"ty": "el", "p": static([round(x, 2), round(y, 2)]), "s": static([gs, gs]), "nm": "e"} for x, y in pts] +
                  [{"ty": "fl", "c": static(rgb(col)), "o": static(9), "r": 1, "nm": "f"}, tr0]}]
         layers.append(layer(f"glow {col}", glow, op))
@@ -153,13 +176,9 @@ def box(nm, cx, cy, w, h, paint): return [{"ty": "gr", "nm": nm, "it": [{"ty": "
 
 wash = [{"ty": "gr", "nm": f"aurora wash {k}", "it": [{"ty": "el", "p": static([W / 2, 52]), "s": static([560 - k * 60, 132 - k * 15]), "nm": "e"},
          {"ty": "fl", "c": static(rgb("#1E6B58")), "o": static(5), "r": 1, "nm": "f"}, tr0]} for k in range(7)]
-# smooth night -> white fade (one opaque gradient, no stripes) under the snowdrift squares
-fade_h = EDGE + 14 - TITLE_Y1
-layers.append(layer("fade", box("fade", W / 2, TITLE_Y1 + fade_h / 2, W, fade_h + 0.5,
-                                gf([(0, "#0A1426"), (0.35, "#3A4658"), (0.7, "#C9D0DA"), (1, "#FFFFFF")], [0, TITLE_Y1], [0, EDGE + 14])), static(100)))
-layers.append(layer("page", box("page", W / 2, (EDGE + 14 + H) / 2, W, H - EDGE - 14, {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(100), "r": 1, "nm": "f"}), static(100)))
+layers.append(layer("page", box("page", W / 2, (EDGE + H) / 2, W, H - EDGE, {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(100), "r": 1, "nm": "f"}), static(100)))
 layers.append(layer("aurora wash", wash, static(100)))
-layers.append(layer("sky", box("sky", W / 2, H / 2, W, H, gf([(0, "#030A12"), (0.45, "#06161C"), (1, "#0A1426")], [0, 0], [0, EDGE])), static(100)))
+layers.append(layer("sky", box("sky", W / 2, H / 2, W, H, gf([(0, "#030A12"), (0.45, "#06161C"), (1, "#0C1A2C")], [0, 0], [0, EDGE])), static(100)))
 for i, L in enumerate(layers): L["ind"] = i + 1
 
 doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": "hellotunes-christmas-pixel-aurora-bg-375x353",
