@@ -114,21 +114,28 @@ wire_y = lambda x: 317 + 3.2 * (1 - math.cos(2 * math.pi * x / 125))            
 for c in range(COLS):
     x = (c + 0.5) * CELL
     cells.append((x, snap(wire_y(x)), "#4A6458", 0, 1, "solid"))                  # wire
-BULBS = ["#FF4D6D", "#FFD54A", "#2ED47A", "#6EC6FF", "#FF9F43"]
+BULBS = [("#FF4D6D", "#8E1026"), ("#FFD54A", "#B8862B"), ("#2ED47A", "#16804A"), ("#6EC6FF", "#2C6FA8"), ("#FF9F43", "#B3561A")]
+BULB = [".C.",          # cap
+        "XHX",          # H = highlight
+        "XXX",
+        "XXD",          # D = darker shade
+        ".X."]
 for i, bx_ in enumerate(range(10, W, 21)):
-    x = snap(bx_); y = snap(wire_y(bx_)) + CELL
-    col = BULBS[i % len(BULBS)]
-    cells.append((x, y, "#8A8F98", 0, 1, "solid"))                                 # socket
-    for dy in (1, 2, 3):
-        for dx in ((0,) if dy == 3 else (-1, 0, 1)) if dy > 1 else (0,):
-            cells.append((x + dx * CELL, y + dy * CELL, col, i % PHASES, 1.0, "bulb"))
+    c0 = int(bx_ / CELL); r0 = int(wire_y(bx_) / CELL) + 1
+    lit, dark = BULBS[i % len(BULBS)]
+    for rr, row in enumerate(BULB):
+        for cc, ch in enumerate(row):
+            if ch == ".": continue
+            x, y = (c0 - 1 + cc + 0.5) * CELL, (r0 + rr + 0.5) * CELL
+            col = {"C": "#9AA3AD", "H": "#FFFFFF", "X": lit, "D": dark}[ch]
+            cells.append((x, y, col, i % PHASES, 1.0, "solid" if ch == "C" else "bulb"))
 # snowbank: stepped pixel mounds forming the edge into the white page
 for c in range(COLS):
     x = (c + 0.5) * CELL
     top = EDGE - 3 - 4 * (0.5 + 0.5 * math.sin(x / 19)) - 2.5 * (0.5 + 0.5 * math.sin(x / 7.3 + 1))
     for r in range(int(top / CELL), int(EDGE / CELL) + 1):
         y = (r + 0.5) * CELL
-        cells.append((x, y, "#FFFFFF" if y > top + CELL else rng.choice(["#E8F2FF", "#FFFFFF", "#DDEBFA"]), 0, 1, "snowsolid"))
+        cells.append((x, y, "#FFFFFF" if y > top + CELL * 1.5 else rng.choice(["#E8F2FF", "#FFFFFF", "#CFE3F7"]), 0, 1, "solid"))
     if rng.random() < 0.18:                                                       # sparkles on the snow
         cells.append((x, snap(top) - CELL * 0, "#FFFFFF", rng.randrange(PHASES), 1, "light"))
 
@@ -157,7 +164,7 @@ for x, y, col, ph, b, kind in cells:
 layers = []
 order = {"star": 0, "light": 1, "bulb": 1, "solid": 2, "snowsolid": 2, "twinkle": 3, "snow": 4}
 for (kind, col, ph, b), pts in sorted(groups.items(), key=lambda kv: order[kv[0][0]]):
-    shapes = [{"ty": "gr", "nm": "g", "it": [rect(x, y, kind in ("snowsolid", "bulb")) for x, y in pts] + [{"ty": "fl", "c": static(rgb(col)), "o": static(100), "r": 1, "nm": "f"}, tr0]}]
+    shapes = [{"ty": "gr", "nm": "g", "it": [rect(x, y) for x, y in pts] + [{"ty": "fl", "c": static(rgb(col)), "o": static(100), "r": 1, "nm": "f"}, tr0]}]
     op = tw(ph, 1.0, 0.55, 24) if kind == "bulb" else static(round(100 * b, 1)) if kind in ("solid", "snowsolid") else tw(ph, 1.0, 0.35, 30) if kind == "star" else tw(ph, b, 0.5, 20) if kind == "light" \
         else tw(ph, 1.0, 0.5, 60) if kind == "snow" else tw(ph, b, 0.9, 30)
     layers.append(layer(f"{kind} {col}", shapes, op))
