@@ -1,63 +1,93 @@
-/* Header: vector Lottie text over a static HD background.
-   Panel: text version picker (?text=v2), replay, preview lines (?lines=1), pause. */
+/* Hellotunes festive header preview.
+   Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
+   URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021509';
-  const body = document.body;
-  const params = new URLSearchParams(location.search);
-  const lines = document.getElementById('linesToggle');
-  const pause = document.getElementById('pauseToggle');
-  const note = document.getElementById('lottieNote');
-  const box = document.getElementById('versions');
-  const dl = document.getElementById('textDownload');
-  const holder = document.getElementById('lottieText');
-  const toggle = document.getElementById('panelToggle'), panel = document.getElementById('panel');
-  toggle.addEventListener('click', () => { const open = panel.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); toggle.textContent = open ? '✕ Close' : '⚙ Preview & downloads'; });
+  const V = '202612021520';
+  const $ = id => document.getElementById(id);
+  const body = document.body, params = new URLSearchParams(location.search);
+  const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
+  const holder = $('lottieText'), festSel = $('festival'), styleBox = $('styles'), verBox = $('versions');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let anim = null, versions = [];
+  const BG = {
+    diwali: { img: 'assets/bg-hd.jpg', lottie: 'lottie/hellotunes-bg-375x353.json' },
+    christmas: { img: 'assets/bg-christmas-hd.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
+  };
+  let anim = null, manifest = null;
+  const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'rise' };
+
+  const toggle = $('panelToggle'), panel = $('panel');
+  toggle.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? '✕ Close' : '⚙ Preview & downloads';
+  });
 
   const syncUrl = () => {
-    const q = params.toString();
-    history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''));
+    params.set('fest', state.fest); params.set('text', state.text); params.set('style', state.style);
+    history.replaceState(null, '', `${location.pathname}?${params}`);
   };
-
-  const load = v => {
-    if (!window.lottie) { note.textContent = 'Lottie player failed to load.'; return; }
-    if (anim) anim.destroy();
-    holder.innerHTML = '';
-    anim = lottie.loadAnimation({
-      container: holder, renderer: 'svg', loop: true, autoplay: !reduce && !pause.checked,
-      path: `lottie/${v.file}?v=${V}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
-    });
-    anim.addEventListener('DOMLoaded', () => { if (reduce) anim.goToAndStop(60, true); });
-    anim.addEventListener('data_failed', () => { note.textContent = 'Could not load the text Lottie.'; });
-    dl.href = `lottie/${v.file}`;
-    dl.setAttribute('download', v.file);
-    document.getElementById('textDownloadMeta').textContent = `Lottie JSON · 375×70 · ${v.id}`;
-    document.querySelector('.layer-text').setAttribute('aria-label', v.label.replace(/[→(].*?$/, '').trim());
-    params.set('text', v.id); syncUrl();
-  };
-
-  fetch(`lottie/versions.json?v=${V}`).then(r => r.json()).then(list => {
-    versions = list;
-    const pick = versions.find(v => v.id === params.get('text')) || versions[0];
-    versions.forEach(v => {
-      const lab = document.createElement('label');
-      lab.className = 'ver';
-      lab.innerHTML = `<input type="radio" name="textver" value="${v.id}"><span><b>${v.id.toUpperCase()}</b></span>`;
-      lab.querySelector('span').append(v.label);
-      const input = lab.querySelector('input');
-      input.checked = v === pick;
-      input.addEventListener('change', () => load(v));
+  const radio = (box, name, items, current, onPick, cls) => {
+    box.querySelectorAll('label').forEach(n => n.remove());
+    items.forEach(it => {
+      const lab = document.createElement('label'); lab.className = cls;
+      const input = document.createElement('input'); input.type = 'radio'; input.name = name; input.value = it.id;
+      input.checked = it.id === current; input.addEventListener('change', () => onPick(it.id));
+      lab.append(input);
+      if (cls === 'ver') { const sp = document.createElement('span'); const b = document.createElement('b'); b.textContent = it.id.toUpperCase(); sp.append(b, it.label); lab.append(sp); }
+      else lab.append(it.label);
       box.append(lab);
     });
-    load(pick);
-  }).catch(() => { note.textContent = 'Could not load the version list.'; });
+  };
 
-  document.getElementById('replay').addEventListener('click', () => {
-    if (!anim) return; pause.checked = false; anim.goToAndPlay(0, true);
-  });
+  const play = () => {
+    const fest = manifest.festivals.find(f => f.id === state.fest) || manifest.festivals[0];
+    state.fest = fest.id;
+    if (!fest.versions.some(v => v.id === state.text)) state.text = fest.versions[0].id;
+    if (!manifest.styles.some(s => s.id === state.style)) state.style = manifest.styles[0].id;
+    const ver = fest.versions.find(v => v.id === state.text);
+    const file = `lottie/${fest.id}/${ver.id}-${state.style}.json`;
+
+    body.classList.toggle('theme-christmas', fest.id === 'christmas');
+    $('bgImg').src = BG[fest.id].img;
+    document.querySelector('.layer-text').setAttribute('aria-label', ver.label.replace('→', '').replace(/\s+/g, ' '));
+
+    if (window.lottie) {
+      if (anim) anim.destroy();
+      holder.innerHTML = '';
+      anim = lottie.loadAnimation({ container: holder, renderer: 'svg', loop: true, autoplay: !reduce && !pause.checked,
+        path: `${file}?v=${V}`, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+      anim.addEventListener('DOMLoaded', () => { if (reduce) anim.goToAndStop(60, true); });
+      anim.addEventListener('data_failed', () => { note.textContent = 'Could not load the text Lottie.'; });
+    } else note.textContent = 'Lottie player failed to load.';
+
+    const base = `hellotunes-${fest.id}`;
+    const t = $('textDownload'); t.href = file; t.setAttribute('download', `${base}-text-375x70-${ver.id}-${state.style}.json`);
+    $('textDownloadMeta').textContent = `Lottie JSON · 375×70 · ${fest.label} ${ver.id} · ${manifest.styles.find(s => s.id === state.style).label}`;
+    const bl = $('bgLottieDownload'); bl.href = BG[fest.id].lottie; bl.setAttribute('download', `${base}-bg-375x353.json`);
+    $('bgLottieMeta').textContent = `Lottie JSON · 375×353 · ${fest.label} · static`;
+    const bi = $('bgImgDownload'); bi.href = BG[fest.id].img; bi.setAttribute('download', `${base}-bg-375x353@3x.jpg`);
+    $('bgImgMeta').textContent = `JPG · 1125×1059 (@3x) · ${fest.label}`;
+    syncUrl();
+  };
+
+  const renderLists = () => {
+    const fest = manifest.festivals.find(f => f.id === state.fest) || manifest.festivals[0];
+    radio(verBox, 'textver', fest.versions, state.text, id => { state.text = id; play(); }, 'ver');
+  };
+
+  fetch(`lottie/manifest.json?v=${V}`).then(r => r.json()).then(m => {
+    manifest = m;
+    m.festivals.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.label; festSel.append(o); });
+    festSel.value = m.festivals.some(f => f.id === state.fest) ? state.fest : m.festivals[0].id;
+    state.fest = festSel.value;
+    festSel.addEventListener('change', () => { state.fest = festSel.value; state.text = 'v1'; renderLists(); play(); });
+    radio(styleBox, 'style', m.styles, state.style, id => { state.style = id; play(); }, 'chip');
+    renderLists(); play();
+  }).catch(() => { note.textContent = 'Could not load the festival list.'; });
+
+  $('replay').addEventListener('click', () => { if (!anim) return; pause.checked = false; anim.goToAndPlay(0, true); });
   pause.addEventListener('change', () => anim && (pause.checked ? anim.pause() : anim.play()));
-  const setLines = on => { body.classList.toggle('lines', on); on ? params.set('lines', '1') : params.delete('lines'); syncUrl(); };
+  const setLines = on => { body.classList.toggle('lines', on); on ? params.set('lines', '1') : params.delete('lines'); history.replaceState(null, '', `${location.pathname}?${params}`); };
   lines.addEventListener('change', () => setLines(lines.checked));
   lines.checked = params.get('lines') === '1'; body.classList.toggle('lines', lines.checked);
 })();

@@ -1,0 +1,62 @@
+{
+ "styles": [
+  {
+   "id": "rise",
+   "label": "Rise & shimmer"
+  },
+  {
+   "id": "cascade",
+   "label": "Cascade drop"
+  },
+  {
+   "id": "reveal",
+   "label": "Light reveal"
+  },
+  {
+   "id": "cinematic",
+   "label": "Cinematic tracking"
+  }
+ ],
+ "festivals": [
+  {
+   "id": "diwali",
+   "label": "Diwali",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "Celebrate Diwali → with Hellotunes"
+    },
+    {
+     "id": "v2",
+     "label": "Happy Diwali → from Hellotunes"
+    },
+    {
+     "id": "v3",
+     "label": "Shubh Deepavali → wishes from Hellotunes"
+    },
+    {
+     "id": "v4",
+     "label": "Light up Diwali with Hellotunes"
+    }
+   ]
+  },
+  {
+   "id": "christmas",
+   "label": "Christmas",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "Merry Christmas → with Hellotunes"
+    },
+    {
+     "id": "v2",
+     "label": "Season’s Greetings → from Hellotunes"
+    },
+    {
+     "id": "v3",
+     "label": "Make it merry with Hellotunes"
+    }
+   ]
+  }
+ ]
+}
