@@ -92,7 +92,7 @@ for r in range(ROWS):
         if TITLE_Y0 < y < TITLE_Y1: continue
         if y >= TITLE_Y1:
             t = (y - TITLE_Y1) / (H - TITLE_Y1)
-            if rng.random() < 0.12 + 0.75 * t ** 1.2:
+            if rng.random() < 0.10 + 0.45 * t ** 1.4:
                 cells.append((x, y, rng.choice(["#FFFFFF", "#DFF5EA", "#E6EEFF", "#FFE3E9"]), rng.randrange(PHASES), rng.uniform(0.7, 1), "snow"))
             continue
         if near_mosaic(c, r): continue
@@ -153,11 +153,10 @@ def box(nm, cx, cy, w, h, paint): return [{"ty": "gr", "nm": nm, "it": [{"ty": "
 
 wash = [{"ty": "gr", "nm": f"aurora wash {k}", "it": [{"ty": "el", "p": static([W / 2, 52]), "s": static([560 - k * 60, 132 - k * 15]), "nm": "e"},
          {"ty": "fl", "c": static(rgb("#1E6B58")), "o": static(5), "r": 1, "nm": "f"}, tr0]} for k in range(7)]
-steps = 18; band_h = (EDGE + 14 - TITLE_Y1) / steps
-for i in range(steps):
-    y0 = TITLE_Y1 + i * band_h
-    layers.append(layer(f"fade {i}", box(f"fade{i}", W / 2, y0 + band_h / 2, W, band_h + 0.6,
-                                         {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(round(100 * ((i + 1) / steps) ** 1.5, 1)), "r": 1, "nm": "f"}), static(100)))
+# smooth night -> white fade (one opaque gradient, no stripes) under the snowdrift squares
+fade_h = EDGE + 14 - TITLE_Y1
+layers.append(layer("fade", box("fade", W / 2, TITLE_Y1 + fade_h / 2, W, fade_h + 0.5,
+                                gf([(0, "#0A1426"), (0.35, "#3A4658"), (0.7, "#C9D0DA"), (1, "#FFFFFF")], [0, TITLE_Y1], [0, EDGE + 14])), static(100)))
 layers.append(layer("page", box("page", W / 2, (EDGE + 14 + H) / 2, W, H - EDGE - 14, {"ty": "fl", "c": static(rgb("#FFFFFF")), "o": static(100), "r": 1, "nm": "f"}), static(100)))
 layers.append(layer("aurora wash", wash, static(100)))
 layers.append(layer("sky", box("sky", W / 2, H / 2, W, H, gf([(0, "#030A12"), (0.45, "#06161C"), (1, "#0A1426")], [0, 0], [0, EDGE])), static(100)))
