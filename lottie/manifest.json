@@ -37,6 +37,14 @@
     {
      "id": "v4",
      "label": "Light up Diwali with Hellotunes"
+    },
+    {
+     "id": "v5",
+     "label": "Sound of Festive Lights → only on Hellotunes"
+    },
+    {
+     "id": "v6",
+     "label": "Your Diwali, your Hellotune"
     }
    ]
   },
@@ -55,6 +63,14 @@
     {
      "id": "v3",
      "label": "Make it merry with Hellotunes"
+    },
+    {
+     "id": "v4",
+     "label": "Jingle all the way with Hellotunes"
+    },
+    {
+     "id": "v5",
+     "label": "Tune in to the Holidays → only on Hellotunes"
     }
    ]
   }

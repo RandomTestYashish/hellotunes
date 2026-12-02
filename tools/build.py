@@ -3,7 +3,8 @@
   1. BG  : tools/bg.html?theme=... rendered in headless Chrome -> HD JPG (1125x1059, 3x) + static BG Lottie
            diwali: assets/bg-hd.jpg, lottie/hellotunes-bg-375x353.json
            christmas: assets/bg-christmas-hd.jpg, lottie/christmas/bg-375x353.json
-  2. TEXT: tools/make_text_lottie.py -> lottie/<festival>/<version>-<style>.json + lottie/manifest.json
+  2. COVERS: tools/covers.html?theme=... -> assets/covers/<festival>/<song-id>.jpg (from data/themes.json)
+  3. TEXT: tools/make_text_lottie.py -> lottie/<festival>/<version>-<style>.json + lottie/manifest.json
 Usage (repo root):  python3 tools/build.py      # needs: python3 -m pip install fonttools
 """
 import base64, html, json, os, re, subprocess, sys
@@ -31,7 +32,22 @@ def build_bg(theme, jpg, lottie_out):
     with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
     print(f"{theme}: {jpg} {os.path.getsize(path) / 1e3:.0f} KB, {lottie_out} {os.path.getsize(out) / 1e3:.0f} KB")
 
+def build_covers(theme):
+    dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=15000", "--dump-dom",
+                          "file://" + os.path.join(ROOT, "tools", "covers.html") + f"?theme={theme}"],
+                         capture_output=True, text=True, timeout=180).stdout
+    m = re.search(r'<pre id="out">(.+?)</pre>', dom, re.S)
+    if not m or not m.group(1).strip(): sys.exit(f"cover render failed ({theme})")
+    covers = json.loads(html.unescape(m.group(1)))
+    d = os.path.join(ROOT, "assets", "covers", theme); os.makedirs(d, exist_ok=True)
+    for cid, uri in covers.items():
+        with open(os.path.join(d, f"{cid}.jpg"), "wb") as f: f.write(base64.b64decode(uri.split(",", 1)[1]))
+    print(f"{theme}: {len(covers)} covers -> assets/covers/{theme}/")
+
 build_bg("diwali", "assets/bg-hd.jpg", "lottie/hellotunes-bg-375x353.json")
 build_bg("christmas", "assets/bg-christmas-hd.jpg", "lottie/christmas/bg-375x353.json")
+build_covers("diwali")
+build_covers("christmas")
 
-subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_text_lottie.py")], check=True)
+if "--no-text" not in sys.argv:
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_text_lottie.py")], check=True)

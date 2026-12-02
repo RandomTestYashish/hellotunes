@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021520';
+  const V = '202612021536';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -12,7 +12,7 @@
     diwali: { img: 'assets/bg-hd.jpg', lottie: 'lottie/hellotunes-bg-375x353.json' },
     christmas: { img: 'assets/bg-christmas-hd.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
   };
-  let anim = null, manifest = null;
+  let anim = null, manifest = null, content = null;
   const state = { fest: params.get('fest') || 'diwali', text: params.get('text') || 'v1', style: params.get('style') || 'rise' };
 
   const toggle = $('panelToggle'), panel = $('panel');
@@ -48,7 +48,9 @@
     const file = `lottie/${fest.id}/${ver.id}-${state.style}.json`;
 
     body.classList.toggle('theme-christmas', fest.id === 'christmas');
+    body.classList.toggle('theme-diwali', fest.id === 'diwali');
     $('bgImg').src = BG[fest.id].img;
+    renderContent(fest.id);
     document.querySelector('.layer-text').setAttribute('aria-label', ver.label.replace('→', '').replace(/\s+/g, ' '));
 
     if (window.lottie) {
@@ -70,13 +72,34 @@
     syncUrl();
   };
 
+  // thumbnails, manage card and rails follow the festival (data/themes.json)
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const img = (src, size, cls) => { const i = new Image(size, size); i.src = src; i.alt = ''; i.loading = 'lazy'; if (cls) i.className = cls; return i; };
+  const renderContent = id => {
+    if (!content || !content[id] || body.dataset.content === id) return;
+    const t = content[id], cov = s => `assets/covers/${id}/${s.id}.jpg?v=${V}`;
+    $('picks').replaceChildren(...t.picks.map(s => {
+      const li = el('li'), art = el('span', 'pick-art'); art.append(img(cov(s), 105)); li.title = `${s.title} · ${s.sub}`;
+      li.append(art, el('span', 'pick-title', s.title)); return li;
+    }));
+    const rail = list => list.map(s => { const li = el('li'); li.append(img(cov(s), 149), el('strong', null, s.title), el('span', null, s.sub)); return li; });
+    $('trending').replaceChildren(...rail(t.trending));
+    $('special').replaceChildren(...rail(t.special));
+    const m = $('manage');
+    m.querySelector('.manage-art').src = cov(t.manage);
+    m.querySelector('strong').textContent = t.manage.title;
+    m.querySelector('.sub').textContent = t.manage.sub;
+    $('picks').scrollLeft = 0;
+    body.dataset.content = id;
+  };
+
   const renderLists = () => {
     const fest = manifest.festivals.find(f => f.id === state.fest) || manifest.festivals[0];
     radio(verBox, 'textver', fest.versions, state.text, id => { state.text = id; play(); }, 'ver');
   };
 
-  fetch(`lottie/manifest.json?v=${V}`).then(r => r.json()).then(m => {
-    manifest = m;
+  Promise.all([fetch(`lottie/manifest.json?v=${V}`).then(r => r.json()), fetch(`data/themes.json?v=${V}`).then(r => r.json())]).then(([m, c]) => {
+    manifest = m; content = c;
     m.festivals.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.label; festSel.append(o); });
     festSel.value = m.festivals.some(f => f.id === state.fest) ? state.fest : m.festivals[0].id;
     state.fest = festSel.value;

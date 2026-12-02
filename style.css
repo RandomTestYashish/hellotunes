@@ -49,8 +49,10 @@ body.lines .guide{display:block}
 .picks li{flex:0 0 105px;display:flex;flex-direction:column;align-items:center;gap:8px;scroll-snap-align:start}
 .pick-art{display:block;width:105px;height:105px;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(30,0,0,.35)}
 .pick-art img{display:block;width:100%;height:100%;object-fit:cover}
-body.theme-christmas .pick-title{color:#F3E7C6}
-.pick-title{font-size:13px;font-weight:600;line-height:15px;color:#FFE7B8;white-space:nowrap}
+body.theme-christmas .pick-title{color:#F3E2C2}
+body.theme-diwali .pick-title{color:#FFE2A8}
+.pick-art img,.rail img,.manage-art{background:#1b1b2b}
+.pick-title{max-width:105px;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;line-height:15px;color:#FFE7B8;white-space:nowrap}
 
 /* ---------- preview panel ---------- */
 .stage{grid-auto-flow:column;gap:32px;justify-content:center;align-content:center}
@@ -118,6 +120,6 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
 .rail::-webkit-scrollbar{display:none}
 .rail li{flex:0 0 149px;display:flex;flex-direction:column}
 .rail img{width:149px;height:149px;border-radius:8px;object-fit:cover;margin-bottom:8px}
-.rail strong{font-size:13px;font-weight:600;line-height:18px}
+.rail strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;line-height:18px}
 .rail span{font-size:12px;color:#6b6b6b;line-height:18px}
 
