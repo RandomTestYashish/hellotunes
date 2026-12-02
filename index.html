@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612021437">
+<link rel="stylesheet" href="style.css?v=202612021441">
 </head>
 <body>
 <main class="stage">
@@ -92,17 +92,20 @@
 
   <aside class="panel" aria-label="Preview options">
     <p class="panel-title">Preview</p>
+    <fieldset class="versions" id="versions">
+      <legend>Text version</legend>
+    </fieldset>
     <button class="replay" id="replay">↺ Replay animation</button>
     <label class="switch"><input type="checkbox" id="linesToggle"><span class="track"></span>Preview lines</label>
     <label class="switch"><input type="checkbox" id="pauseToggle"><span class="track"></span>Pause</label>
     <div class="downloads">
-      <a href="lottie/hellotunes-text-375x70.json" download>Text Lottie · 375×70</a>
+      <a href="lottie/hellotunes-text-375x70-v1.json" download id="textDownload">Text Lottie · 375×70 (v1)</a>
       <a href="lottie/hellotunes-bg-375x353.json" download>BG Lottie · 375×353</a>
     </div>
-    <p class="panel-note" id="lottieNote">Cinzel Decorative 45px · gold-foil type, phuljhari &amp; diya line-art. Vector Lottie over a static HD background.</p>
+    <p class="panel-note" id="lottieNote">Cinzel Decorative · gold-foil key word, ivory lead-in, phuljhari &amp; diya line-art. Vector Lottie over a static HD background.</p>
   </aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
-<script src="app.js?v=202612021437"></script>
+<script src="app.js?v=202612021441"></script>
 </body>
 </html>
