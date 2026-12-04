@@ -120,6 +120,131 @@
    "match": "Aayi Diwali Aayi Kaise Ujale Lai, From ''Khazanchi'' — Asha Bhosle"
   }
  },
+ "diwali-figma": {
+  "label": "Diwali",
+  "concept": "Happy Diwali (Figma)",
+  "bg": "assets/bg-diwali-figma.jpg",
+  "bgLottie": "lottie/diwali-figma/bg-375x353.json",
+  "picks": [
+   {
+    "id": "pasoori",
+    "title": "Pasoori",
+    "sub": "Ali Sethi & Shae Gill",
+    "motif": "burst",
+    "q": "Pasoori Ali Sethi Shae Gill",
+    "art": "assets/covers/real/pasoori.jpg",
+    "match": "Pasoori (Acoustic) — Ali Sethi, Shae Gill & Noah Georgeson"
+   },
+   {
+    "id": "morni-banke",
+    "title": "Morni Banke",
+    "sub": "Guru Randhawa",
+    "motif": "star",
+    "q": "Morni Banke Badhaai Ho",
+    "art": "assets/covers/real/morni-banke.jpg",
+    "match": "Morni Banke — Guru Randhawa & Neha Kakkar"
+   },
+   {
+    "id": "blinding-lights",
+    "title": "Blinding Lights",
+    "sub": "The Weeknd",
+    "motif": "star",
+    "art": "assets/covers/real/blinding-lights.jpg",
+    "match": "Blinding Lights — The Weeknd"
+   },
+   {
+    "id": "happy-diwali",
+    "title": "Happy Diwali",
+    "sub": "Home Delivery",
+    "motif": "diya",
+    "art": "assets/covers/real/happy-diwali.jpg",
+    "match": "Happy Diwali — Vaishali, Surthi, Diva, Suraj, Aparna & Vishal & Shekhar"
+   },
+   {
+    "id": "aayi-hai-diwali",
+    "title": "Aayi Hai Diwali",
+    "sub": "Aamdani Atthanni Kharcha Rupaiya",
+    "motif": "mandala",
+    "q": "Aayi Hai Diwali Suno Ji Gharwali",
+    "art": "assets/covers/real/aayi-hai-diwali.jpg",
+    "match": "Aayi Hai Diwali Suno Ji Gharwali — Manish Tiwari SB"
+   },
+   {
+    "id": "bijuria",
+    "title": "Bijuria",
+    "sub": "Sonu Nigam",
+    "motif": "lantern",
+    "art": "assets/covers/real/bijuria.jpg",
+    "match": "Bijuria — Sonu Nigam"
+   }
+  ],
+  "trending": [
+   {
+    "id": "tu-mil-gaya",
+    "title": "Tu Mil Gaya",
+    "sub": "Song • Jubin Nautiyal",
+    "motif": "star",
+    "q": "Tu Mil Gaya Srikanth",
+    "art": "assets/covers/real/tu-mil-gaya.jpg",
+    "match": "Tu Mil Gaya — Tanishk Bagchi, Jubin Nautiyal, Tulsi Kumar & Shloke Lal"
+   },
+   {
+    "id": "chandu-champion",
+    "title": "Chandu Champion",
+    "sub": "Song • Chandu Champion",
+    "motif": "burst",
+    "q": "Chandu Champion Pritam",
+    "art": "assets/covers/real/chandu-champion.jpg",
+    "match": "Tu Hai Champion (From \"Chandu Champion\") — Pritam, Arijit Singh, Amit Mishra & IP Singh"
+   },
+   {
+    "id": "kala-chashma",
+    "title": "Kala Chashma",
+    "sub": "Song • Baar Baar Dekho",
+    "motif": "burst",
+    "art": "assets/covers/real/kala-chashma.jpg",
+    "match": "Kala Chashma — Amar Arshi, Badshah, Neha Kakkar & Indeep Bakshi"
+   }
+  ],
+  "special": [
+   {
+    "id": "navrai-majhi",
+    "title": "Navrai Maajhi",
+    "sub": "Song • English Vinglish",
+    "motif": "burst",
+    "q": "Navrai Maajhi English Vinglish",
+    "art": "assets/covers/real/navrai-majhi.jpg",
+    "match": "Navrai Maajhi — Amit Trivedi, Sunidhi Chauhan, Swanand Kirkire, Neelambari Kirkire & Natalie Di Luccio"
+   },
+   {
+    "id": "badtameez-dil",
+    "title": "Badtameez Dil",
+    "sub": "Song • Yeh Jawaani Hai Deewani",
+    "motif": "rings",
+    "q": "Badtameez Dil Yeh Jawaani Hai Deewani",
+    "art": "assets/covers/real/badtameez-dil.jpg",
+    "match": "Badtameez Dil — Pritam, Benny Dayal & Shefali Alvares"
+   },
+   {
+    "id": "nagada-sang-dhol",
+    "title": "Nagada Sang Dhol",
+    "sub": "Song • Ram-Leela",
+    "motif": "mandala",
+    "q": "Nagada Sang Dhol Ram Leela",
+    "art": "assets/covers/real/nagada-sang-dhol.jpg",
+    "match": "Nagada Sang Dhol — Sanjay Leela Bhansali, Shreya Ghoshal, Osman Mir & Siddharth - Garima"
+   }
+  ],
+  "manage": {
+   "id": "ghungroo",
+   "title": "Ghungroo",
+   "sub": "War",
+   "motif": "star",
+   "q": "Ghungroo War Arijit Singh",
+   "art": "assets/covers/real/ghungroo.jpg",
+   "match": "Ghungroo (From \"War\") — Arijit Singh, Shilpa Rao & Vishal & Shekhar"
+  }
+ },
  "christmas": {
   "label": "Christmas",
   "concept": "Holiday Mixtape",

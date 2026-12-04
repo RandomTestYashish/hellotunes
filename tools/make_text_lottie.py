@@ -1256,6 +1256,12 @@ if __name__ == "__main__":
             fest["versions"].append({"id": vid, "label": label})
         manifest["festivals"].append(fest)
         print(f"{tid}: {len(th['versions'])} versions x {len(STYLES)} styles")
+        if tid == "diwali":               # Figma artwork version of Diwali sits right after it (tools/make_figma_lottie.py)
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("mfl", os.path.join(ROOT, "tools", "make_figma_lottie.py"))
+            mfl = importlib.util.module_from_spec(spec); spec.loader.exec_module(mfl)
+            manifest["festivals"].append(mfl.build_all([s for s, _ in STYLES]))
+            print("diwali-figma: 1 version x 6 styles (Figma artwork)")
     with open(os.path.join(ROOT, "lottie", "manifest.json"), "w") as f: json.dump(manifest, f, indent=1, ensure_ascii=False)
     shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-story.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
     print(f"total {total / 1e6:.1f} MB; manifest + default written")

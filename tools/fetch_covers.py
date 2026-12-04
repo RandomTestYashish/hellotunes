@@ -19,7 +19,7 @@ import sys
 only = sys.argv[1:]          # optional: festival ids to fetch (default: all)
 for fest, t in data.items():
     if only and fest not in only: continue
-    country = "in" if fest in ("diwali", "newyear") else "us"
+    country = "in" if fest in ("diwali", "diwali-figma", "newyear") else "us"
     for group in ("picks", "trending", "special"):
         items = t[group]
         for s in items + ([t["manage"]] if group == "special" else []):

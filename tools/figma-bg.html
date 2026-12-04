@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<canvas id="c"></canvas><pre id="out"></pre>
+<script>
+/* Diwali header background built straight from the Figma "How it looks" frame (hellotune page, node 81931:1934).
+   Every layer is the Figma SVG export in assets/figma/diwali/, re-placed at its frame position and drawn in Figma's
+   layer order at 3x (1125 x 1059). The text slot artwork ("Happy Diwali" + diya) is NOT drawn here: it lives in the
+   375x70 Lottie. Thumbnails, nav and status bar are left out (the app draws them). */
+const W = 375, H = 353, S = 3, D = '../assets/figma/diwali/';
+const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S;
+const g = cv.getContext('2d');
+// Figma exports carry helper rects (canvas grey + page white); strip them and re-map the viewBox to page coords
+const clean = (txt) => {
+  const m = txt.match(/<rect width="375" height="812"(?: transform="translate\(([-\d.]+)(?: ([-\d.]+))?\)")?/);
+  const ox = m && m[1] ? -parseFloat(m[1]) : 0, oy = m && m[2] ? -parseFloat(m[2]) : 0;
+  const k = txt.indexOf('<defs>') < 0 ? txt.length : txt.indexOf('<defs>');   // keep the clipPath rect inside <defs>
+  txt = txt.slice(0, k).replace(/<rect width="[\d.]+" height="[\d.]+" fill="#1E1E1E"\/>/, '')
+           .replace(/<rect width="375" height="(812|321)"[^>]*fill="white"\/>/g, '') + txt.slice(k);
+  txt = txt
+           .replace(/<svg width="[\d.]+" height="[\d.]+" viewBox="[^"]+"/, `<svg width="${W * S}" height="${H * S}" viewBox="${-ox} ${-oy} ${W} ${H}"`);
+  return txt;
+};
+const place = (txt, x, y, w, h) =>               // clean vector assets (no helper rects) placed at x,y
+  txt.replace(/<svg [^>]*?width="([\d.]+)" height="([\d.]+)" viewBox="([^"]+)"/, (all, ww, hh, vb) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W * S}" height="${H * S}" viewBox="${-x} ${-y} ${W} ${H}" overflow="visible"><svg x="0" y="0" width="${ww}" height="${hh}" viewBox="${vb}"`) + '</svg>';
+const load = (svg) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej;
+  i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+const get = f => fetch(D + f).then(r => r.text());
+
+(async () => {
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W * S, H * S);                    // page white below the frame
+  // ---- frame 0..321: maroon base, mandala (colour-dodge 60%), warm glow, light strings (Figma order)
+  const frame = document.createElement('canvas'); frame.width = W * S; frame.height = 321 * S;
+  const f = frame.getContext('2d');
+  f.fillStyle = '#560208'; f.fillRect(0, 0, frame.width, frame.height);
+  let pat = await get('pattern.svg');
+  pat = pat.replace(' style="mix-blend-mode:color-dodge" opacity="0.6"', '');
+  const patImg = await load(place(pat, 0.95, -53.025));
+  f.globalCompositeOperation = 'color-dodge'; f.globalAlpha = 0.6; f.drawImage(patImg, 0, 0); f.globalAlpha = 1;
+  f.globalCompositeOperation = 'source-over';
+  for (const name of ['glow.svg', 'F-5742.svg', 'F-5754.svg', 'F-5766.svg', 'F-5778.svg', 'F-5790.svg'])
+    f.drawImage(await load(clean(await get(name))), 0, 0);
+  g.drawImage(frame, 0, 0);
+  // ---- scalloped edge, drops and dots (frame 81931:1934 layers 5839..5867)
+  for (const name of ['edge-5839.svg', 'edge-5840.svg']) g.drawImage(await load(clean(await get(name))), 0, 0);
+  const drop = await get('drop.svg'), dot = await get('dot.svg');
+  for (const x of [24.083, -3.25, 54.893, 80.716, 106.582, 134.917, 163.252, 195.279, 228.749, 258.44, 291.911, 321.602, 351.293, 372.293])
+    g.drawImage(await load(clean(drop).replace(/viewBox="[^"]+"/, `viewBox="${-x} -327.692 ${W} ${H}"`).replace(/translate\([^)]*\)/g, '')), 0, 0);
+  for (const x of [11.613, 40.685, 69.002, 94.846, 121.947, 148.876, 178.617, 213.211, 244.792, 275.211, 307.954, 336.479, 362.991])
+    g.drawImage(await load(clean(dot).replace(/viewBox="[^"]+"/, `viewBox="${-x} -332.149 ${W} ${H}"`).replace(/translate\([^)]*\)/g, '')), 0, 0);
+  document.getElementById('out').textContent = cv.toDataURL('image/jpeg', 0.93);
+})().catch(e => { document.getElementById('out').textContent = 'ERR ' + e; });
+</script></body></html>

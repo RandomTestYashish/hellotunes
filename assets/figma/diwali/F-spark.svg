@@ -1,0 +1,19 @@
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="18" height="18" fill="#1E1E1E"/>
+<g id="--">
+<rect width="375" height="812" transform="translate(-169.899 -118.891)" fill="white"/>
+<g id="Frame 1000006813">
+<rect width="375" height="321" transform="translate(-169.899 -118.891)" fill="white"/>
+<g id="Ellipse 18954" filter="url(#filter0_f_81930_439)">
+<circle cx="8.99707" cy="8.99707" r="2.99707" fill="#FFB933"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_81930_439" x="0" y="0" width="17.9941" height="17.9941" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="3" result="effect1_foregroundBlur_81930_439"/>
+</filter>
+</defs>
+</svg>

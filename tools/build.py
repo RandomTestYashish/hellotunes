@@ -73,6 +73,11 @@ os.remove(shot); os.remove(src)
 uri = "data:image/jpeg;base64," + base64.b64encode(open(jpg, "rb").read()).decode()
 static_bg_lottie("christmas-grid", uri, "lottie/christmas-grid/bg-375x353.json")
 print(f"christmas-grid: {os.path.relpath(jpg, ROOT)} {os.path.getsize(jpg) / 1e3:.0f} KB (static) + static lottie/christmas-grid/bg-375x353.json")
+# Diwali (Figma): background + title pieces exported straight from the Figma "How it looks" frame
+sys.path.insert(0, os.path.join(ROOT, "tools")); import figma_export
+fuel = figma_export.export_bg(); figma_export.export_title()
+static_bg_lottie("diwali-figma", fuel, "lottie/diwali-figma/bg-375x353.json")
+print("diwali-figma: assets/bg-diwali-figma.jpg + title pieces (from Figma)")
 build_covers("diwali")
 build_covers("christmas")
 

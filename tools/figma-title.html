@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<pre id="out"></pre>
+<script>
+/* Renders pieces of the Figma "Happy Diwali" title (node 81931:5811) as transparent PNGs @3x on the 375x70 text slot
+   (slot top = page y 92). Pieces: shadow, happy, diwali, diya, flame. Output: JSON {piece: dataURL}. */
+const S = 3, W = 375, H = 70, OX = 30.3179, OY = 109.514 - 92;
+const PIECES = {
+  shadow: ['Ellipse 18946', 'Ellipse 18947'],
+  happy: ['Happy', 'Happy_2'],
+  diwali: ['Diwali', 'Diwali_2'],
+  diya: ['Layer_1'],
+  flame: ['Layer_1'],
+};
+const EXTRA_HIDE = { diya: ['Rectangle', 'Vector_9'], flame: ['Group_2', 'Group_3', 'Vector_8'] };   // flame = Figma flame image + its glow
+const load = svg => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+(async () => {
+  let t = await fetch('../assets/figma/diwali/title.svg').then(r => r.text());
+  const k = t.indexOf('<defs>');
+  t = t.slice(0, k).replace(/<rect width="317" height="59" fill="#1E1E1E"\/>/, '').replace(/<rect width="375" height="(812|321)"[^>]*fill="white"\/>/g, '') + t.slice(k);
+  t = t.replace(/<svg width="317" height="59" viewBox="0 0 317 59"/, `<svg width="${W * S}" height="${H * S}" viewBox="${-OX} ${-OY} ${W} ${H}"`);
+  const all = Object.values(PIECES).flat(), out = {};
+  for (const [name, ids] of Object.entries(PIECES)) {
+    const hide = all.filter(id => !ids.includes(id)).concat(EXTRA_HIDE[name] || []).map(id => `[id="${id}"]`).join(',');
+    const svg = t.replace('</svg>', `<style>${hide}{display:none}</style></svg>`);
+    const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+    const cx = c.getContext('2d'); cx.drawImage(await load(svg), 0, 0);
+    if (name === 'flame') {          // Figma uses a screen blend here; bake it into alpha (black -> transparent) for Lottie
+      const im = cx.getImageData(0, 0, c.width, c.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const m = Math.max(d[i], d[i + 1], d[i + 2]) / 255;
+        if (m > 0) { d[i] /= m; d[i + 1] /= m; d[i + 2] /= m; }
+        d[i + 3] *= m;
+      }
+      cx.putImageData(im, 0, 0);
+    }
+    out[name] = c.toDataURL('image/png');
+  }
+  document.getElementById('out').textContent = JSON.stringify(out);
+})().catch(e => { document.getElementById('out').textContent = 'ERR ' + e; });
+</script></body></html>
