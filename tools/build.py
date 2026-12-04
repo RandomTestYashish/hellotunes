@@ -3,7 +3,7 @@
   1. BG  : tools/bg.html?theme=... rendered in headless Chrome -> HD JPG (1125x1059, 3x) + static BG Lottie
            diwali "Diwali Beats": assets/bg-diwali-beats.jpg, lottie/diwali/bg-375x353.json
            christmas "Holiday Mixtape": assets/bg-christmas-mixtape.jpg, lottie/christmas/bg-375x353.json
-           newyear "Hello 2027": assets/bg-newyear-hello-2027.jpg, lottie/newyear/bg-375x353.json
+           newyear "Hello 2027": Figma-AI art -> assets/bg-newyear-figma-ai.jpg, lottie/newyear/bg-375x353.json
   2. COVERS: tools/covers.html?theme=... -> assets/covers/<festival>/<song-id>.jpg (from data/themes.json)
   3. TEXT: tools/make_text_lottie.py -> lottie/<festival>/<version>-<style>.json + lottie/manifest.json
 Usage (repo root):  python3 tools/build.py      # needs: python3 -m pip install fonttools
@@ -58,7 +58,10 @@ def build_covers(theme):
 
 build_bg("diwali", "assets/bg-diwali-beats.jpg", "lottie/diwali/bg-375x353.json")
 build_bg("christmas", "assets/bg-christmas-mixtape.jpg", "lottie/christmas/bg-375x353.json")
-build_bg("newyear", "assets/bg-newyear-hello-2027.jpg", "lottie/newyear/bg-375x353.json")
+# New Year: Figma-AI illustrated background (tools/process_newyear_art.py adds the scalloped party edge)
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "process_newyear_art.py")], check=True)
+ny = os.path.join(ROOT, "assets", "bg-newyear-figma-ai.jpg")
+static_bg_lottie("newyear", "data:image/jpeg;base64," + base64.b64encode(open(ny, "rb").read()).decode(), "lottie/newyear/bg-375x353.json")
 # Twinkle Grid: designed as a vector square grid (tools/make_grid_bg.py), shipped STATIC:
 # rendered once at 3x -> HD JPG, and a static BG Lottie holding that still (only the 375x70 text animates)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_grid_bg.py")], check=True)

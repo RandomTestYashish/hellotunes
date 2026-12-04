@@ -209,7 +209,7 @@ THEMES = {
         "particles": "confetti", "lead_upper": True,
         "story": {"lead": (dmserif_i, 17, 0.4, 0.7), "key": (dmserif, 33, 0.3, 0.7), "sub": (grotesk, 7.2, 1.7, 0.71), "g1": 4, "g2": 6,
                   "sub_a": "A FRESH YEAR. A MILLION POSSIBILITIES.", "sub_b": "YOUR NEW YEAR SOUNDTRACK", "sub_col": "#8A1F4A", "rule": "#E8A33A",
-                  "comet": ("#FFFFFF", "#F5B83D", "#FF6B81"), "spray": "balloons", "character": True, "lead_case": "keep"},
+                  "comet": ("#FFFFFF", "#F5B83D", "#FF6B81"), "spray": None, "character": True, "lead_case": "keep"},
         "versions": [
             ("v1", "Hello, 2027! → ring it in with Hellotunes", [("Say", "Hello, 2027!", "character"), ("ring it in with", "Hellotunes", "balloons")]),
             ("v2", "Happy New Year → from Hellotunes", [("Happy", "New Year", "balloons"), ("from", "Hellotunes", "character")]),
@@ -689,61 +689,35 @@ def confetti_particles(count):
                       ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
             start += P
 
+IMG_ASSETS = {}   # id -> asset dict, embedded by _write when a theme uses image art
+
 def character(x, t_in, t_out, base_y=H + 1):
-    """friendly 2D party character: rises from behind the banner edge (bottom of the 375x70 slot) with a small
-    overshoot, waves a gold star, sparkles appear, confetti bursts from both sides as it settles."""
-    SKIN = [(0, "#FFE0C7"), (1, "#F0AE88")]
-    # star in the raised hand (rotates)
-    star = {"ty": "gr", "nm": "star", "it": [
-        group([sh(star5(6.2)), grad([(0, "#FFF6CF"), (0.5, "#F5B83D"), (1, "#C07A12")], static([0, -6]), static([0, 6])), stroke("#FFFFFF", 0.7, 90)], "s"),
-        group([ell(22, 22), radial("#FFE29A", 11, 0.75)], "glow"),
-        gtr(p=(22, -33), r=anim([(t_in + 10, [-40]), (t_in + 30, [12]), (t_in + 50, [-6]), (t_out, [180])], 1, [OUT_EASE, SMOOTH, SMOOTH]))]}
-    arm = {"ty": "gr", "nm": "arm", "it": [
-        group([ell(6.4, 6.4, (20, -27)), grad(SKIN, static([18, -30]), static([22, -24]))], "hand"),
-        group([sh(line_path(11, -6, 19, -24)), stroke("#FF7A6B", 6.2)], "sleeve"),
-        gtr(p=(11, -6), a=(11, -6), r=pulse(t_in + 22, t_out, 30, -10, 6))]}
-    hat = {"ty": "gr", "nm": "hat", "it": [
-        group([ell(5, 5, (0, -47)), fill("#FFFFFF")], "pom"),
-        group([sh(line_path(-4.6, -36, 3.6, -38.6)), sh(line_path(-2.8, -41.2, 2.0, -42.6)), stroke("#FFFFFF", 1.1, 90)], "stripes"),
-        group([sh({"c": True, "v": [[-7.5, -31], [7.5, -31], [0, -47]], "i": [[0, 0]] * 3, "o": [[0, 0]] * 3}),
-               grad([(0, "#FF8FB8"), (0.55, "#E8456B"), (1, "#B0306A")], static([-6, -32]), static([6, -46]))], "cone"),
-        group([{"ty": "rc", "p": static([0, -31]), "s": static([16, 2.6]), "r": static(1.3), "nm": "band"}, fill("#F5B83D")], "band"),
-        gtr(p=(0, -31), a=(0, -31), r=anim([(t_in, [-4]), (t_in + 22, [14]), (t_in + 32, [10])], 1, [OUT_EASE, SMOOTH]))]}
-    eye = lambda cx: sh({"c": False, "v": [[cx - 2.1, -19.2], [cx + 2.1, -19.2]], "i": [[0, 0], [1.1, -2.6]], "o": [[-1.1, -2.6], [0, 0]]})
-    face = [
-        group([eye(-4.3), eye(4.3), stroke("#3B1A24", 1.3)], "eyes"),
-        group([sh({"c": True, "v": [[-3.2, -14.4], [3.2, -14.4]], "i": [[0, 0], [1.2, 3.6]], "o": [[-1.2, 3.6], [0, 0]]}), fill("#9E1946")], "mouth"),
-        group([ell(1.8, 1.1, (0, -12.6)), fill("#FF8FA0")], "tongue"),
-        group([ell(4.2, 2.6, (-7, -15.6)), ell(4.2, 2.6, (7, -15.6)), fill("#FF8F9E", 70)], "cheeks"),
-    ]
-    hair = [
-        group([sh({"c": True, "v": [[-11.2, -21.5], [0, -33], [11.2, -21.5], [4, -25.5], [-2, -24.5]],
-                   "i": [[0, 0], [-6.4, 0], [0, -6.4], [3, -1], [2.6, -0.6]], "o": [[0, -6.4], [6.4, 0], [-2.4, -2.2], [-2.2, 0.4], [-4.2, 0.4]]}),
-               grad([(0, "#5A2A2A"), (1, "#2E1418")], static([0, -33]), static([0, -21]))], "hair"),
-    ]
-    head = [group([ell(23, 23, (0, -21)), grad(SKIN, static([-6, -30]), static([7, -11]))], "head"),
-            group([ell(4, 5, (-11.2, -20)), ell(4, 5, (11.2, -20)), grad(SKIN, static([0, -24]), static([0, -16]))], "ears")]
-    bow = group([sh({"c": True, "v": [[0, -8.6], [-5.6, -11.2], [-5.6, -6], [0, -8.6], [5.6, -11.2], [5.6, -6]], "i": [[0, 0]] * 6, "o": [[0, 0]] * 6}),
-                 fill("#F5B83D")], "bow tie")
-    neck = group([{"ty": "rc", "p": static([0, -9.6]), "s": static([6.4, 5]), "r": static(1.5), "nm": "neck"}, fill("#E9A07C")], "neck")
-    body = group([ell(38, 30, (0, 7)), grad([(0, "#FF9A86"), (0.5, "#FF6B6B"), (1, "#D9405A")], static([-10, -8]), static([10, 18]))], "body")
-    dots = group([ell(1.6, 1.6, p) for p in [(-9, 0), (-3, 3), (5, 1), (10, 5), (-12, 6), (2, 7)]] + [fill("#FFE29A", 90)], "sequins")
-    glow = group([ell(70, 70, (0, -22)), radial("#FFF1C9", 35, 0.85)], "glow")
-    shapes = [star, arm, hat] + face + hair + head + [bow, neck, dots, body, glow]
-    rise = [(t_in, [x, base_y + 52, 0]), (t_in + 16, [x, base_y - 4, 0]), (t_in + 24, [x, base_y + 1, 0]), (t_in + 30, [x, base_y, 0])]
+    """Figma-AI illustrated party character (assets/figma/newyear/character@4x.png, Figma node 81985:3): rises from
+    behind the banner edge (bottom of the 375x70 slot) with a small overshoot, settles with a gentle bob,
+    sparkles appear and confetti bursts from her star wand and from the right side."""
+    import base64 as _b64
+    from struct import unpack
+    path = os.path.join(ROOT, "assets", "figma", "newyear", "character@4x.png")
+    raw = open(path, "rb").read(); iw, ih = unpack(">II", raw[16:24])
+    IMG_ASSETS["char"] = {"id": "char", "w": iw, "h": ih, "u": "", "p": "data:image/png;base64," + _b64.b64encode(raw).decode(), "e": 1}
+    disp_h = 58.0; k = disp_h / ih * 100
+    rise = [(t_in, [x, base_y + 64, 0]), (t_in + 16, [x, base_y - 4, 0]), (t_in + 24, [x, base_y + 1, 0]), (t_in + 30, [x, base_y, 0])]
     f, up = t_in + 42, True
     while f < t_out - 10:
         rise.append((f, [x, base_y - 1.4 if up else base_y, 0])); up = not up; f += 20
-    rise += [(t_out, [x, base_y, 0]), (t_out + 12, [x, base_y + 52, 0])]
+    rise += [(t_out, [x, base_y, 0]), (t_out + 12, [x, base_y + 64, 0])]
     pe = [OUT_EASE, SMOOTH, SMOOTH] + [SMOOTH] * (len(rise) - 5) + [IN_EASE]
-    add(layer(0, "character", shapes,
-              ks(anim(rise, 3, pe, spatial=True), static([100, 100, 100]),
-                 anim([(t_in, [-6]), (t_in + 18, [3]), (t_in + 30, [0]), (t_out, [0]), (t_out + 12, [-5])], 1, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])),
+    add({"ddd": 0, "ind": 0, "ty": 2, "nm": "character", "refId": "char", "sr": 1, "ao": 0, "ip": int(t_in), "op": min(LOOP, int(t_out + 13)), "st": 0, "bm": 0,
+         "ks": {"o": static(100), "a": static([iw / 2, ih, 0]), "s": static([k, k, 100]), "p": anim(rise, 3, pe, spatial=True),
+                "r": anim([(t_in, [-6]), (t_in + 18, [3]), (t_in + 30, [0]), (t_out, [0]), (t_out + 12, [-5])], 1, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])}})
+    glow = group([ell(60, 60, (0, -36)), radial("#FFF1C9", 30, 0.75)], "glow")
+    add(layer(0, "character glow", [glow], ks(anim(rise, 3, pe, spatial=True), o=anim([(t_in + 10, [0]), (t_in + 26, [100]), (t_out, [100]), (t_out + 10, [0])], 1, SMOOTH)),
               ip=int(t_in), op=min(LOOP, int(t_out + 13))))
-    for i, (dx, dy, sz) in enumerate([(-15, -40, 3.2), (17, -48, 3.6), (32, -20, 2.6), (-19, -22, 2.4)]):     # sparkles around the character
-        twinkle((x + dx, base_y + dy), int(t_in + 16 + i * 3), t_out, sz, i * 5)
-    confetti_burst(x + 22, base_y - 33, 1, t_in + 24, 12)                                                 # from the star
-    confetti_burst(X1 - 18, base_y - 30, -1, t_in + 27, 12)                                               # and from the right side
+    sx, sy = x + (51 - iw / 2) * disp_h / ih, base_y - (ih - 52) * disp_h / ih          # the star wand tip
+    for i, (dx, dy, sz) in enumerate([(-6, -6, 3.4), (8, 2, 2.6), (34, -36, 3.0), (-4, 18, 2.2)]):
+        twinkle((sx + dx, sy + dy), int(t_in + 16 + i * 3), t_out, sz, i * 5)
+    confetti_burst(sx, sy, 1, t_in + 24, 12)
+    confetti_burst(X1 - 18, base_y - 30, -1, t_in + 27, 12)
 
 
 # ======================================================================== STORY style (benchmark-inspired)
@@ -886,8 +860,9 @@ def build_story(theme_id, vid, phrases):
     # ---- edge sprays + comet + gentle bloom
     if ST.get("character"):                  # New Year: balloons left in phase A, the character rises in phase B
         ch_t = 100 if not single else 64
-        edge_spray(ST["spray"], "left", 2, ch_t - 6)
-        edge_spray(ST["spray"], "right", 6, 166)
+        if ST["spray"]:
+            edge_spray(ST["spray"], "left", 2, ch_t - 6)
+            edge_spray(ST["spray"], "right", 6, 166)
         character(X0 + 24, ch_t, 166)
     else:
         edge_spray(ST["spray"], "left", 2, 166)
@@ -1105,8 +1080,9 @@ def build_matrix(theme_id, vid, phrases, style):
     add_back.clear()
     if ST.get("character"):                  # New Year: balloons left in phase A, the character rises in phase B
         ch_t = 100 if not single else 64
-        edge_spray(ST["spray"], "left", 2, ch_t - 6)
-        edge_spray(ST["spray"], "right", 6, 166)
+        if ST["spray"]:
+            edge_spray(ST["spray"], "left", 2, ch_t - 6)
+            edge_spray(ST["spray"], "right", 6, 166)
         character(X0 + 24, ch_t, 166)
     else:
         edge_spray(ST["spray"], "left", 2, 166)
@@ -1148,7 +1124,7 @@ def build_matrix(theme_id, vid, phrases, style):
 def _write(theme_id, vid, style):
     for n, l in enumerate(layers): l["ind"] = n + 1
     doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{theme_id}-{vid}-{style}",
-           "ddd": 0, "assets": [], "layers": list(layers), "markers": []}
+           "ddd": 0, "assets": list(IMG_ASSETS.values()), "layers": list(layers), "markers": []}
     os.makedirs(os.path.join(ROOT, "lottie", theme_id), exist_ok=True)
     out = os.path.join(ROOT, "lottie", theme_id, f"{vid}-{style}.json")
     with open(out, "w") as f: json.dump(doc, f, separators=(",", ":"))
@@ -1158,7 +1134,7 @@ def build(theme_id, vid, phrases, style):
     global rng, TH, GOLD, IVORY, EMBER
     TH = THEMES[theme_id]
     GOLD, IVORY, EMBER = TH["palette"]["GOLD"], TH["palette"]["IVORY"], TH["palette"]["EMBER"]
-    rng = random.Random(1102); layers.clear()
+    rng = random.Random(1102); layers.clear(); IMG_ASSETS.clear()
     if TH.get("matrix"):
         build_matrix(theme_id, vid, phrases, style)
         return _write(theme_id, vid, style)
@@ -1216,10 +1192,8 @@ def build(theme_id, vid, phrases, style):
         elif orn == "character":
             cxp = max(X0 + 19, min(l1, l2) - 36)
             character(cxp, orn_in, t_out)
-            edge_spray("balloons", "right", orn_in + 4, t_out)
-        elif orn == "balloons":
-            edge_spray("balloons", "left", orn_in, t_out)
-            edge_spray("balloons", "right", orn_in + 4, t_out)
+        elif orn == "balloons":        # the illustrated BG already frames the slot with balloons: just sparkle
+            pass
         elif orn == "burst":
             ax_ = max(X0 + 14, l2 - 22)
             atomic((ax_, B2 - 11), 12, orn_in, t_out, "atomic left")
