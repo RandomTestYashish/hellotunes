@@ -107,6 +107,32 @@
      "label": "Tune in to the Holidays → only on Hellotunes"
     }
    ]
+  },
+  {
+   "id": "newyear",
+   "label": "New Year · Hello 2027",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "Hello, 2027! → ring it in with Hellotunes"
+    },
+    {
+     "id": "v2",
+     "label": "Happy New Year → from Hellotunes"
+    },
+    {
+     "id": "v3",
+     "label": "A fresh year. A million possibilities. Hello, 2027!"
+    },
+    {
+     "id": "v4",
+     "label": "Countdown to 2027 → only on Hellotunes"
+    },
+    {
+     "id": "v5",
+     "label": "New year, new Hellotunes"
+    }
+   ]
   }
  ]
 }

@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612021813';
+  const V = '202612041728';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -12,6 +12,7 @@
     diwali: { img: 'assets/bg-diwali-beats.jpg', lottie: 'lottie/diwali/bg-375x353.json' },
     christmas: { img: 'assets/bg-christmas-mixtape.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
     'christmas-grid': { img: 'assets/bg-christmas-twinkle-grid.jpg', lottie: 'lottie/christmas-grid/bg-375x353.json' },
+    newyear: { img: 'assets/bg-newyear-hello-2027.jpg', lottie: 'lottie/newyear/bg-375x353.json' },
   };
   let bgAnim = null;
   const setBg = id => {           // animated BG (Twinkle Grid) plays its Lottie; others use the still HD image

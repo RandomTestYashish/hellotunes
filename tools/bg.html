@@ -12,7 +12,7 @@ const THEME = new URLSearchParams(location.search).get('theme') || 'diwali';
 const W = 375, H = 353, S = 3, TAU = Math.PI * 2;
 const cv = document.getElementById('c'); cv.width = W * S; cv.height = H * S;
 const g = cv.getContext('2d'); g.scale(S, S);
-let seed = THEME === 'christmas' ? 41 : 7;
+let seed = THEME === 'christmas' ? 41 : THEME === 'newyear' ? 2027 : 7;
 const rnd = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 const TEXT_TOP = 88, TEXT_BOT = 166;
 const inText = y => y > TEXT_TOP && y < TEXT_BOT;
@@ -87,7 +87,7 @@ if (THEME === 'diwali') {
   g.strokeStyle = '#F5B53A'; g.lineWidth = 1.2; g.beginPath(); for (let x = 0; x <= W; x += 1) x ? g.lineTo(x, edgeY(x) - 0.6) : g.moveTo(x, edgeY(x) - 0.6); g.stroke();
   for (let x = 8, i = 0; x < W; x += 10, i++) { const h = 2 + Math.abs(Math.sin(i * 0.8)) * 5; g.fillStyle = i % 2 ? 'rgba(216,27,96,.55)' : 'rgba(245,163,0,.6)'; g.fillRect(x - 1, edgeY(x) + 9 - h / 2, 2, h); }
   grain(0.02);
-} else {
+} else if (THEME === 'christmas') {
   /* ================= Holiday Mixtape ================= */
   const EDGE = 328;                // knit band + trees below the album titles
   let gr = g.createLinearGradient(0, 0, 0, EDGE);
@@ -160,6 +160,108 @@ if (THEME === 'diwali') {
   for (let x = 0; x < W; x += 3) { if (Math.floor(x / 3) % 2 === 1) g.fillRect(x, EDGE + 21.5, 1.6, 1.6); }
   g.fillStyle = '#1F6B47'; g.fillRect(0, EDGE + 24, W, 2.4);
   grain(0.015);
+} else if (THEME === 'newyear') {
+  /* ================= Hello 2027 =================
+     blush -> coral party sky, mirror disco ball hanging centre-top, balloon clusters + curled gold streamers
+     in the nav band (clear of back/search), confetti kept to the sides of the text slot, scalloped party edge
+     below the album titles (titles end ~316). */
+  const EDGE = 331;
+  let gr = g.createLinearGradient(0, 0, 0, EDGE);
+  gr.addColorStop(0, '#FFE6E3'); gr.addColorStop(0.4, '#FFCFCF'); gr.addColorStop(0.78, '#FFA79F'); gr.addColorStop(1, '#FF8F82');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  radial(W / 2, 128, 210, '255,255,255', 0.5);
+
+  // soft light beams from the disco ball
+  g.save(); g.globalCompositeOperation = 'lighter';
+  [-0.95, -0.55, -0.18, 0.18, 0.55, 0.95].forEach((a, i) => {
+    const bx = 187, by = 52, L = 150, w = 0.07;
+    const lg = g.createLinearGradient(bx, by, bx + Math.sin(a) * L, by + Math.cos(a) * L);
+    lg.addColorStop(0, 'rgba(255,244,230,.085)'); lg.addColorStop(1, 'rgba(255,240,220,0)');
+    g.fillStyle = lg; g.beginPath(); g.moveTo(bx, by);
+    g.lineTo(bx + Math.sin(a - w) * L, by + Math.cos(a - w) * L); g.lineTo(bx + Math.sin(a + w) * L, by + Math.cos(a + w) * L); g.closePath(); g.fill();
+  });
+  g.restore();
+
+  // confetti: ribbons, dots and gold stars (sides only inside the text slot)
+  const CONF = ['#F5B83D', '#FFD36E', '#FF6B6B', '#E8456B', '#FF9EC4', '#FFFFFF', '#B4E3DA'];
+  for (let i = 0; i < 150; i++) {
+    const x = rnd(0, W), y = rnd(4, EDGE - 8);
+    if (inText(y) && x > 62 && x < 313) continue;
+    if (y > 60 && y < 88 && x > 120 && x < 255) continue;           // keep the space above the title clean
+    if (y < 40 && (x < 80 || x > 290)) continue;                    // keep the clock + status icons clean
+    const c = CONF[Math.floor(rnd(0, CONF.length))];
+    g.save(); g.translate(x, y); g.rotate(rnd(0, TAU)); g.globalAlpha = rnd(.55, .95); g.fillStyle = c;
+    const k = rnd(0, 1);
+    if (k < 0.5) g.fillRect(-2.2, -0.8, 4.4, 1.6);
+    else if (k < 0.8) { g.beginPath(); g.arc(0, 0, rnd(0.9, 1.6), 0, TAU); g.fill(); }
+    else { g.lineWidth = 1.1; g.strokeStyle = c; g.beginPath(); g.moveTo(-3, 0); g.bezierCurveTo(-1, -2.5, 1, 2.5, 3, 0); g.stroke(); }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+  [[44, 112, 4.2], [334, 104, 3.6], [24, 150, 2.8], [352, 156, 3.2], [150, 30, 2.6], [228, 24, 3], [330, 20, 2.4]].forEach(([x, y, r]) => {
+    radial(x, y, r * 3, '255,214,120', 0.5); g.fillStyle = '#FFF4D2'; star4(x, y, r); });
+
+  // curled streamers hanging from the top edge
+  const streamer = (x0, len, amp, col, hi) => {
+    g.lineCap = 'round';
+    [[col, 2.6], [hi, 0.8]].forEach(([c, w], j) => {
+      g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+      for (let t = 0; t <= len; t += 1) { const x = x0 + Math.sin(t / 5.2) * amp * (0.4 + t / len) - (j ? 0.6 : 0), y = t;
+        t === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.stroke();
+    });
+  };
+  streamer(142, 56, 3.6, '#F2B33D', 'rgba(255,248,220,.9)'); streamer(156, 40, 3, '#E8456B', 'rgba(255,200,215,.9)');
+  streamer(219, 44, 3, '#FF9EC4', 'rgba(255,240,246,.9)'); streamer(233, 58, 3.6, '#F2B33D', 'rgba(255,248,220,.9)');
+
+  // mirror disco ball
+  const disco = (cx, cy, r) => {
+    g.strokeStyle = '#C99A3E'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - r - 2); g.stroke();
+    g.fillStyle = '#D9AE4E'; rrect(cx - 3, cy - r - 3.5, 6, 4, 1.2);
+    radial(cx, cy, r * 2.6, '255,236,200', 0.55);
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip();
+    const base = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, 1, cx, cy, r); base.addColorStop(0, '#FFFFFF'); base.addColorStop(0.55, '#F6E8EC'); base.addColorStop(1, '#C7A3B3');
+    g.fillStyle = base; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    const T = 3.1;
+    for (let yy = -r; yy < r; yy += T) for (let xx = -r; xx < r; xx += T) {
+      const d = Math.hypot(xx + T / 2, yy + T / 2) / r; if (d > 1.05) continue;
+      const tone = rnd(0, 1); const light = tone > 0.86 ? 'rgba(255,255,255,.95)' : tone > 0.7 ? 'rgba(255,200,215,.75)' : tone > 0.6 ? 'rgba(255,214,120,.7)' : `rgba(${rnd(0, 1) > 0.5 ? '255,255,255' : '150,90,115'},${(0.1 + rnd(0, 0.16)).toFixed(2)})`;
+      g.fillStyle = light; g.fillRect(cx + xx + 0.35, cy + yy + 0.35, T - 0.7, T - 0.7);
+    }
+    const sh = g.createRadialGradient(cx + r * 0.3, cy + r * 0.35, r * 0.2, cx, cy, r * 1.05); sh.addColorStop(0, 'rgba(90,22,54,0)'); sh.addColorStop(1, 'rgba(122,18,56,.28)');
+    g.fillStyle = sh; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    g.restore();
+    g.fillStyle = '#FFFFFF'; star4(cx - r * 0.38, cy - r * 0.42, 4.2); star4(cx + r * 0.5, cy + r * 0.25, 2.2);
+  };
+  disco(187, 50, 16);
+
+  // balloon clusters (left + right of the disco ball, above the text slot)
+  const balloon = (x, y, r, c0, c1, c2, sx, sy) => {
+    g.strokeStyle = 'rgba(122,31,69,.45)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y + r * 1.15 + 2);
+    g.bezierCurveTo(x + 4, y + r * 1.15 + 12, sx - 5, sy - 14, sx, sy); g.stroke();
+    g.fillStyle = 'rgba(90,22,54,.10)'; g.beginPath(); g.ellipse(x + 1.6, y + 2, r, r * 1.15, 0, 0, TAU); g.fill();
+    const bg = g.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.1, x, y, r * 1.2);
+    bg.addColorStop(0, c0); bg.addColorStop(0.45, c1); bg.addColorStop(1, c2);
+    g.fillStyle = bg; g.beginPath(); g.ellipse(x, y, r, r * 1.15, 0, 0, TAU); g.fill();
+    g.fillStyle = c2; g.beginPath(); g.moveTo(x, y + r * 1.12); g.lineTo(x - 2, y + r * 1.15 + 2.4); g.lineTo(x + 2, y + r * 1.15 + 2.4); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x - r * 0.42, y - r * 0.5, r * 0.18, r * 0.32, -0.5, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x - r * 0.15, y - r * 0.82, r * 0.07, 0, TAU); g.fill();
+  };
+  const CORAL = ['#FFC1B6', '#FF6B6B', '#C2304A'], GOLDB = ['#FFF3C8', '#F5B83D', '#B9771E'], PINK = ['#FFE1EE', '#FF8FB8', '#C94F86'], BERRY = ['#FF9DB3', '#D6336C', '#7A1238'];
+  balloon(76, 46, 7.5, ...PINK, 98, 92); balloon(118, 48, 8.5, ...GOLDB, 100, 92); balloon(97, 60, 10, ...CORAL, 99, 92);
+  balloon(299, 46, 7.5, ...CORAL, 277, 92); balloon(257, 48, 8.5, ...BERRY, 275, 92); balloon(278, 60, 10, ...GOLDB, 276, 92);
+
+  // scalloped party edge + gold bead streamer (below the album titles)
+  const tint = '#FFF5F4';
+  g.fillStyle = tint; g.fillRect(0, EDGE, W, H);
+  for (let x = 0; x <= W + 12; x += 12) { g.beginPath(); g.arc(x, EDGE, 6.2, Math.PI, TAU); g.fill(); }
+  for (let x = 6; x <= W; x += 12) {
+    g.fillStyle = Math.floor(x / 12) % 3 === 0 ? '#E8456B' : '#F2B33D'; g.beginPath(); g.arc(x, EDGE - 3.6, 1.15, 0, TAU); g.fill();
+  }
+  g.strokeStyle = 'rgba(242,179,61,.9)'; g.lineWidth = 0.8; g.beginPath();
+  for (let x = 0; x <= W; x += 12) { g.moveTo(x - 6, EDGE + 8); g.quadraticCurveTo(x, EDGE + 12, x + 6, EDGE + 8); } g.stroke();
+  for (let x = 0; x <= W; x += 12) { g.fillStyle = '#F2B33D'; g.beginPath(); g.arc(x + 6, EDGE + 8, 1, 0, TAU); g.fill(); }
+  grain(0.012);
 }
 document.getElementById('out').textContent = cv.toDataURL('image/jpeg', 0.93);
 </script></body></html>

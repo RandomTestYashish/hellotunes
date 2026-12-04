@@ -138,6 +138,7 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
 body.theme-diwali{--ink:#FFFFFF;--ink-soft:rgba(42,5,48,.28);--tint:#FFF6FA;--card:#FCE9F2;--card-b:#F6CCE0;--accent:#B0306A}
 body.theme-christmas-grid{--ink:#FFFFFF;--ink-soft:rgba(0,0,0,.35);--tint:#F2F7F5;--card:#E4F0EB;--card-b:#C6DED4;--accent:#E23D5B}
 body.theme-christmas{--ink:#123F33;--ink-soft:rgba(18,63,51,.10);--tint:#F2FAF6;--card:#E2F3EB;--card-b:#C4E6D6;--accent:#C8203A}
+body.theme-newyear{--ink:#5A1636;--ink-soft:rgba(122,18,56,.14);--tint:#FFF5F4;--card:#FFE9E6;--card-b:#FFCBC5;--accent:#D6336C}
 body[class*="theme-"] .status{color:var(--ink)}
 body[class*="theme-"] .status svg [fill="#fff"]{fill:var(--ink)}
 body[class*="theme-"] .status svg [stroke="#fff"]{stroke:var(--ink)}

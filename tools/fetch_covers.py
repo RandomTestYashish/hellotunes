@@ -15,8 +15,11 @@ def search(term, country):
     req = urllib.request.Request(url, headers={"User-Agent": "cover-fetch/1.0"})
     return json.load(urllib.request.urlopen(req, timeout=20)).get("results", [])
 
+import sys
+only = sys.argv[1:]          # optional: festival ids to fetch (default: all)
 for fest, t in data.items():
-    country = "in" if fest == "diwali" else "us"
+    if only and fest not in only: continue
+    country = "in" if fest in ("diwali", "newyear") else "us"
     for group in ("picks", "trending", "special"):
         items = t[group]
         for s in items + ([t["manage"]] if group == "special" else []):

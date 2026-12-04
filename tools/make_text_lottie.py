@@ -2,7 +2,7 @@
 """Hellotunes header text Lottie generator (375x70, vector, 6 s loop @30fps).
 
 Builds every combination of
-  festival  (Diwali, Christmas)  x  text version  x  animation style (rise, cascade, reveal, cinematic)
+  festival  (Diwali, Christmas, Twinkle Grid, New Year)  x  text version  x  animation style (rise, cascade, reveal, cinematic)
 into lottie/<festival>/<version>-<style>.json plus lottie/manifest.json for the preview panel.
 
 Art direction: gold-foil key word, small lead-in line, fine line-art ornaments, calm premium motion.
@@ -196,6 +196,28 @@ THEMES = {
         ],
     },
 
+    "newyear": {   # "Hello 2027": blush -> coral party sky; berry serif headline with gold-foil year, balloons, rising character
+        "label": "New Year · Hello 2027",
+        "lead": {"face": grotesk, "size": 13, "track": 3.0, "cap": 0.71, "ovr": None},
+        "key": {"face": dmserif, "size": 36, "track": 0.4, "cap": 0.7, "ovr": None},
+        "gap": 7,
+        "foil": [(0, "#F0507A"), (0.5, "#C2185B"), (1, "#7A0E3E")],
+        "digit_foil": [(0, "#F9C94E"), (0.5, "#DB8F17"), (1, "#94520A")],
+        "lead_fill": [(0, "#B0306A"), (1, "#7A1F45")],
+        "edge": "#FFFFFF", "shadow": "#8A1F3F", "shadow_op": (24, 10),
+        "palette": {"GOLD": "#F5B83D", "IVORY": "#FFFFFF", "EMBER": "#FF6B81"},
+        "particles": "confetti", "lead_upper": True,
+        "story": {"lead": (dmserif_i, 17, 0.4, 0.7), "key": (dmserif, 33, 0.3, 0.7), "sub": (grotesk, 7.2, 1.7, 0.71), "g1": 4, "g2": 6,
+                  "sub_a": "A FRESH YEAR. A MILLION POSSIBILITIES.", "sub_b": "YOUR NEW YEAR SOUNDTRACK", "sub_col": "#8A1F4A", "rule": "#E8A33A",
+                  "comet": ("#FFFFFF", "#F5B83D", "#FF6B81"), "spray": "balloons", "character": True, "lead_case": "keep"},
+        "versions": [
+            ("v1", "Hello, 2027! → ring it in with Hellotunes", [("Say", "Hello, 2027!", "character"), ("ring it in with", "Hellotunes", "balloons")]),
+            ("v2", "Happy New Year → from Hellotunes", [("Happy", "New Year", "balloons"), ("from", "Hellotunes", "character")]),
+            ("v3", "A fresh year. A million possibilities. Hello, 2027!", [("A fresh year. A million possibilities.", "Hello, 2027!", "character")]),
+            ("v4", "Countdown to 2027 → only on Hellotunes", [("Countdown to", "2027", "balloons"), ("only on", "Hellotunes", "character")]),
+            ("v5", "New year, new Hellotunes", [("New year, new", "Hellotunes", "character")]),
+        ],
+    },
 }
 STYLES = [
     ("story", "Story · comet wipe"),
@@ -571,6 +593,8 @@ def particles(kind, count):
         return pixel_particles(max(8, count // 2))
     if kind == "notes":
         return note_particles(max(6, count // 2))
+    if kind == "confetti":
+        return confetti_particles(max(8, count // 2))
     for n in range(count):
         if kind == "petals": kind_ = "snow"
         P = rng.choice([60, 90]) if kind == "dust" else rng.choice([90, 180])
@@ -611,6 +635,115 @@ def snowflake(pos, size, t_in, t_out, phase):
               ks(anim([(t_in, [x, y - 6, 0]), (t_out + 12, [x + 3, y + 6, 0])], 3, LIN, spatial=True),
                  o=anim([(t_in, [0]), (t_in + 16, [80]), (t_out, [80]), (t_out + 12, [0])], 1, SMOOTH)),
               ip=t_in, op=min(LOOP, t_out + 13)))
+
+
+# ======================================================================== NEW YEAR: key fill, character, confetti
+def key_fill(g):
+    """gold foil for the year digits (e.g. 2027) when the theme defines one."""
+    return TH["digit_foil"] if TH.get("digit_foil") and g["ch"].isdigit() else TH["foil"]
+
+def gtr(p=(0, 0), a=(0, 0), r=None, s=None):
+    return {"ty": "tr", "p": static(list(p)), "a": static(list(a)), "s": s or static([100, 100]), "r": r or static(0), "o": static(100),
+            "sk": static(0), "sa": static(0), "nm": "t"}
+
+def star5(R, k=0.45):
+    pts = []
+    for j in range(10):
+        a = -math.pi / 2 + j * math.pi / 5; rr = R if j % 2 == 0 else R * k
+        pts.append([round(math.cos(a) * rr, 3), round(math.sin(a) * rr, 3)])
+    return {"c": True, "v": pts, "i": [[0, 0]] * 10, "o": [[0, 0]] * 10}
+
+def confetti_burst(x, y, direction, t0, n=12, spread=1.0):
+    cols = ["#F5B83D", "#FFD36E", "#FF6B6B", "#E8456B", "#FF9EC4", "#FFFFFF"]
+    for i in range(n):
+        ang = math.radians(rng.uniform(-80, -15)) if direction > 0 else math.radians(rng.uniform(-165, -100))
+        v = rng.uniform(16, 34) * spread
+        px, py = x + math.cos(ang) * v, y + math.sin(ang) * v
+        fx, fy = px + direction * rng.uniform(2, 8), min(H + 6, py + rng.uniform(16, 30))
+        c = rng.choice(cols); w_, h_ = rng.choice([(3.2, 1.4), (2.6, 2.6), (3.6, 1.2)])
+        shape = group([{"ty": "rc", "p": static([0, 0]), "s": static([w_, h_]), "r": static(0.5 if w_ != h_ else 1.3), "nm": "c"}, fill(c)], "confetti")
+        d = rng.uniform(30, 42); spin = rng.uniform(220, 520) * rng.choice([1, -1])
+        add(layer(0, "confetti", [shape],
+                  ks(anim([(t0, [x, y, 0]), (t0 + 10, [px, py, 0]), (t0 + d, [fx, fy, 0])], 3, [OUT_EASE, (0.4, 0, 0.8, 0.6)], spatial=True),
+                     anim([(t0, [20, 20, 100]), (t0 + 6, [100, 100, 100]), (t0 + d, [100, 40, 100])], 3, SMOOTH),
+                     anim([(t0, [0]), (t0 + d, [spin])], 1, LIN),
+                     anim([(t0, [0]), (t0 + 3, [100]), (t0 + d * 0.65, [100]), (t0 + d, [0])], 1, SMOOTH)),
+                  ip=int(t0), op=min(LOOP, int(t0 + d) + 1)))
+
+def confetti_particles(count):
+    """slow festive confetti drifting down the side zones (seamless over the loop)."""
+    cols = ["#F5B83D", "#FF6B6B", "#FF9EC4", "#E8456B", "#FFD36E"]
+    for n in range(count):
+        P = rng.choice([90, 180]); phase = rng.uniform(0, P)
+        x0 = rng.uniform(X0 + 2, 90) if n % 2 else rng.uniform(W - 90, X1 - 2)
+        y0, fall, sway = rng.uniform(Y0 - 4, Y0 + 6), rng.uniform(40, 54), rng.uniform(-7, 7)
+        c = rng.choice(cols); w_, h_ = rng.choice([(3, 1.3), (2.2, 2.2), (3.4, 1.1)])
+        shape = [group([{"ty": "rc", "p": static([0, 0]), "s": static([w_, h_]), "r": static(0.5), "nm": "c"}, fill(c)], "c")]
+        start = phase - P
+        while start < LOOP:
+            pk = [(start, [x0, y0, 0]), (start + P / 2, [x0 + sway, y0 + fall / 2, 0]), (start + P, [x0, y0 + fall, 0])]
+            add(layer(0, "confetti", shape,
+                      ks(anim(pk, 3, SMOOTH, spatial=True), static([100, 100, 100]),
+                         anim([(start, [0]), (start + P, [rng.choice([1, -1]) * 360])], 1, LIN),
+                         anim([(start, [0]), (start + P * 0.2, [85]), (start + P * 0.75, [85]), (start + P, [0])], 1, SMOOTH)),
+                      ip=max(0, int(start)), op=min(LOOP, int(start + P) + 1)))
+            start += P
+
+def character(x, t_in, t_out, base_y=H + 1):
+    """friendly 2D party character: rises from behind the banner edge (bottom of the 375x70 slot) with a small
+    overshoot, waves a gold star, sparkles appear, confetti bursts from both sides as it settles."""
+    SKIN = [(0, "#FFE0C7"), (1, "#F0AE88")]
+    # star in the raised hand (rotates)
+    star = {"ty": "gr", "nm": "star", "it": [
+        group([sh(star5(6.2)), grad([(0, "#FFF6CF"), (0.5, "#F5B83D"), (1, "#C07A12")], static([0, -6]), static([0, 6])), stroke("#FFFFFF", 0.7, 90)], "s"),
+        group([ell(22, 22), radial("#FFE29A", 11, 0.75)], "glow"),
+        gtr(p=(22, -33), r=anim([(t_in + 10, [-40]), (t_in + 30, [12]), (t_in + 50, [-6]), (t_out, [180])], 1, [OUT_EASE, SMOOTH, SMOOTH]))]}
+    arm = {"ty": "gr", "nm": "arm", "it": [
+        group([ell(6.4, 6.4, (20, -27)), grad(SKIN, static([18, -30]), static([22, -24]))], "hand"),
+        group([sh(line_path(11, -6, 19, -24)), stroke("#FF7A6B", 6.2)], "sleeve"),
+        gtr(p=(11, -6), a=(11, -6), r=pulse(t_in + 22, t_out, 30, -10, 6))]}
+    hat = {"ty": "gr", "nm": "hat", "it": [
+        group([ell(5, 5, (0, -47)), fill("#FFFFFF")], "pom"),
+        group([sh(line_path(-4.6, -36, 3.6, -38.6)), sh(line_path(-2.8, -41.2, 2.0, -42.6)), stroke("#FFFFFF", 1.1, 90)], "stripes"),
+        group([sh({"c": True, "v": [[-7.5, -31], [7.5, -31], [0, -47]], "i": [[0, 0]] * 3, "o": [[0, 0]] * 3}),
+               grad([(0, "#FF8FB8"), (0.55, "#E8456B"), (1, "#B0306A")], static([-6, -32]), static([6, -46]))], "cone"),
+        group([{"ty": "rc", "p": static([0, -31]), "s": static([16, 2.6]), "r": static(1.3), "nm": "band"}, fill("#F5B83D")], "band"),
+        gtr(p=(0, -31), a=(0, -31), r=anim([(t_in, [-4]), (t_in + 22, [14]), (t_in + 32, [10])], 1, [OUT_EASE, SMOOTH]))]}
+    eye = lambda cx: sh({"c": False, "v": [[cx - 2.1, -19.2], [cx + 2.1, -19.2]], "i": [[0, 0], [1.1, -2.6]], "o": [[-1.1, -2.6], [0, 0]]})
+    face = [
+        group([eye(-4.3), eye(4.3), stroke("#3B1A24", 1.3)], "eyes"),
+        group([sh({"c": True, "v": [[-3.2, -14.4], [3.2, -14.4]], "i": [[0, 0], [1.2, 3.6]], "o": [[-1.2, 3.6], [0, 0]]}), fill("#9E1946")], "mouth"),
+        group([ell(1.8, 1.1, (0, -12.6)), fill("#FF8FA0")], "tongue"),
+        group([ell(4.2, 2.6, (-7, -15.6)), ell(4.2, 2.6, (7, -15.6)), fill("#FF8F9E", 70)], "cheeks"),
+    ]
+    hair = [
+        group([sh({"c": True, "v": [[-11.2, -21.5], [0, -33], [11.2, -21.5], [4, -25.5], [-2, -24.5]],
+                   "i": [[0, 0], [-6.4, 0], [0, -6.4], [3, -1], [2.6, -0.6]], "o": [[0, -6.4], [6.4, 0], [-2.4, -2.2], [-2.2, 0.4], [-4.2, 0.4]]}),
+               grad([(0, "#5A2A2A"), (1, "#2E1418")], static([0, -33]), static([0, -21]))], "hair"),
+    ]
+    head = [group([ell(23, 23, (0, -21)), grad(SKIN, static([-6, -30]), static([7, -11]))], "head"),
+            group([ell(4, 5, (-11.2, -20)), ell(4, 5, (11.2, -20)), grad(SKIN, static([0, -24]), static([0, -16]))], "ears")]
+    bow = group([sh({"c": True, "v": [[0, -8.6], [-5.6, -11.2], [-5.6, -6], [0, -8.6], [5.6, -11.2], [5.6, -6]], "i": [[0, 0]] * 6, "o": [[0, 0]] * 6}),
+                 fill("#F5B83D")], "bow tie")
+    neck = group([{"ty": "rc", "p": static([0, -9.6]), "s": static([6.4, 5]), "r": static(1.5), "nm": "neck"}, fill("#E9A07C")], "neck")
+    body = group([ell(38, 30, (0, 7)), grad([(0, "#FF9A86"), (0.5, "#FF6B6B"), (1, "#D9405A")], static([-10, -8]), static([10, 18]))], "body")
+    dots = group([ell(1.6, 1.6, p) for p in [(-9, 0), (-3, 3), (5, 1), (10, 5), (-12, 6), (2, 7)]] + [fill("#FFE29A", 90)], "sequins")
+    glow = group([ell(70, 70, (0, -22)), radial("#FFF1C9", 35, 0.85)], "glow")
+    shapes = [star, arm, hat] + face + hair + head + [bow, neck, dots, body, glow]
+    rise = [(t_in, [x, base_y + 52, 0]), (t_in + 16, [x, base_y - 4, 0]), (t_in + 24, [x, base_y + 1, 0]), (t_in + 30, [x, base_y, 0])]
+    f, up = t_in + 42, True
+    while f < t_out - 10:
+        rise.append((f, [x, base_y - 1.4 if up else base_y, 0])); up = not up; f += 20
+    rise += [(t_out, [x, base_y, 0]), (t_out + 12, [x, base_y + 52, 0])]
+    pe = [OUT_EASE, SMOOTH, SMOOTH] + [SMOOTH] * (len(rise) - 5) + [IN_EASE]
+    add(layer(0, "character", shapes,
+              ks(anim(rise, 3, pe, spatial=True), static([100, 100, 100]),
+                 anim([(t_in, [-6]), (t_in + 18, [3]), (t_in + 30, [0]), (t_out, [0]), (t_out + 12, [-5])], 1, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])),
+              ip=int(t_in), op=min(LOOP, int(t_out + 13))))
+    for i, (dx, dy, sz) in enumerate([(-15, -40, 3.2), (17, -48, 3.6), (32, -20, 2.6), (-19, -22, 2.4)]):     # sparkles around the character
+        twinkle((x + dx, base_y + dy), int(t_in + 16 + i * 3), t_out, sz, i * 5)
+    confetti_burst(x + 22, base_y - 33, 1, t_in + 24, 12)                                                 # from the star
+    confetti_burst(X1 - 18, base_y - 30, -1, t_in + 27, 12)                                               # and from the right side
 
 
 # ======================================================================== STORY style (benchmark-inspired)
@@ -663,6 +796,23 @@ def edge_spray(kind, side, t_in, t_out):
                 gp["it"][-1]["o"] = pulse(t_in + 10, t_out, 14 if ch == "L" else 30, 25 if ch == "L" else 55, 100)
             items.append(gp)
         sway_amp = 2
+    elif kind == "balloons":
+        def balloon(c, r, cols, knot_to):
+            x, y = c
+            body = group([ell(r * 2, r * 2.3, (x, y)), grad(cols, static([x - r * 0.5, y - r * 0.8]), static([x + r * 0.6, y + r * 1.1]))], "balloon")
+            hi = group([ell(r * 0.42, r * 0.75, (x - r * 0.42, y - r * 0.5)), fill("#FFFFFF", 70)], "hi")
+            kt = group([sh({"c": True, "v": [[x, y + r * 1.1], [x - 1.6, y + r * 1.15 + 2], [x + 1.6, y + r * 1.15 + 2]], "i": [[0, 0]] * 3, "o": [[0, 0]] * 3}), fill(cols[2][1])], "knot")
+            sx, sy = x, y + r * 1.15 + 2
+            string = group([sh({"c": False, "v": [[sx, sy], knot_to], "i": [[0, 0], [-3, -6]], "o": [[2, 5], [0, 0]]}), stroke("#9A3A5C", 0.6, 70)], "string")
+            return [hi, kt, body, string]
+        items += balloon((14, -38), 7.2, [(0, "#FFC1B6"), (0.5, "#FF6B6B"), (1, "#C2304A")], [6, 0])
+        items += balloon((28, -27), 6, [(0, "#FFF3C8"), (0.5, "#F5B83D"), (1, "#B9771E")], [7, 0])
+        items += balloon((3, -24), 5.2, [(0, "#FFE1EE"), (0.5, "#FF8FB8"), (1, "#C94F86")], [5, 0])
+        star = {"c": True, "v": [[0, -3.4], [0.6, -0.6], [3.4, 0], [0.6, 0.6], [0, 3.4], [-0.6, 0.6], [-3.4, 0], [-0.6, -0.6]], "i": [[0, 0]] * 8, "o": [[0, 0]] * 8}
+        sp = group([sh(star), fill("#F5B83D")], "S", p=(34, -40))
+        sp["it"][-1]["o"] = pulse(t_in + 10, t_out, 30, 30, 100)
+        items.insert(0, sp)
+        sway_amp = 2
     elif kind == "marigold":
         items += [marigold((30, -40), 6.2), marigold((15, -22), 5.2), marigold((36, -17), 4.4), marigold((5, -33), 3.6)]
         items += [leaf((4, -6), 15, 5, -70, ("#3FA66A", "#14522F", "#B6E8C6")), leaf((19, -27), 14, 4.5, -20, ("#3FA66A", "#14522F", "#B6E8C6")),
@@ -682,7 +832,7 @@ def edge_spray(kind, side, t_in, t_out):
         items += [group([ell(5.4, 5.4, p), grad([(0, "#E0566E"), (1, "#6E0A1E")], static([p[0] - 1.5, p[1] - 1.5]), static([p[0] + 2.5, p[1] + 2.5]))], "berry")
                   for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
         items += [group([ell(1.2, 1.2, (p[0] - 0.9, p[1] - 0.9)), fill("#FFFFFF", 80)], "glint") for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
-    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m) if kind != "pixel" else pulse(t_in + 22, t_out, 64, -1.5 * m, 1.5 * m)
+    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m) if kind not in ("pixel", "balloons") else pulse(t_in + 22, t_out, 52, -3 * m, 3 * m) if kind == "balloons" else pulse(t_in + 22, t_out, 64, -1.5 * m, 1.5 * m)
     rot = {"a": 1, "k": [{"t": t_in, "s": [-35 * m], **ease(1, *OUT_EASE)}, {"t": t_in + 22, "s": [0]}]} if False else None
     sk = anim([(t_in, [0, 0, 100]), (t_in + 14, [108 * m, 108, 100]), (t_in + 22, [100 * m, 100, 100]),
                (t_out, [100 * m, 100, 100]), (t_out + 10, [0, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
@@ -734,12 +884,18 @@ def build_story(theme_id, vid, phrases):
     single = len(phrases) == 1
     ovr = OVR if kf is deco else None
     # ---- edge sprays + comet + gentle bloom
-    edge_spray(ST["spray"], "left", 2, 166)
-    edge_spray(ST["spray"], "right", 6, 166)
+    if ST.get("character"):                  # New Year: balloons left in phase A, the character rises in phase B
+        ch_t = 100 if not single else 64
+        edge_spray(ST["spray"], "left", 2, ch_t - 6)
+        edge_spray(ST["spray"], "right", 6, 166)
+        character(X0 + 24, ch_t, 166)
+    else:
+        edge_spray(ST["spray"], "left", 2, 166)
+        edge_spray(ST["spray"], "right", 6, 166)
     comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
     letters = []
     def lockup(lead, key, sub, phase):
-        if TH.get("lead_upper"): lead = lead.upper()
+        if TH.get("lead_upper") and ST.get("lead_case") != "keep": lead = lead.upper()
         s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56); s3 = fit(sf, sub, ss, stt, MAXW - 2 * 56)
         g1 = layout(lf, lead, s1, lt, B1, override=ovr if lf is deco else None)
         g2 = layout(kf, key, s2, kt, B2, override=ovr)
@@ -775,7 +931,7 @@ def build_story(theme_id, vid, phrases):
                 sk = [(t0, [125, 85, 100]), (t0 + 10, [96, 103, 100]), (t0 + 15, [100, 100, 100]), (to, [100, 100, 100]), (to + 9, [94, 94, 100])]
                 ok = [(t0, [0]), (t0 + 5, [100]), (to, [100]), (to + 9, [0])]
                 shine = [(0, [0]), (t0 + 1, [80]), (t0 + 12, [0]), (138 + k * 14, [0]), (144 + k * 14, [38]), (156 + k * 14, [0])]
-            letters.append(foil_letter(g, TH["foil"], s2, kc, pk, sk, ok, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE], [OUT_EASE, SMOOTH, SMOOTH, IN_EASE],
+            letters.append(foil_letter(g, key_fill(g), s2, kc, pk, sk, ok, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE], [OUT_EASE, SMOOTH, SMOOTH, IN_EASE],
                                        [OUT_EASE, SMOOTH, IN_EASE], shine, t0 - 1, to + 10))
         # sub-line: centre-out fade + rules drawing outward
         cx_ = W / 2; xs = [g["x"] for g in g3]; half = max(1, (max(xs) - min(xs)) / 2)
@@ -947,13 +1103,19 @@ def build_matrix(theme_id, vid, phrases, style):
     B3 = round(B2 + ST["g2"] + ss * sc, 1)
     two = len(phrases) == 2
     add_back.clear()
-    edge_spray(ST["spray"], "left", 2, 166)
-    edge_spray(ST["spray"], "right", 6, 166)
+    if ST.get("character"):                  # New Year: balloons left in phase A, the character rises in phase B
+        ch_t = 100 if not single else 64
+        edge_spray(ST["spray"], "left", 2, ch_t - 6)
+        edge_spray(ST["spray"], "right", 6, 166)
+        character(X0 + 24, ch_t, 166)
+    else:
+        edge_spray(ST["spray"], "left", 2, 166)
+        edge_spray(ST["spray"], "right", 6, 166)
     if style == "story" and two:
         comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
     for pi, (lead, key, _orn) in enumerate(phrases):
         phase = "A" if pi == 0 else "B"
-        if TH.get("lead_upper"): lead = lead.upper()
+        if TH.get("lead_upper") and ST.get("lead_case") != "keep": lead = lead.upper()
         s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56)
         matrix_phrase(lead, lf, s1, lt, B1, MX["lead_cols"], phase, style, two, cell=MX.get("lead_cell", MCELL))
         kc_cells = matrix_phrase(key, kf, s2, kt, B2, MX["key_cols"], phase, style, two, cell=MX.get("key_cell", MCELL))
@@ -1051,6 +1213,13 @@ def build(theme_id, vid, phrases, style):
             tx = max(X0 + 14, l2 - 22)
             geo_tree((tx, Y1 - 1), 34, orn_in, t_out, "tree left")
             geo_tree((W - tx, Y1 - 1), 28, orn_in + 6, t_out, "tree right")
+        elif orn == "character":
+            cxp = max(X0 + 19, min(l1, l2) - 36)
+            character(cxp, orn_in, t_out)
+            edge_spray("balloons", "right", orn_in + 4, t_out)
+        elif orn == "balloons":
+            edge_spray("balloons", "left", orn_in, t_out)
+            edge_spray("balloons", "right", orn_in + 4, t_out)
         elif orn == "burst":
             ax_ = max(X0 + 14, l2 - 22)
             atomic((ax_, B2 - 11), 12, orn_in, t_out, "atomic left")
@@ -1070,7 +1239,7 @@ def build(theme_id, vid, phrases, style):
             xs = [g["x"] for g in glyphs]; x_min, span = min(xs), max(xs) - min(xs); cx = (min(xs) + max(xs)) / 2
             for idx, g in enumerate(glyphs):
                 k = (g["x"] - x_min) / max(span, 1)
-                letter_layers.append(letter(g, ph, fills, line_no, k, idx, cx, size, cap_r, style))
+                letter_layers.append(letter(g, ph, key_fill(g) if line_no == 1 else fills, line_no, k, idx, cx, size, cap_r, style))
     layers.extend(letter_layers)
     particles(TH["particles"], 16 if TH["particles"] == "dust" else 22)
     return _write(theme_id, vid, style)

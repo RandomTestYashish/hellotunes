@@ -358,5 +358,124 @@
    "match": "Last Christmas — Wham!"
   },
   "animatedBg": false
+ },
+ "newyear": {
+  "label": "New Year",
+  "concept": "Hello 2027",
+  "bg": "assets/bg-newyear-hello-2027.jpg",
+  "bgLottie": "lottie/newyear/bg-375x353.json",
+  "picks": [
+   {
+    "id": "abhi-toh-party",
+    "title": "Abhi Toh Party Shuru Hui Hai",
+    "sub": "Badshah",
+    "motif": "burst",
+    "q": "Abhi Toh Party Shuru Hui Hai Badshah",
+    "art": "assets/covers/real/abhi-toh-party.jpg",
+    "match": "Abhi Toh Party Shuru Hui Hai — Badshah & Aastha"
+   },
+   {
+    "id": "india-waale",
+    "title": "India Waale",
+    "sub": "Happy New Year",
+    "motif": "star",
+    "art": "assets/covers/real/india-waale.jpg",
+    "match": "India Waale — Neeti Mohan, Vishal Dadlani, KK & Shankar Mahadevan"
+   },
+   {
+    "id": "happy-new-year-abba",
+    "title": "Happy New Year",
+    "sub": "ABBA",
+    "motif": "star",
+    "art": "assets/covers/real/happy-new-year-abba.jpg",
+    "match": "Happy New Year — ABBA"
+   },
+   {
+    "id": "celebration",
+    "title": "Celebration",
+    "sub": "Kool & The Gang",
+    "motif": "burst",
+    "art": "assets/covers/real/celebration.jpg",
+    "match": "Celebration (Single Version) — Kool & The Gang"
+   },
+   {
+    "id": "lovely",
+    "title": "Lovely",
+    "sub": "Happy New Year",
+    "motif": "burst",
+    "art": "assets/covers/real/lovely.jpg",
+    "match": "Lovely — Kanika Kapoor, Ravindra Upadhyay, Miraya Varma & Fateh"
+   },
+   {
+    "id": "new-years-day",
+    "title": "New Year's Day",
+    "sub": "Taylor Swift",
+    "motif": "star",
+    "art": "assets/covers/real/new-years-day.jpg",
+    "match": "New Year’s Day — Taylor Swift"
+   }
+  ],
+  "trending": [
+   {
+    "id": "gallan-goodiyaan",
+    "title": "Gallan Goodiyaan",
+    "sub": "Song • Dil Dhadakne Do",
+    "motif": "burst",
+    "art": "assets/covers/real/gallan-goodiyaan.jpg",
+    "match": "Gallan Goodiyaan — Yashita Sharma, Manish Kumar Tipu, Farhan Akhtar, Shankar Mahadevan & Sukhwinder Singh"
+   },
+   {
+    "id": "party-all-night",
+    "title": "Party All Night",
+    "sub": "Song • Yo Yo Honey Singh",
+    "motif": "burst",
+    "art": "assets/covers/real/party-all-night.jpg",
+    "match": "Party All Night (From \"Boss\") — Yo Yo Honey Singh"
+   },
+   {
+    "id": "badtameez-dil",
+    "title": "Badtameez Dil",
+    "sub": "Song • Yeh Jawaani Hai Deewani",
+    "motif": "star",
+    "art": "assets/covers/real/badtameez-dil.jpg",
+    "match": "Badtameez Dil — Pritam, Benny Dayal & Shefali Alvares"
+   }
+  ],
+  "special": [
+   {
+    "id": "ilahi",
+    "title": "Ilahi",
+    "sub": "Song • Arijit Singh",
+    "motif": "star",
+    "art": "assets/covers/real/ilahi.jpg",
+    "match": "Ilahi — Pritam & Arijit Singh"
+   },
+   {
+    "id": "auld-lang-syne",
+    "title": "Auld Lang Syne",
+    "sub": "Song • Mariah Carey",
+    "motif": "star",
+    "q": "Auld Lang Syne New Year's Anthem Mariah Carey",
+    "art": "assets/covers/real/auld-lang-syne.jpg",
+    "match": "Auld Lang Syne - The New Year's Anthem — Mariah Carey"
+   },
+   {
+    "id": "london-thumakda",
+    "title": "London Thumakda",
+    "sub": "Song • Queen",
+    "motif": "burst",
+    "art": "assets/covers/real/london-thumakda.jpg",
+    "match": "London Thumakda — Labh Janjua, Sonu Kakkar, Neha Kakkar & Amit Trivedi"
+   }
+  ],
+  "manage": {
+   "id": "abhi-toh-party-tune",
+   "title": "Abhi Toh Party Shuru Hui Hai",
+   "sub": "Badshah",
+   "motif": "burst",
+   "q": "Abhi Toh Party Shuru Hui Hai Badshah",
+   "art": "assets/covers/real/abhi-toh-party-tune.jpg",
+   "match": "Abhi Toh Party Shuru Hui Hai — Badshah & Aastha"
+  }
  }
 }
