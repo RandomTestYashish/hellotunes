@@ -6,7 +6,8 @@ premium palette: midnight navy sky, champagne gold, ivory, with only a touch of 
   * two pixel firework bursts (New Year) in champagne/ivory between the nav buttons + small distant bursts
   * a small glowing 8-point pixel star (Christmas) top centre
   * sparse twinkling starfield, light pixel snowfall low down; the 375x70 title slot stays calm
-  * ending: a champagne pixel light string just below the album titles + the pixel snowbank into the white page
+  * ending: a snowy pixel city at midnight (lit windows, clock tower at 12, firs) below the album titles
+  * squares fill 100% of their cell (solid pixel art)
 
 Writes lottie/holiday-grid/bg-375x353.json (vector source; tools/build.py renders it to the HD still and ships a
 static BG Lottie).  Run from repo root:  python3 tools/make_holiday_grid_bg.py
@@ -15,7 +16,7 @@ import json, math, os, random
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS, LOOP = 375, 353, 30, 180
-GRID, SQ = 104, 0.6
+GRID, SQ = 104, 1.0                    # squares fill 100% of their cell: solid pixel art
 CELL = W / GRID                        # 3.6 px
 SIDE = CELL * SQ                       # ~2.2 px squares
 COLS, ROWS = GRID, int(math.ceil(H / CELL))
@@ -94,37 +95,53 @@ for sx, sy in [(30, 70), (344, 74), (24, 150), (352, 138), (118, 176), (262, 172
     for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
         put(int(sx / CELL) + dx, int(sy / CELL) + dy, "#FFFFFF" if (dx, dy) == (0, 0) else "#F6E3B4", 0, 1 if (dx, dy) == (0, 0) else 0.55, "light")
 
-# ---------------------------------------------------------------- the ending: champagne light string + snowbank
-def snap(v): return (int(v / CELL) + 0.5) * CELL
-wire_y = lambda x: 317 + 3.2 * (1 - math.cos(2 * math.pi * x / 125))
-for c in range(COLS):
-    x = (c + 0.5) * CELL
-    cells.append((x, snap(wire_y(x)), "#4A5470", 0, 1, "solid"))
-BULBS = [("#FFF3CF", "#D9B66A"), ("#E9C77B", "#A8823C"), ("#FFF3CF", "#D9B66A"), ("#C2334D", "#7A1428"),
-         ("#E9C77B", "#A8823C"), ("#FFF3CF", "#D9B66A"), ("#2E9C6E", "#17573D")]
-BULB = [".C.", "XHX", "XXX", "XXD", ".X."]
-for i, bx_ in enumerate(range(10, W, 21)):
-    c0 = int(bx_ / CELL); r0 = int(wire_y(bx_) / CELL) + 1
-    lit, dark = BULBS[i % len(BULBS)]
-    for rr, row in enumerate(BULB):
-        for cc, ch in enumerate(row):
-            if ch == ".": continue
-            x, y = (c0 - 1 + cc + 0.5) * CELL, (r0 + rr + 0.5) * CELL
-            col = {"C": "#B9A57A", "H": "#FFFFFF", "X": lit, "D": dark}[ch]
-            cells.append((x, y, col, i % PHASES, 1.0, "solid" if ch == "C" else "bulb"))
-for c in range(COLS):
-    x = (c + 0.5) * CELL
-    top = EDGE - 3 - 4 * (0.5 + 0.5 * math.sin(x / 19)) - 2.5 * (0.5 + 0.5 * math.sin(x / 7.3 + 1))
-    for r in range(int(top / CELL), int(EDGE / CELL) + 1):
-        y = (r + 0.5) * CELL
-        cells.append((x, y, "#FFFFFF" if y > top + CELL * 1.5 else rng.choice(["#EEF1FA", "#FFFFFF", "#DCE3F2"]), 0, 1, "solid"))
-    if rng.random() < 0.18:
-        cells.append((x, snap(top), "#FFFFFF", rng.randrange(PHASES), 1, "light"))
+# ---------------------------------------------------------------- the ending: snowy pixel city at midnight
+# rows below the album titles only (title band ends y316 -> first row 88), ground snow melts into the white page
+R0, RG = int(TITLE_Y1 / CELL) + 1, int(EDGE / CELL)          # first skyline row, ground row
+city = {}                                                    # (c, r) -> (colour, kind)
+def cset(c, r, col, kind="solid"):
+    if 0 <= c < COLS and R0 <= r <= RG + 1: city[(c, r)] = (col, kind)
+WALLS = ["#18203A", "#1D2645", "#141B31", "#222B4C"]
+WARM = ["#F6E3B4", "#E9C77B", "#FFF3CF", "#F0D28E"]
+c = 0; mid = COLS // 2
+while c < COLS:
+    if abs(c - mid) <= 3: c = mid + 4; continue                 # leave room for the clock tower
+    w = rng.randint(4, 8); h = rng.randint(3, RG - R0 - 1)
+    if rng.random() < 0.22 and c > 2:                         # a small pixel fir between buildings
+        for k in range(4):
+            for dc in range(-(k // 2 + (1 if k == 3 else 0)), k // 2 + (1 if k == 3 else 0) + 1):
+                cset(c + 1 + dc, RG - 4 + k, rng.choice(["#1F7A55", "#2E9C6E", "#17694A"]))
+        cset(c + 1, RG - 5, "#E9C77B", "light")
+        c += 4; continue
+    wall = rng.choice(WALLS); top = RG - h
+    for cc in range(c, min(COLS, c + w)):
+        for r in range(top, RG + 1): cset(cc, r, wall)
+        cset(cc, top - 1, rng.choice(["#FFFFFF", "#EEF1FA"]))                        # snow on the roof
+        if rng.random() < 0.35: cset(cc, top - 2, "#FFFFFF")
+    for cc in range(c + 1, min(COLS, c + w) - 1, 2):                                     # windows: every other cell
+        for r in range(top + 1, RG - 1, 2):
+            if rng.random() < 0.55: cset(cc, r, rng.choice(WARM), "bulb")
+            else: cset(cc, r, "#2A3458")
+    c += w + rng.choice([0, 0, 1])
+# clock tower striking midnight (centre): spire, ivory face, gold hands at 12
+for r in range(R0 + 2, RG + 1):
+    for cc in range(mid - 3, mid + 4): cset(cc, r, "#1A2240")
+for cc in range(mid - 2, mid + 3):
+    for r in range(R0 + 2, R0 + 7): cset(cc, r, "#FFF8EA", "light")                  # 5x5 clock face
+for r in range(R0 + 3, R0 + 5): cset(mid, r, "#B8862B")                              # hands together at 12
+cset(mid, R0 + 5, "#B8862B")
+cset(mid, R0 + 1, "#E9C77B", "star"); cset(mid, R0, "#FFFFFF", "star")              # spire light
+for cc in (mid - 3, mid + 3): cset(cc, R0 + 1, "#FFFFFF")
+for cc in range(COLS):                                                                # ground snow
+    for r in (RG, RG + 1): cset(cc, r, rng.choice(["#FFFFFF", "#F2F5FC"]))
+    if rng.random() < 0.15: cset(cc, RG - 1, "#FFFFFF")
+for (cc, r), (col, kind) in city.items():
+    cells.append(((cc + 0.5) * CELL, (r + 0.5) * CELL, col, rng.randrange(PHASES), 1.0, kind))
 
 # ---------------------------------------------------------------- Lottie
 def rect(x, y, full=False):
-    sz = CELL + 0.15 if full else SIDE
-    return {"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([round(sz, 2), round(sz, 2)]), "r": static(0 if full else 0.35), "nm": "sq"}
+    sz = CELL + 0.08                                   # 100% squares (+ hairline overlap so no seams show)
+    return {"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([round(sz, 2), round(sz, 2)]), "r": static(0), "nm": "sq"}
 def tw(phase, b, strength, period):
     keys = []; n = LOOP // period * 4
     for i in range(n + 1):
@@ -150,7 +167,7 @@ for (kind, col, ph, b), pts in sorted(groups.items(), key=lambda kv: order[kv[0]
     op = tw(ph, 1.0, 0.55, 24) if kind == "bulb" else static(round(100 * b, 1)) if kind in ("solid", "snowsolid") else tw(ph, 1.0, 0.35, 30) if kind == "star" else tw(ph, b, 0.5, 20) if kind == "light" \
         else tw(ph, 1.0, 0.5, 60) if kind == "snow" else tw(ph, b, 0.9, 30)
     layers.append(layer(f"{kind} {col}", shapes, op))
-    if kind in ("star", "light", "bulb"):
+    if False and kind in ("star", "light", "bulb"):      # no halos: crisp solid pixel art (ambient glow comes from the soft washes)
         gs = SIDE * (2.6 if kind == "star" else 3.4 if kind == "bulb" else 3.4)
         glow = [{"ty": "gr", "nm": "glow", "it": [{"ty": "el", "p": static([round(x, 2), round(y, 2)]), "s": static([gs, gs]), "nm": "e"} for x, y in pts] +
                  [{"ty": "fl", "c": static(rgb(col)), "o": static(9), "r": 1, "nm": "f"}, tr0]}]

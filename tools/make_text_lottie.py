@@ -205,7 +205,7 @@ THEMES = {
         "lead_fill": [(0, "#F6E3B4"), (1, "#D4AF5F")],
         "edge": "#04060F", "shadow": "#02030A", "shadow_op": (55, 22),
         "palette": {"GOLD": "#E9C77B", "IVORY": "#FFF8EA", "EMBER": "#C2334D"},
-        "particles": "pixels", "pixel": True, "lead_upper": True,
+        "particles": "pixels", "pixel": True, "lead_upper": True, "solid_px": True,
         "pixel_cols": ["#FFFFFF", "#FFF8EA", "#F6E3B4", "#E9C77B", "#DCE3F2"],
         "tree_cols": {"S": "#E9C77B", "L": "#FFF3CF", "T": "#8A6A3A", "G": ["#1F7A55", "#2E9C6E", "#17694A"]},
         "matrix": {"lead": (grotesk, 10, 5.2, 0.71), "key": (grotesk, 36, 1.2, 0.71), "key_cell": 1.8, "lead_cell": 1.5,
@@ -603,7 +603,7 @@ def pixel_particles(count):
         x0 = rng.uniform(X0 + 2, 96) if n % 2 else rng.uniform(W - 96, X1 - 2)
         x0 = round(x0 / 3.6) * 3.6                              # snap to the 3.6 px grid
         y0, fall = rng.uniform(Y0 - 2, Y0 + 8), rng.uniform(40, 56)
-        sz = rng.choice([1.8, 2.2, 2.4]); c = rng.choice(cols)
+        sz = 3.66 if TH.get("solid_px") else rng.choice([1.8, 2.2, 2.4]); c = rng.choice(cols)
         shape = [group([{"ty": "rc", "p": static([0, 0]), "s": static([sz, sz]), "r": static(0.4), "nm": "sq"}, fill(c)], "px")]
         start = phase - P
         while start < LOOP:
@@ -785,7 +785,7 @@ def edge_spray(kind, side, t_in, t_out):
             PT = ["...S...", "..SSS..", "...G...", "..GGG..", ".GGLGG.", "..GGG..", ".GLGGG.", "GGGGGLG", "...T..."]
         else:                                            # New Year champagne flute, bubbles twinkle
             PT = ["..L.L..", "...L...", ".WWWWW.", ".GLGGG.", ".GGGGG.", "..GGG..", "...T...", "...T...", ".TTTTT."]
-        cell, sq = 3.2, 2.3                              # fine pixels to match the Pixel Aurora grid
+        cell, sq = (3.6, 3.66) if TH.get("solid_px") else (3.2, 2.3)   # solid themes: exactly the BG grid cell
         tc = TH.get("tree_cols", {})
         cols = {"S": tc.get("S", "#FFD54A"), "G": None, "L": tc.get("L", "#FF4D6D"), "T": tc.get("T", "#8A5A2B"), "W": "#FFF8EA"}
         if kind == "pixel_flute":
@@ -798,7 +798,7 @@ def edge_spray(kind, side, t_in, t_out):
                 col = cols[ch] or rng.choice(greens)
                 byc.setdefault((ch, col), []).append((c_ * cell + 2, -(len(PT) - r_) * cell + 2))
         for (ch, col), pts in byc.items():
-            gp = group([{"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([sq, sq]), "r": static(0.6), "nm": "sq"} for x, y in pts] + [fill(col)], ch)
+            gp = group([{"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([sq, sq]), "r": static(0 if TH.get("solid_px") else 0.6), "nm": "sq"} for x, y in pts] + [fill(col)], ch)
             if ch in ("S", "L"):
                 gp["it"][-1]["o"] = pulse(t_in + 10, t_out, 14 if ch == "L" else 30, 25 if ch == "L" else 55, 100)
             items.append(gp)
@@ -1050,7 +1050,7 @@ def matrix_phrase(text, face, size, track, base, cols, phase, style, two, ovr=No
     """clean solid pixel letters that BUILD row by row from the bottom (like a growing pixel tree),
     with a little bounce; they dismantle top-down on exit. Twinkling pixel sparkles sit around the word."""
     glyphs = layout(face, text, size, track, base, override=ovr)
-    sq = round(cell - 0.38, 2)                       # near-solid squares: reads as clean pixel type
+    sq = round(cell + 0.04, 2) if TH.get("solid_px") else round(cell - 0.38, 2)   # 100% squares on solid themes
     n = len(glyphs)
     order = list(range(n))
     if style in ("cinematic", "story"): rng.shuffle(order)
@@ -1081,7 +1081,7 @@ def matrix_phrase(text, face, size, track, base, cols, phase, style, two, ovr=No
             band = min(len(cols) - 1, int((y - y_top) / max(1, y_bot - y_top + 0.01) * len(cols)))
             ti = t_in + from_bottom * row_dt                 # build bottom -> top
             to = t_out + k * 0.45                            # dismantle top -> bottom
-            rects = [{"ty": "rc", "p": static([round(x, 1), 0]), "s": static([sq, sq]), "r": static(0.25)} for x in rows[y]]
+            rects = [{"ty": "rc", "p": static([round(x, 2), 0]), "s": static([sq, sq]), "r": static(0 if TH.get("solid_px") else 0.25)} for x in rows[y]]
             gp = group(rects + [fill(cols[band])], "row")
             t = gp["it"][-1]
             t["p"] = anim([(ti, [0, y + 3.2]), (ti + 4, [0, y - 0.9]), (ti + 7, [0, y]), (to, [0, y]), (to + 4, [0, y + 2.4])], 2, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
