@@ -196,6 +196,32 @@ THEMES = {
         ],
     },
 
+    "holiday-grid": {   # "Midnight Gala": Christmas + New Year on the Blinking-Squares grid; navy, champagne, ivory
+        "label": "Holidays · Twinkle Grid",
+        "lead": {"face": grotesk, "size": 14, "track": 3.0, "cap": 0.71, "ovr": None},
+        "key": {"face": grotesk, "size": 34, "track": 1.0, "cap": 0.71, "ovr": None},
+        "gap": 6,
+        "foil": [(0, "#FFFFFF"), (0.5, "#F6E3B4"), (1, "#D4AF5F")],
+        "lead_fill": [(0, "#F6E3B4"), (1, "#D4AF5F")],
+        "edge": "#04060F", "shadow": "#02030A", "shadow_op": (55, 22),
+        "palette": {"GOLD": "#E9C77B", "IVORY": "#FFF8EA", "EMBER": "#C2334D"},
+        "particles": "pixels", "pixel": True, "lead_upper": True,
+        "pixel_cols": ["#FFFFFF", "#FFF8EA", "#F6E3B4", "#E9C77B", "#DCE3F2"],
+        "tree_cols": {"S": "#E9C77B", "L": "#FFF3CF", "T": "#8A6A3A", "G": ["#1F7A55", "#2E9C6E", "#17694A"]},
+        "matrix": {"lead": (grotesk, 10, 5.2, 0.71), "key": (grotesk, 36, 1.2, 0.71), "key_cell": 1.8, "lead_cell": 1.5,
+                   "lead_vector": True, "lead_fill": [(0, "#FFF8EA"), (1, "#D4AF5F")], "key_maxw": MAXW - 2 * 40, "descender": 7,
+                   "lead_cols": ["#F6E3B4", "#E9C77B", "#D4AF5F"],
+                   "key_cols": ["#FFFFFF", "#FFF8EA", "#F6E3B4", "#EDD49A", "#E0BC70", "#D4AF5F"],
+                   "spark_cols": ("#E9C77B", "#FFFFFF", "#F6E3B4")},
+        "story": {"lead": (grotesk, 10, 5.2, 0.71), "key": (grotesk, 36, 1.2, 0.71), "sub": (grotesk, 7.2, 2.8, 0.71), "g1": 7, "g2": 6,
+                  "sub_a": "", "sub_b": "", "sub_col": "#C9B48A", "rule": "#E9C77B",
+                  "comet": ("#FFFFFF", "#E9C77B", "#C2334D"), "spray": "pixel", "spray_pair": ("pixel_flute", "pixel")},
+        "versions": [
+            ("v1", "HELLOTUNES · Happy Holidays", [("Hellotunes", "Happy Holidays", "star")]),
+            ("v2", "HELLOTUNES · Happy Holidays → Happy New Year", [("Hellotunes", "Happy Holidays", "star"), ("Hellotunes", "Happy New Year", "star")]),
+            ("v3", "HELLOTUNES · Merry & Bright", [("Hellotunes", "Merry & Bright", "star")]),
+        ],
+    },
     "newyear": {   # "Hello 2027": blush -> coral party sky; berry serif headline with gold-foil year, balloons, rising character
         "label": "New Year · Hello 2027",
         "lead": {"face": grotesk, "size": 13, "track": 3.0, "cap": 0.71, "ovr": None},
@@ -571,7 +597,7 @@ def note_particles(count):
             start += P
 
 def pixel_particles(count):
-    cols = ["#FFFFFF", "#FFF4DC", "#9BE7C4", "#FF4D6D", "#FFD54A"]
+    cols = TH.get("pixel_cols", ["#FFFFFF", "#FFF4DC", "#9BE7C4", "#FF4D6D", "#FFD54A"])
     for n in range(count):
         P = rng.choice([90, 180]); phase = rng.uniform(0, P)
         x0 = rng.uniform(X0 + 2, 96) if n % 2 else rng.uniform(W - 96, X1 - 2)
@@ -754,15 +780,22 @@ def edge_spray(kind, side, t_in, t_out):
     base = (X0 - 2, Y1 + 1) if side == "left" else (X1 + 2, Y1 + 1)
     stem = {"c": False, "v": [[0, 0], [16, -22], [30, -40]], "i": [[0, 0], [-6, 8], [-4, 8]], "o": [[6, -6], [6, -8], [0, 0]]}
     items = []
-    if kind == "pixel":
-        PT = ["...S...", "..SSS..", "...G...", "..GGG..", ".GGLGG.", "..GGG..", ".GLGGG.", "GGGGGLG", "...T..."]
+    if kind in ("pixel", "pixel_flute"):
+        if kind == "pixel":
+            PT = ["...S...", "..SSS..", "...G...", "..GGG..", ".GGLGG.", "..GGG..", ".GLGGG.", "GGGGGLG", "...T..."]
+        else:                                            # New Year champagne flute, bubbles twinkle
+            PT = ["..L.L..", "...L...", ".WWWWW.", ".GLGGG.", ".GGGGG.", "..GGG..", "...T...", "...T...", ".TTTTT."]
         cell, sq = 3.2, 2.3                              # fine pixels to match the Pixel Aurora grid
-        cols = {"S": "#FFD54A", "G": None, "L": "#FF4D6D", "T": "#8A5A2B"}
+        tc = TH.get("tree_cols", {})
+        cols = {"S": tc.get("S", "#FFD54A"), "G": None, "L": tc.get("L", "#FF4D6D"), "T": tc.get("T", "#8A5A2B"), "W": "#FFF8EA"}
+        if kind == "pixel_flute":
+            cols.update({"G": None, "L": "#FFF3CF", "T": "#C9CED6"})
+        greens = tc.get("G", ["#1FA35B", "#2ED47A", "#178A4A"]) if kind == "pixel" else ["#E9C77B", "#D4AF5F", "#F0D28E"]
         byc = {}
         for r_, row in enumerate(PT):
             for c_, ch in enumerate(row):
                 if ch == ".": continue
-                col = cols[ch] or rng.choice(["#1FA35B", "#2ED47A", "#178A4A"])
+                col = cols[ch] or rng.choice(greens)
                 byc.setdefault((ch, col), []).append((c_ * cell + 2, -(len(PT) - r_) * cell + 2))
         for (ch, col), pts in byc.items():
             gp = group([{"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([sq, sq]), "r": static(0.6), "nm": "sq"} for x, y in pts] + [fill(col)], ch)
@@ -806,7 +839,7 @@ def edge_spray(kind, side, t_in, t_out):
         items += [group([ell(5.4, 5.4, p), grad([(0, "#E0566E"), (1, "#6E0A1E")], static([p[0] - 1.5, p[1] - 1.5]), static([p[0] + 2.5, p[1] + 2.5]))], "berry")
                   for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
         items += [group([ell(1.2, 1.2, (p[0] - 0.9, p[1] - 0.9)), fill("#FFFFFF", 80)], "glint") for p in [(15, -21), (19.5, -18.5), (14, -15.5)]]
-    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m) if kind not in ("pixel", "balloons") else pulse(t_in + 22, t_out, 52, -3 * m, 3 * m) if kind == "balloons" else pulse(t_in + 22, t_out, 64, -1.5 * m, 1.5 * m)
+    sway = pulse(t_in + 22, t_out, 64, -4 * m, 3 * m) if kind not in ("pixel", "pixel_flute", "balloons") else pulse(t_in + 22, t_out, 52, -3 * m, 3 * m) if kind == "balloons" else pulse(t_in + 22, t_out, 64, -1.5 * m, 1.5 * m)
     rot = {"a": 1, "k": [{"t": t_in, "s": [-35 * m], **ease(1, *OUT_EASE)}, {"t": t_in + 22, "s": [0]}]} if False else None
     sk = anim([(t_in, [0, 0, 100]), (t_in + 14, [108 * m, 108, 100]), (t_in + 22, [100 * m, 100, 100]),
                (t_out, [100 * m, 100, 100]), (t_out + 10, [0, 0, 100])], 3, [OUT_EASE, SMOOTH, SMOOTH, IN_EASE])
@@ -1072,37 +1105,55 @@ add_back = []
 def build_matrix(theme_id, vid, phrases, style):
     ST = TH["story"]; MX = TH["matrix"]
     (lf, ls, lt, lc), (kf, ks_, kt, kc), (sf, ss, stt, sc) = MX["lead"], MX["key"], ST["sub"]
-    block = ls * lc + ST["g1"] + ks_ * kc + ST["g2"] + ss * sc
+    has_sub = bool(ST.get("sub_a"))
+    block = ls * lc + ST["g1"] + ks_ * kc + ((ST["g2"] + ss * sc) if has_sub else MX.get("descender", 0))
     B1 = round(Y0 + (Y1 - Y0 - block) / 2 + ls * lc, 1)
     B2 = round(B1 + ST["g1"] + ks_ * kc, 1)
     B3 = round(B2 + ST["g2"] + ss * sc, 1)
     two = len(phrases) == 2
     add_back.clear()
-    if ST.get("character"):                  # New Year: balloons left in phase A, the character rises in phase B
-        ch_t = 100 if not single else 64
-        if ST["spray"]:
-            edge_spray(ST["spray"], "left", 2, ch_t - 6)
-            edge_spray(ST["spray"], "right", 6, 166)
-        character(X0 + 24, ch_t, 166)
-    else:
-        edge_spray(ST["spray"], "left", 2, 166)
-        edge_spray(ST["spray"], "right", 6, 166)
+    left_kind, right_kind = ST.get("spray_pair") or (ST["spray"], ST["spray"])
+    edge_spray(left_kind, "left", 2, 166)
+    edge_spray(right_kind, "right", 6, 166)
     if style == "story" and two:
         comet(B2 - ks_ * kc / 2, ST["comet"], WIPE0, WIPE1)
     for pi, (lead, key, _orn) in enumerate(phrases):
         phase = "A" if pi == 0 else "B"
         if TH.get("lead_upper") and ST.get("lead_case") != "keep": lead = lead.upper()
-        s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MAXW - 2 * 56)
-        matrix_phrase(lead, lf, s1, lt, B1, MX["lead_cols"], phase, style, two, cell=MX.get("lead_cell", MCELL))
+        s1 = fit(lf, lead, ls, lt, MAXW); s2 = fit(kf, key, ks_, kt, MX.get("key_maxw", MAXW - 2 * 56))
+        same_lead = two and phrases[0][0] == phrases[1][0]
+        if MX.get("lead_vector") and phase == "B" and same_lead:
+            pass                                 # the wordmark stays on from phase A
+        elif MX.get("lead_vector"):            # crisp tracked wordmark above the pixel word
+            g1 = layout(lf, lead, s1, lt, B1); cx1 = W / 2; half = max(1, max(abs(g["x"] - cx1) for g in g1))
+            t_in = (8 if phase == "A" else (WIPE1 if style == "story" else 96))
+            t_out = (WIPE0 - 4 if style == "story" else 70) if (phase == "A" and two and not same_lead) else 162
+            for g in g1:
+                d = abs(g["x"] - cx1) / half; ti = t_in + d * 12; to = t_out + d * 4
+                add(layer(0, "lead", [group(path_items(g["paths"]) + [grad(MX["lead_fill"], static([0, -s1 * lc]), static([0, 0]))], "t")],
+                          ks(anim([(ti, [g["x"], g["y"] + 3, 0]), (ti + 12, [g["x"], g["y"], 0]), (to, [g["x"], g["y"], 0]), (to + 8, [g["x"], g["y"] - 3, 0])], 3, [OUT_EASE, SMOOTH, IN_EASE], spatial=True),
+                             o=anim([(ti, [0]), (ti + 12, [100]), (to, [100]), (to + 8, [0])], 1, [OUT_EASE, SMOOTH, IN_EASE])),
+                          ip=int(ti) - 1, op=min(LOOP, int(to) + 9)))
+            l1 = min(g["x"] - g["adv"] / 2 for g in g1); r1 = max(g["x"] + g["adv"] / 2 for g in g1); ry = B1 - s1 * lc / 2
+            for side, x_in in (("L", l1 - 7), ("R", r1 + 7)):
+                path = line_path(0, 0, -18, 0) if side == "L" else line_path(0, 0, 18, 0)
+                add(layer(0, f"lead rule {side}", [group([sh(path), stroke(ST["rule"], 0.7, 80)], "rule")],
+                          ks(static([x_in, ry, 0]), anim([(t_in + 10, [0, 100, 100]), (t_in + 26, [100, 100, 100]), (t_out, [100, 100, 100]), (t_out + 6, [0, 100, 100])], 3, [OUT_EASE, SMOOTH, IN_EASE]),
+                             o=anim([(t_in + 10, [0]), (t_in + 16, [100]), (t_out, [100]), (t_out + 6, [0])], 1, SMOOTH)),
+                          ip=int(t_in) + 9, op=min(LOOP, int(t_out) + 7)))
+        else:
+            matrix_phrase(lead, lf, s1, lt, B1, MX["lead_cols"], phase, style, two, cell=MX.get("lead_cell", MCELL))
         kc_cells = matrix_phrase(key, kf, s2, kt, B2, MX["key_cols"], phase, style, two, cell=MX.get("key_cell", MCELL))
         if kc_cells:
             kx0 = min(c[0] for c in kc_cells); kx1 = max(c[0] for c in kc_cells); ky0 = min(c[1] for c in kc_cells); ky1 = max(c[1] for c in kc_cells)
             if phase == "A": s0, s1_ = 40, ((WIPE0 if style == "story" else 70) if two else 160)
             else: s0, s1_ = 128, 160
-            pixel_sparkle(kx1 + 7, ky0 + 2, s0, s1_, "#FFD54A")
-            pixel_sparkle(kx0 - 8, ky1 - 3, s0 + 6, s1_, "#FFFFFF", False)
-            pixel_sparkle(kx1 - 18, ky1 + 6, s0 + 12, s1_, "#FF4D6D", False)
+            sc1, sc2, sc3 = MX.get("spark_cols", ("#FFD54A", "#FFFFFF", "#FF4D6D"))
+            pixel_sparkle(kx1 + 7, ky0 + 2, s0, s1_, sc1)
+            pixel_sparkle(kx0 - 8, ky1 - 3, s0 + 6, s1_, sc2, False)
+            pixel_sparkle(kx1 - 18, ky1 + 6, s0 + 12, s1_, sc3, False)
         # vector sub-line + rules (small text stays crisp)
+        if not has_sub: continue
         sub = ST["sub_a"] if phase == "A" else ST["sub_b"]
         g3 = layout(sf, sub, fit(sf, sub, ss, stt, MAXW - 2 * 56), stt, B3)
         t_in = (40 if style == "story" else 30) if phase == "A" else (WIPE1 + 6 if style == "story" else 124)

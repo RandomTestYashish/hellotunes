@@ -119,6 +119,24 @@
    ]
   },
   {
+   "id": "holiday-grid",
+   "label": "Holidays · Twinkle Grid",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "HELLOTUNES · Happy Holidays"
+    },
+    {
+     "id": "v2",
+     "label": "HELLOTUNES · Happy Holidays → Happy New Year"
+    },
+    {
+     "id": "v3",
+     "label": "HELLOTUNES · Merry & Bright"
+    }
+   ]
+  },
+  {
    "id": "newyear",
    "label": "New Year · Hello 2027",
    "versions": [

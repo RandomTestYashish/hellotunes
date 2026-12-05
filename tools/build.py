@@ -62,20 +62,23 @@ build_bg("christmas", "assets/bg-christmas-mixtape.jpg", "lottie/christmas/bg-37
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "process_newyear_art.py")], check=True)
 ny = os.path.join(ROOT, "assets", "bg-newyear-figma-ai.jpg")
 static_bg_lottie("newyear", "data:image/jpeg;base64," + base64.b64encode(open(ny, "rb").read()).decode(), "lottie/newyear/bg-375x353.json")
-# Twinkle Grid: designed as a vector square grid (tools/make_grid_bg.py), shipped STATIC:
+# Twinkle Grids: designed as vector square grids (tools/make_grid_bg.py, tools/make_holiday_grid_bg.py), shipped STATIC:
 # rendered once at 3x -> HD JPG, and a static BG Lottie holding that still (only the 375x70 text animates)
-subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_grid_bg.py")], check=True)
-src = os.path.join(ROOT, "lottie", "christmas-grid", "_grid-source.json")
-os.replace(os.path.join(ROOT, "lottie", "christmas-grid", "bg-375x353.json"), src)
-shot = os.path.join(ROOT, "assets", "_grid.png"); jpg = os.path.join(ROOT, "assets", "bg-christmas-twinkle-grid.jpg")
-subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=5000",
-                "--force-device-scale-factor=3", f"--screenshot={shot}", "--window-size=375,353",
-                "file://" + os.path.join(ROOT, "tools", "bg-shot.html") + "?file=lottie/christmas-grid/_grid-source.json&f=8"], capture_output=True)
-subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", shot, "--out", jpg], capture_output=True)
-os.remove(shot); os.remove(src)
-uri = "data:image/jpeg;base64," + base64.b64encode(open(jpg, "rb").read()).decode()
-static_bg_lottie("christmas-grid", uri, "lottie/christmas-grid/bg-375x353.json")
-print(f"christmas-grid: {os.path.relpath(jpg, ROOT)} {os.path.getsize(jpg) / 1e3:.0f} KB (static) + static lottie/christmas-grid/bg-375x353.json")
+def build_grid(script, fest, jpg_name):
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", script)], check=True)
+    src = os.path.join(ROOT, "lottie", fest, "_grid-source.json")
+    os.replace(os.path.join(ROOT, "lottie", fest, "bg-375x353.json"), src)
+    shot = os.path.join(ROOT, "assets", "_grid.png"); jpg = os.path.join(ROOT, "assets", jpg_name)
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=5000",
+                    "--force-device-scale-factor=3", f"--screenshot={shot}", "--window-size=375,353",
+                    "file://" + os.path.join(ROOT, "tools", "bg-shot.html") + f"?file=lottie/{fest}/_grid-source.json&f=8"], capture_output=True)
+    subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", shot, "--out", jpg], capture_output=True)
+    os.remove(shot); os.remove(src)
+    uri = "data:image/jpeg;base64," + base64.b64encode(open(jpg, "rb").read()).decode()
+    static_bg_lottie(fest, uri, f"lottie/{fest}/bg-375x353.json")
+    print(f"{fest}: assets/{jpg_name} {os.path.getsize(jpg) / 1e3:.0f} KB (static) + static lottie/{fest}/bg-375x353.json")
+build_grid("make_grid_bg.py", "christmas-grid", "bg-christmas-twinkle-grid.jpg")
+build_grid("make_holiday_grid_bg.py", "holiday-grid", "bg-holiday-midnight-gala.jpg")
 # Diwali (Figma): background + title pieces exported straight from the Figma "How it looks" frame
 sys.path.insert(0, os.path.join(ROOT, "tools")); import figma_export
 fuel = figma_export.export_bg(); figma_export.export_title()

@@ -484,6 +484,126 @@
   },
   "animatedBg": false
  },
+ "holiday-grid": {
+  "label": "Holidays",
+  "concept": "Twinkle Grid · Midnight Gala",
+  "bg": "assets/bg-holiday-midnight-gala.jpg",
+  "bgLottie": "lottie/holiday-grid/bg-375x353.json",
+  "picks": [
+   {
+    "id": "all-i-want",
+    "title": "All I Want for Christmas Is You",
+    "sub": "Mariah Carey",
+    "motif": "star",
+    "art": "assets/covers/real/all-i-want.jpg",
+    "match": "All I Want for Christmas Is You — Mariah Carey"
+   },
+   {
+    "id": "happy-new-year-abba",
+    "title": "Happy New Year",
+    "sub": "ABBA",
+    "motif": "star",
+    "art": "assets/covers/real/happy-new-year-abba.jpg",
+    "match": "Happy New Year — ABBA"
+   },
+   {
+    "id": "last-christmas",
+    "title": "Last Christmas",
+    "sub": "Wham!",
+    "motif": "ornament",
+    "art": "assets/covers/real/last-christmas.jpg",
+    "match": "Last Christmas — Wham!"
+   },
+   {
+    "id": "celebration",
+    "title": "Celebration",
+    "sub": "Kool & The Gang",
+    "motif": "burst",
+    "art": "assets/covers/real/celebration.jpg",
+    "match": "Celebration (Single Version) — Kool & The Gang"
+   },
+   {
+    "id": "beginning-to-look",
+    "title": "It's Beginning to Look a Lot Like Christmas",
+    "sub": "Michael Bublé",
+    "motif": "tree",
+    "art": "assets/covers/real/beginning-to-look.jpg",
+    "match": "It's Beginning To Look a Lot Like Christmas — Michael Bublé"
+   },
+   {
+    "id": "new-years-day",
+    "title": "New Year's Day",
+    "sub": "Taylor Swift",
+    "motif": "star",
+    "art": "assets/covers/real/new-years-day.jpg",
+    "match": "New Year’s Day — Taylor Swift"
+   }
+  ],
+  "trending": [
+   {
+    "id": "underneath-the-tree",
+    "title": "Underneath the Tree",
+    "sub": "Song • Kelly Clarkson",
+    "motif": "tree",
+    "art": "assets/covers/real/underneath-the-tree.jpg",
+    "match": "Underneath the Tree — Kelly Clarkson"
+   },
+   {
+    "id": "auld-lang-syne",
+    "title": "Auld Lang Syne",
+    "sub": "Song • Mariah Carey",
+    "motif": "star",
+    "q": "Auld Lang Syne New Year's Anthem Mariah Carey",
+    "art": "assets/covers/real/auld-lang-syne.jpg",
+    "match": "Auld Lang Syne - The New Year's Anthem — Mariah Carey"
+   },
+   {
+    "id": "feliz-navidad",
+    "title": "Feliz Navidad",
+    "sub": "Song • José Feliciano",
+    "motif": "burst",
+    "art": "assets/covers/real/feliz-navidad.jpg",
+    "match": "Feliz Navidad — José Feliciano"
+   }
+  ],
+  "special": [
+   {
+    "id": "mistletoe",
+    "title": "Mistletoe",
+    "sub": "Song • Justin Bieber",
+    "motif": "ornament",
+    "q": "Mistletoe Justin Bieber",
+    "art": "assets/covers/real/mistletoe.jpg",
+    "match": "Mistletoe — Justin Bieber"
+   },
+   {
+    "id": "abhi-toh-party",
+    "title": "Abhi Toh Party Shuru Hui Hai",
+    "sub": "Badshah",
+    "motif": "burst",
+    "q": "Abhi Toh Party Shuru Hui Hai Badshah",
+    "art": "assets/covers/real/abhi-toh-party.jpg",
+    "match": "Abhi Toh Party Shuru Hui Hai — Badshah & Aastha"
+   },
+   {
+    "id": "christmas-tree-farm",
+    "title": "Christmas Tree Farm",
+    "sub": "Song • Taylor Swift",
+    "motif": "tree",
+    "q": "Christmas Tree Farm Taylor Swift",
+    "art": "assets/covers/real/christmas-tree-farm.jpg",
+    "match": "Christmas Tree Farm — Taylor Swift"
+   }
+  ],
+  "manage": {
+   "id": "last-christmas-tune",
+   "title": "Last Christmas",
+   "sub": "Wham!",
+   "motif": "ornament",
+   "art": "assets/covers/real/last-christmas-tune.jpg",
+   "match": "Last Christmas — Wham!"
+  }
+ },
  "newyear": {
   "label": "New Year",
   "concept": "Hello 2027",
