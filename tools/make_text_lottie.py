@@ -205,7 +205,7 @@ THEMES = {
         "lead_fill": [(0, "#F6E3B4"), (1, "#D4AF5F")],
         "edge": "#04060F", "shadow": "#02030A", "shadow_op": (55, 22),
         "palette": {"GOLD": "#E9C77B", "IVORY": "#FFF8EA", "EMBER": "#C2334D"},
-        "particles": "pixels", "pixel": True, "lead_upper": True, "solid_px": True,
+        "particles": "pixels", "pixel": True, "lead_upper": True, "solid_px": True, "px_cell": 1.8, "px_sub": 2,
         "pixel_cols": ["#FFFFFF", "#FFF8EA", "#F6E3B4", "#E9C77B", "#DCE3F2"],
         "tree_cols": {"S": "#E9C77B", "L": "#FFF3CF", "T": "#8A6A3A", "G": ["#1F7A55", "#2E9C6E", "#17694A"]},
         "matrix": {"lead": (grotesk, 10, 5.2, 0.71), "key": (grotesk, 36, 1.2, 0.71), "key_cell": 1.8, "lead_cell": 1.5,
@@ -601,13 +601,13 @@ def pixel_particles(count):
     for n in range(count):
         P = rng.choice([90, 180]); phase = rng.uniform(0, P)
         x0 = rng.uniform(X0 + 2, 96) if n % 2 else rng.uniform(W - 96, X1 - 2)
-        x0 = round(x0 / 3.6) * 3.6                              # snap to the 3.6 px grid
+        gcell = TH.get("px_cell", 3.6); x0 = round(x0 / gcell) * gcell       # snap to the BG grid
         y0, fall = rng.uniform(Y0 - 2, Y0 + 8), rng.uniform(40, 56)
-        sz = 3.66 if TH.get("solid_px") else rng.choice([1.8, 2.2, 2.4]); c = rng.choice(cols)
+        sz = TH.get("px_cell", 3.6) + 0.06 if TH.get("solid_px") else rng.choice([1.8, 2.2, 2.4]); c = rng.choice(cols)
         shape = [group([{"ty": "rc", "p": static([0, 0]), "s": static([sz, sz]), "r": static(0.4), "nm": "sq"}, fill(c)], "px")]
         start = phase - P
         while start < LOOP:
-            steps = 8; pk = [(start + P * i / steps, [x0 + (3.6 if i % 4 in (1, 2) else 0), y0 + fall * i / steps, 0]) for i in range(steps + 1)]
+            steps = 8; pk = [(start + P * i / steps, [x0 + (gcell if i % 4 in (1, 2) else 0), y0 + fall * i / steps, 0]) for i in range(steps + 1)]
             blink = [(start + P * i / 12, [85 if i % 2 == 0 else 25]) for i in range(13)]
             blink[0] = (start, [0]); blink[-1] = (start + P, [0])
             add(layer(0, "pixel", shape, ks(anim(pk, 3, None, spatial=True, hold=True), o=anim(blink, 1, SMOOTH)),
@@ -792,11 +792,16 @@ def edge_spray(kind, side, t_in, t_out):
             cols.update({"G": None, "L": "#FFF3CF", "T": "#C9CED6"})
         greens = tc.get("G", ["#1FA35B", "#2ED47A", "#178A4A"]) if kind == "pixel" else ["#E9C77B", "#D4AF5F", "#F0D28E"]
         byc = {}
+        sub = TH.get("px_sub", 1)                        # HD themes: every design pixel = sub x sub finer squares
         for r_, row in enumerate(PT):
             for c_, ch in enumerate(row):
                 if ch == ".": continue
-                col = cols[ch] or rng.choice(greens)
-                byc.setdefault((ch, col), []).append((c_ * cell + 2, -(len(PT) - r_) * cell + 2))
+                for i_ in range(sub):
+                    for j_ in range(sub):
+                        col = cols[ch] or rng.choice(greens)
+                        x0 = c_ * cell + 2 + (i_ - (sub - 1) / 2) * cell / sub; y0 = -(len(PT) - r_) * cell + 2 + (j_ - (sub - 1) / 2) * cell / sub
+                        byc.setdefault((ch, col), []).append((x0, y0))
+        if sub > 1: sq = cell / sub + 0.06
         for (ch, col), pts in byc.items():
             gp = group([{"ty": "rc", "p": static([round(x, 2), round(y, 2)]), "s": static([sq, sq]), "r": static(0 if TH.get("solid_px") else 0.6), "nm": "sq"} for x, y in pts] + [fill(col)], ch)
             if ch in ("S", "L"):

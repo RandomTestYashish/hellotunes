@@ -487,7 +487,7 @@
  "holiday-grid": {
   "label": "Holidays",
   "concept": "Twinkle Grid · Midnight Gala",
-  "bg": "assets/bg-holiday-midnight-gala.jpg",
+  "bg": "assets/bg-holiday-midnight-gala-hd.jpg",
   "bgLottie": "lottie/holiday-grid/bg-375x353.json",
   "picks": [
    {

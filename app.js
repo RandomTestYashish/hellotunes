@@ -2,7 +2,7 @@
    Static HD background + vector Lottie text (375x70) chosen by festival x version x animation style.
    URL state: ?fest=christmas&text=v2&style=reveal&lines=1 */
 (() => {
-  const V = '202612051326';
+  const V = '202612051330';
   const $ = id => document.getElementById(id);
   const body = document.body, params = new URLSearchParams(location.search);
   const lines = $('linesToggle'), pause = $('pauseToggle'), note = $('lottieNote');
@@ -13,7 +13,7 @@
     'diwali-figma': { img: 'assets/bg-diwali-figma.jpg', lottie: 'lottie/diwali-figma/bg-375x353.json' },
     christmas: { img: 'assets/bg-christmas-mixtape.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
     'christmas-grid': { img: 'assets/bg-christmas-twinkle-grid.jpg', lottie: 'lottie/christmas-grid/bg-375x353.json' },
-    'holiday-grid': { img: 'assets/bg-holiday-midnight-gala.jpg', lottie: 'lottie/holiday-grid/bg-375x353.json' },
+    'holiday-grid': { img: 'assets/bg-holiday-midnight-gala-hd.jpg', lottie: 'lottie/holiday-grid/bg-375x353.json', size: '1500×1412 (@4x HD)', scale: '@4x' },
     newyear: { img: 'assets/bg-newyear-figma-ai.jpg', lottie: 'lottie/newyear/bg-375x353.json' },
   };
   let bgAnim = null;
@@ -89,8 +89,8 @@
     $('textDownloadMeta').textContent = `Lottie JSON · 375×70 · ${fest.label} ${ver.id} · ${manifest.styles.find(s => s.id === state.style).label}`;
     const bl = $('bgLottieDownload'); bl.href = BG[fest.id].lottie; bl.setAttribute('download', `${base}-bg-375x353.json`);
     $('bgLottieMeta').textContent = `Lottie JSON · 375×353 · ${fest.label} · static`;
-    const bi = $('bgImgDownload'); bi.href = BG[fest.id].img; bi.setAttribute('download', `${base}-bg-375x353@3x.jpg`);
-    $('bgImgMeta').textContent = `JPG · 1125×1059 (@3x) · ${fest.label}`;
+    const bi = $('bgImgDownload'); bi.href = BG[fest.id].img; bi.setAttribute('download', `${base}-bg-375x353${BG[fest.id].scale || '@3x'}.jpg`);
+    $('bgImgMeta').textContent = `JPG · ${BG[fest.id].size || '1125×1059 (@3x)'} · ${fest.label}`;
     $('bgLottieMeta').textContent = `Lottie JSON · 375×353 · ${fest.label} · ${BG[fest.id].animated ? 'animated' : 'static'}`;
     syncUrl();
   };
