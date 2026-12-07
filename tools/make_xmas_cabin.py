@@ -2,7 +2,7 @@
 """Christmas · Snowy Cabin: green aurora sky, snowy cabin scene + gold "Happy Holidays / with top Hellotunes" in the 375x70 text slot.
 
   BG   : assets/figma/christmas-cabin/sky-green.jpg (aurora sky, fades to white) scaled to the 375 wide header,
-         snow (the cabin art's snow colour fading to white) filling it below the text slot
+         exactly as given (nothing painted in)
          -> assets/bg-christmas-cabin.jpg (1125x1059, @3x) + static lottie/christmas-cabin/bg-375x353.json
   SCENE: assets/figma/christmas-cabin/snow-cabin-375x353.png (transparent snow, tree + gifts, cabin) refitted into the
          375x70 text slot -> title-scene@3x.png: snow runs the full width along the bottom, the tree + gifts (left)
@@ -26,14 +26,7 @@ def build_bg():
     W, H = 375 * K, 353 * K
     sky = Image.open(os.path.join(SRC, "sky-green.jpg")).convert("RGB")
     sky = sky.resize((W, round(sky.height * W / sky.width)), Image.LANCZOS).crop((0, 0, W, H))
-    # the snow bank in the text slot (92..162) carries on below it, so the scene stands on snow down to the cards
-    # (a smooth fade from the snow bank's bottom colour to white, so there is no seam or stretched texture)
-    edge = Image.open(os.path.join(SRC, "snow-cabin-375x353.png")).convert("RGB").crop((90, 230, 270, 235)).resize((1, 1), Image.BOX).getpixel((0, 0))
-    top, fade = 158 * K, 60 * K
-    for y in range(top, H):
-        t = min(1, (y - top) / fade); t = t * t * (3 - 2 * t)
-        col = tuple(round(c + (255 - c) * t) for c in edge)
-        sky.paste(col, (0, y, W, y + 1))
+    # the background is the green sky art exactly as given (no snow painted in): only scaled to the header width
     jpg = os.path.join(ROOT, "assets", "bg-christmas-cabin.jpg")
     buf = io.BytesIO(); sky.convert("RGB").save(buf, "JPEG", quality=90, optimize=True, progressive=True)
     open(jpg, "wb").write(buf.getvalue())
