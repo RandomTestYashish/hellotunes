@@ -18,9 +18,10 @@ C = {"shadow": (188, 62), "happy": (105, 45), "diwali": (276, 45), "diya": (195,
 # roles above are the Diwali names; another lockup can reuse build() by calling configure() (see make_xmas_cabin_lottie.py)
 NAMES = {}            # role -> layer name / image file piece, e.g. {"happy": "merry", "diya": "tree", "flame": "star"}
 LABEL = "Diwali · Happy Diwali (Figma)"
-def configure(fest, folder, centres, names, label):
-    global FEST, D, LABEL
-    FEST, D, LABEL = fest, folder, label
+BACKDROP = None       # optional full-slot still image (title-<name>@3x.png) held under the lockup for the whole loop
+def configure(fest, folder, centres, names, label, backdrop=None):
+    global FEST, D, LABEL, BACKDROP
+    FEST, D, LABEL, BACKDROP = fest, folder, label, backdrop
     C.clear(); C.update(centres); NAMES.clear(); NAMES.update(names)
 OUT, IN, SMOOTH, LIN = (0.16, 1, 0.3, 1), (0.7, 0, 0.84, 0), (0.45, 0, 0.55, 1), (0, 0, 1, 1)
 BACK = (0.34, 1.56, 0.64, 1)
@@ -159,11 +160,13 @@ def build(style):
     # Figma's soft shadow under the lockup (always, fades with it)
     L.append(img_layer("shadow", o=anim([(10, 0), (40, 100), (T_OUT, 100), (T_OUT + 14, 0)])))
     # z-order: lottie draws the first layer on top -> sparks/light on top, then flame, diya (words slide out from behind it), words, shadow
-    order = {"spark": 0, "light": 1, "flame": 2, "diya": 2.5, "happy": 3, "diwali": 3, "shadow": 5}
+    if BACKDROP:
+        C[BACKDROP] = (W / 2, H / 2); L.append(img_layer(BACKDROP))
+    order = {"spark": 0, "light": 1, "flame": 2, "diya": 2.5, "happy": 3, "diwali": 3, "shadow": 5, BACKDROP: 6}
     L.sort(key=lambda l: order.get(l.get("_role", l["nm"]), 3))
     for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)
     assets = []
-    for pc in PIECES:
+    for pc in PIECES + ([BACKDROP] if BACKDROP else []):
         b64 = base64.b64encode(open(os.path.join(D, f"title-{NAMES.get(pc, pc)}@3x.png"), "rb").read()).decode()
         assets.append({"id": pc, "w": W * 3, "h": H * 3, "u": "", "p": "data:image/png;base64," + b64, "e": 1})
     doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{FEST}-v1-{style}", "ddd": 0,

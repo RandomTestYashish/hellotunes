@@ -11,6 +11,9 @@ const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma', 'christmas-cabin');
 const FONT = fs.readFileSync(path.join(ROOT, 'tools', 'fonts', 'DMSerifDisplay-Regular.ttf')).toString('base64');
 const W = 375, H = 70, S = 3;
+// the snowy cabin scene (title-scene@3x.png, tools/make_xmas_cabin.py) fills the bottom of the slot, so the lockup
+// is drawn at K of its full size, centred, near the top of the slot
+const K = 0.66, DX = 187.5 * (1 - K), DY = 2.3;
 
 const page = `<!doctype html><html><head><style>
 @font-face{font-family:T;src:url(data:font/ttf;base64,${FONT})}
@@ -25,7 +28,7 @@ html,body{margin:0;background:transparent}svg{display:block}
   <filter id="b5" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
   <filter id="b3" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter>
 </defs>
-<g id="shadow"></g><g id="merry"></g><g id="christmas"></g><g id="tree"></g><g id="star"></g>
+<g transform="translate(${DX} ${DY}) scale(${K})"><g id="shadow"></g><g id="merry"></g><g id="christmas"></g><g id="tree"></g><g id="star"></g></g>
 </svg>
 <script>
 const NS = 'http://www.w3.org/2000/svg', s = document.getElementById('s');
@@ -64,7 +67,8 @@ document.fonts.load('38px T').then(() => {
   const Sh = g('shadow');
   mk('ellipse', { cx: ${W} / 2, cy: 56, rx: total / 2, ry: 4.2, fill: '#0B2A14', filter: 'url(#b5)' }, Sh);
   mk('ellipse', { cx: tx, cy: 53, rx: 22, ry: 4.2, fill: '#04150A', filter: 'url(#b3)' }, Sh);
-  document.title = 'ready:' + JSON.stringify({ merry: [xm + wm / 2, 40], christmas: [xc + wc / 2, 40], tree: [tx, 30 + TY], star: [tx, 6.5 + TY], shadow: [${W} / 2, 55], total });
+  const T2 = ([x, y]) => [${DX} + ${K} * x, ${DY} + ${K} * y];
+  document.title = 'ready:' + JSON.stringify({ merry: T2([xm + wm / 2, 40]), christmas: T2([xc + wc / 2, 40]), tree: T2([tx, 30 + TY]), star: T2([tx, 6.5 + TY]), shadow: T2([${W} / 2, 55]), total: total * ${K} });
 });
 </script></body></html>`;
 
@@ -77,10 +81,10 @@ document.fonts.load('38px T').then(() => {
   const info = JSON.parse((await p.title()).slice(6));
   const pieces = ['shadow', 'merry', 'christmas', 'tree', 'star'];
   for (const name of pieces) {
-    await p.evaluate(n => { for (const g of document.querySelectorAll('#s > g')) g.style.display = g.id === n ? '' : 'none'; }, name);
+    await p.evaluate(n => { for (const g of document.querySelectorAll('#s > g > g')) g.style.display = g.id === n ? '' : 'none'; }, name);
     await p.screenshot({ path: path.join(OUT, `title-${name}@3x.png`), omitBackground: true, clip: { x: 0, y: 0, width: W, height: H } });
   }
-  await p.evaluate(() => { for (const g of document.querySelectorAll('#s > g')) g.style.display = ''; });
+  await p.evaluate(() => { for (const g of document.querySelectorAll('#s > g > g')) g.style.display = ''; });
   await p.screenshot({ path: path.join(OUT, 'title-preview@3x.png'), omitBackground: true, clip: { x: 0, y: 0, width: W, height: H } });
   fs.writeFileSync(path.join(OUT, 'title-centres.json'), JSON.stringify(info, null, 1));
   console.log('title pieces ->', path.relative(ROOT, OUT), info);
