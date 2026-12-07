@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* "Christmas · Snowy Cabin" text for the 375x70 slot, in the Christmas font Mountains of Christmas (Bold, Apache 2.0,
+/* "Christmas · Snowy Cabin" text for the 375x70 slot, in the festive script Lobster (OFL,
    tools/fonts/) with the gold Figma finish: gold gradient face, darker gold extrusion, dark green outline, soft shadow.
      line 1 "Happy Holidays"  and  line 2 "with top Hellotunes"  are shown ONE AT A TIME (tools/make_xmas_cabin.py),
    so each line gets the whole space above the snow (the snowy cabin scene fills the slot from y 50).
@@ -11,10 +11,10 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.dirname(__dirname);
 const OUT = path.join(ROOT, 'assets', 'figma', 'christmas-cabin');
-const FONT = fs.readFileSync(path.join(ROOT, 'tools', 'fonts', 'MountainsOfChristmas-Bold.woff2')).toString('base64');
+const FONT = fs.readFileSync(path.join(ROOT, 'tools', 'fonts', 'Lobster-Regular.woff2')).toString('base64');
 const W = 375, H = 70, S = 3;
 const LINES = ['Happy Holidays', 'with top Hellotunes'];
-const MAXW = 252, MAXSIZE = 40, MID = 27;   // fit between the tree (left) and the cabin (right); letters centred on y MID
+const MAXW = 238, MAXSIZE = 40, MID = 27;   // fit between the tree (left) and the cabin (right); letters centred on y MID
 
 const page = `<!doctype html><html><head><style>
 @font-face{font-family:T;src:url(data:font/woff2;base64,${FONT})}

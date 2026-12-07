@@ -7,7 +7,7 @@
   SCENE: assets/figma/christmas-cabin/snow-cabin-375x353.png (transparent snow, tree + gifts, cabin) refitted into the
          375x70 text slot -> title-scene@3x.png: snow runs the full width along the bottom, the tree + gifts (left)
          and the cabin (right) are shrunk to fit the 70px height and sit on it; transparent above
-  TEXT : letter pieces from tools/render_xmas_cabin_title.js (Mountains of Christmas, gold; transparent, no background)
+  TEXT : letter pieces from tools/render_xmas_cabin_title.js (Lobster, gold; transparent, no background)
          "Happy Holidays" comes and goes, then "with top Hellotunes" comes and goes, looping; each of the 6 styles
          animates the letters its own way (motion helpers from tools/make_figma_lottie.py), the scene held still
          underneath -> lottie/christmas-cabin/v1-<style>.json
