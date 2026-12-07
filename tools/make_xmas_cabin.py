@@ -7,9 +7,10 @@
   SCENE: assets/figma/christmas-cabin/snow-cabin-375x353.png (transparent snow, tree + gifts, cabin) refitted into the
          375x70 text slot -> title-scene@3x.png: snow runs the full width along the bottom, the tree + gifts (left)
          and the cabin (right) are shrunk to fit the 70px height and sit on it; transparent above
-  TEXT : line pieces from tools/render_xmas_cabin_title.js (transparent, no background, drawn above the scene)
-         animated line by line in 6 styles (motion helpers from tools/make_figma_lottie.py), the scene held
-         still underneath -> lottie/christmas-cabin/v1-<style>.json
+  TEXT : letter pieces from tools/render_xmas_cabin_title.js (Mountains of Christmas, gold; transparent, no background)
+         "Happy Holidays" comes and goes, then "with top Hellotunes" comes and goes, looping; each of the 6 styles
+         animates the letters its own way (motion helpers from tools/make_figma_lottie.py), the scene held still
+         underneath -> lottie/christmas-cabin/v1-<style>.json
 Usage (repo root):  node tools/render_xmas_cabin_title.js && python3 tools/make_xmas_cabin.py
 """
 import base64, importlib.util, io, json, os
@@ -18,7 +19,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "figma", "christmas-cabin")
 FEST, K = "christmas-cabin", 3
-FESTIVAL = {"id": FEST, "label": "Christmas · Snowy Cabin", "versions": [{"id": "v1", "label": "Happy Holidays → with top Hellotunes"}]}
+FESTIVAL = {"id": FEST, "label": "Christmas · Snowy Cabin", "versions": [{"id": "v1", "label": "Happy Holidays, then with top Hellotunes"}]}
 STYLES = ["story", "sweep", "rise", "cascade", "reveal", "cinematic"]
 
 def build_bg():
@@ -70,62 +71,88 @@ def build_scene():
     print(f"{FEST}: assets/figma/christmas-cabin/title-scene@3x.png (snow + cabin refitted to 375x70)")
 
 def build_text(styles=STYLES):
-    """two lines animated LINE BY LINE: line 1 "Happy Holidays" enters, then line 2 "with top Hellotunes";
-    they leave in the same order; the star twinkles once both are in; the snowy scene is held still underneath."""
+    """the two lines take turns: "Happy Holidays" comes in and goes, then "with top Hellotunes" comes in and goes,
+    looping (7 s). Letters animate one by one (each letter is its own image), every style its own letter motion,
+    plus a small wave through the letters while a line holds. The snowy scene is held still underneath."""
     spec = importlib.util.spec_from_file_location("mfl", os.path.join(ROOT, "tools", "make_figma_lottie.py"))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    c = json.load(open(os.path.join(SRC, "title-centres.json")))
-    centres = {"line1": tuple(c["line1"]), "line2": tuple(c["line2"]), "flame": tuple(c["star"]), "shadow": tuple(c["shadow"]),
-               "scene": (187.5, 35), "diya": (c["star"][0] - 5, 47)}          # "diya" only anchors the sparkles, around the star
-    m.configure(FEST, SRC, centres, {"flame": "star"}, FESTIVAL["label"])
-    A, st, sc, scxy, OUT, IN, SM, LOOP = m.anim, m.static, m.sc, m.scxy, m.OUT, m.IN, m.SMOOTH, m.LOOP
-    T_OUT, LAG = 150, 18                      # line 1 leaves at T_OUT, line 2 LAG frames later; all gone by ~178
-    lx = {"line1": c["line1_x"], "line2": c["line2_x"]}
+    info = json.load(open(os.path.join(SRC, "title-centres.json")))
+    m.LOOP = LOOP = 210                                   # 2 x 105 frames, one line each
+    SPAN, SET, OUT_AT = 105, 32, 74                       # per line: letters settle by SET, start leaving at OUT_AT
+    centres = {"scene": (187.5, 35), "diya": (195, 52)}
+    for n, ln in enumerate(info["lines"]):
+        centres[f"shadow{n + 1}"] = tuple(ln["shadow"])
+        for l in ln["letters"]: centres[l["id"]] = tuple(l["c"])
+    m.configure(FEST, SRC, centres, {}, FESTIVAL["label"])
+    A, sc, scxy, EO, EI, SM = m.anim, m.sc, m.scxy, m.OUT, m.IN, m.SMOOTH
+    BACK = m.BACK                                         # overshoot easing
 
-    def line(name, style, t0, t_out):
-        x, y = centres[name]
-        o_in = [(t0, 0), (t0 + 8, 100)]; o_out = [(t_out, 100), (t_out + 10, 0)]
-        if style == "sweep":                  # line 1 from the left, line 2 from the right, leave the other way
-            d = -1 if name == "line1" else 1
-            return m.img_layer(name, p=A([(t0, [x + 200 * d, y, 0]), (t0 + 20, [x - 5 * d, y, 0]), (t0 + 28, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x - 260 * d, y, 0])], [OUT, SM, SM, IN]),
-                               s=A([(t0, scxy(125, 92)), (t0 + 20, scxy(97, 103)), (t0 + 28, sc(100)), (t_out, sc(100)), (t_out + 12, scxy(120, 94))]),
-                               o=A([(t0, 0), (t0 + 6, 100), (t_out + 6, 100), (t_out + 12, 0)]))
-        if style == "rise":                   # springy rise
-            return m.img_layer(name, p=A([(t0, [x, y + 22, 0]), (t0 + 14, [x, y - 3, 0]), (t0 + 22, [x, y + 1, 0]), (t0 + 28, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x, y - 14, 0])], [OUT, SM, SM, SM, IN]),
-                               o=A(o_in + o_out))
-        if style == "cascade":                # drop from above with a bounce + squash
-            return m.img_layer(name, p=A([(t0, [x, y - 40, 0]), (t0 + 12, [x, y + 2, 0]), (t0 + 18, [x, y - 4, 0]), (t0 + 24, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x, y + 24, 0])], [IN, OUT, SM, SM, IN]),
-                               s=A([(t0, scxy(94, 112)), (t0 + 12, scxy(108, 88)), (t0 + 18, scxy(98, 103)), (t0 + 24, sc(100)), (t_out, sc(100)), (t_out + 12, scxy(100, 72))]),
-                               o=A([(t0, 0), (t0 + 5, 100)] + o_out))
-        if style in ("story", "reveal"):      # each line is written on left -> right (a light leads it in "reveal")
-            a, b = lx[name]
-            return m.img_layer(name, o=A([(t0, 100)] + o_out), masks=m.mask_wipe(t0, t0 + (30 if name == "line1" else 22), a - 12, b + 14))
-        # cinematic: slow push-in, long fades
-        return m.img_layer(name, p=A([(t0, [x, y + 3, 0]), (t0 + 50, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 16, [x, y - 3, 0])], SM),
-                           s=A([(t0, sc(112)), (t0 + 50, sc(100)), (t_out, sc(100)), (t_out + 16, sc(104))]), o=A([(t0, 0), (t0 + 26, 100), (t_out, 100), (t_out + 14, 0)]))
+    def letter(l, i, n, t0, style, order):
+        x, y = l["c"]; P = lambda dx=0, dy=0: [x + dx, y + dy, 0]
+        k = i / max(1, n - 1)                             # 0..1 across the line
+        so, si = order[i] * 2.0, i * 1.0                  # stagger in (by order) / out (left -> right)
+        ti, to = t0 + so, t0 + OUT_AT + si
+        wave = t0 + 40 + i * 1.0                          # hold: one soft wave runs through the letters
+        hold = [(wave, P()), (wave + 5, P(0, -3)), (wave + 11, P())]
+        if style == "story":      # typed on behind a travelling light; leave by drifting up
+            p = [(ti, P(0, 4)), (ti + 7, P())] + hold + [(to, P()), (to + 10, P(0, -10))]
+            s = [(ti, sc(55)), (ti + 6, sc(112)), (ti + 10, sc(100))]
+            o = [(ti, 0), (ti + 4, 100), (to + 2, 100), (to + 10, 0)]; r = None
+        elif style == "sweep":    # letters skate in from the left one after another, skate out to the right
+            p = [(ti, P(-70)), (ti + 12, P(3)), (ti + 17, P())] + hold + [(to, P()), (to + 12, P(80))]
+            s = [(ti, scxy(140, 85)), (ti + 12, scxy(95, 104)), (ti + 17, sc(100)), (to, sc(100)), (to + 12, scxy(140, 85))]
+            o = [(ti, 0), (ti + 5, 100), (to + 6, 100), (to + 12, 0)]; r = None
+        elif style == "rise":     # springy rise, shimmer passes while holding; float up and out
+            p = [(ti, P(0, 22)), (ti + 10, P(0, -4)), (ti + 16, P(0, 1)), (ti + 20, P())] + hold + [(to, P()), (to + 12, P(0, -16))]
+            s = None; o = [(ti, 0), (ti + 6, 100), (to + 4, 100), (to + 12, 0)]; r = None
+        elif style == "cascade":  # letters fall like snowflakes with a tilt and land with a squash; then sink into the snow
+            rot = (-14 if i % 2 else 12)
+            p = [(ti, P(0, -46)), (ti + 12, P(0, 2)), (ti + 16, P(0, -3)), (ti + 20, P())] + hold + [(to, P()), (to + 12, P(0, 26))]
+            s = [(ti, sc(100)), (ti + 12, scxy(112, 86)), (ti + 16, scxy(97, 104)), (ti + 20, sc(100)), (to, sc(100)), (to + 12, scxy(100, 70))]
+            r = [(ti, rot), (ti + 12, 0), (to, 0), (to + 12, -rot / 2)]
+            o = [(ti, 0), (ti + 5, 100), (to + 6, 100), (to + 12, 0)]
+        elif style == "reveal":   # letters pop in a scattered order like twinkling lights; shrink away
+            p = [(ti, P())] + hold
+            s = [(ti, sc(0)), (ti + 7, sc(125)), (ti + 12, sc(100)), (to, sc(100)), (to + 9, sc(0))]
+            o = [(ti, 0), (ti + 4, 100), (to + 6, 100), (to + 9, 0)]; r = None
+        else:                     # cinematic: the line arrives spread out and slowly tracks together, then spreads out again
+            spread = (k - 0.5) * 60
+            p = [(t0, P(spread, 0)), (t0 + 38, P())] + hold + [(t0 + OUT_AT, P()), (t0 + OUT_AT + 18, P(spread * 0.8, 0))]
+            s = [(t0, sc(115)), (t0 + 40, sc(100)), (t0 + OUT_AT, sc(100)), (t0 + OUT_AT + 18, sc(108))]
+            o = [(t0 + i * 0.8, 0), (t0 + 24 + i * 0.8, 100), (t0 + OUT_AT, 100), (t0 + OUT_AT + 16, 0)]; r = None
+        ease = EO if style != "cinematic" else SM
+        return m.img_layer(l["id"], p=A(p, ease), s=A(s, BACK if style == "reveal" else ease) if s else None,
+                           r=A(r, ease) if r else None, o=A(o), ip=0, op=LOOP)
 
-    starts = {"story": (4, 34), "sweep": (4, 28), "rise": (6, 28), "cascade": (4, 26), "reveal": (6, 38), "cinematic": (0, 40)}
     for style in styles:
-        t1, t2 = starts[style]
-        L = [line("line1", style, t1, T_OUT), line("line2", style, t2, T_OUT + LAG)]
-        L.append(m.flame_flicker(t2 + 20, T_OUT))                       # star twinkles once both lines are in
-        L += m.sparks(t2 + 16)
-        if style == "reveal":
-            L += [m.light_bar(t1 - 2, t1 + 32), m.light_bar(t2 - 2, t2 + 26)]
-        elif style == "story":
-            L.append(m.light_bar(76, 108))
-        L.append(m.img_layer("shadow", o=A([(t1 + 6, 0), (t1 + 30, 100), (T_OUT + LAG, 100), (T_OUT + LAG + 12, 0)])))
-        L.append(m.img_layer("scene"))                                  # snowy cabin scene, still, at the back
-        order = {"spark": 0, "light": 1, "flame": 2, "line1": 3, "line2": 3, "shadow": 5, "scene": 6}
-        L.sort(key=lambda l: order.get(l.get("_role", l["nm"]), 3))
+        L = []
+        for n, ln in enumerate(info["lines"]):
+            t0, lt = n * SPAN + 2, ln["letters"]; cnt = len(lt)
+            if style == "reveal":                          # scattered pop order (fixed, so it repeats every loop)
+                rnd = list(range(cnt)); __import__("random").Random(5 + n).shuffle(rnd); order = {i: rnd.index(i) * 0.8 for i in range(cnt)}
+            else:
+                order = {i: i for i in range(cnt)}
+            L += [letter(l, i, cnt, t0, style, order) for i, l in enumerate(lt)]
+            L.append(m.img_layer(f"shadow{n + 1}", o=A([(t0 + 6, 0), (t0 + SET, 100), (t0 + OUT_AT + 6, 100), (t0 + OUT_AT + 20, 0)])))
+            if style == "story": L.append(m.light_bar(t0 - 2, t0 + cnt * 2 + 10))
+            if style == "rise":  L.append(m.light_bar(t0 + 56, t0 + 78))
+        # little gold sparkles twinkle above the text the whole time
+        import random; random.seed(11)
+        for (x, y, r, rise, per, ph) in [(80, 10, 2.2, 8, 60, 0), (140, 5, 1.5, 6, 50, 18), (205, 8, 2, 7, 70, 30),
+                                         (262, 6, 1.8, 7, 56, 10), (300, 14, 1.6, 8, 64, 40), (110, 18, 1.3, 6, 48, 24)]:
+            L += m.spark(x, y, r, ph, rise, per)
+        L.append(m.img_layer("scene"))                     # snowy cabin scene, still, at the back
+        rank = lambda l: 0 if l["nm"] == "spark" else 1 if l["nm"] == "light" else 5 if l["nm"].startswith("shadow") else 6 if l["nm"] == "scene" else 3
+        L.sort(key=rank)
         for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)
+        pieces = ["scene"] + [f"shadow{n + 1}" for n in range(len(info["lines"]))] + [l["id"] for ln in info["lines"] for l in ln["letters"]]
         assets = [{"id": pc, "w": 375 * K, "h": 70 * K, "u": "", "e": 1,
-                   "p": "data:image/png;base64," + base64.b64encode(open(os.path.join(SRC, f"title-{m.NAMES.get(pc, pc)}@3x.png"), "rb").read()).decode()}
-                  for pc in ["line1", "line2", "flame", "shadow", "scene"]]
+                   "p": "data:image/png;base64," + base64.b64encode(open(os.path.join(SRC, f"title-{pc}@3x.png"), "rb").read()).decode()}
+                  for pc in pieces]
         doc = {"v": "5.7.4", "fr": 30, "ip": 0, "op": LOOP, "w": 375, "h": 70, "nm": f"hellotunes-{FEST}-v1-{style}", "ddd": 0,
                "assets": assets, "layers": L, "markers": []}
         out = os.path.join(ROOT, "lottie", FEST, f"v1-{style}.json"); os.makedirs(os.path.dirname(out), exist_ok=True)
-        json.dump(doc, open(out, "w"), separators=(",", ":")); print(out)
+        json.dump(doc, open(out, "w"), separators=(",", ":")); print(out, f"{os.path.getsize(out) / 1e3:.0f} KB")
     return FESTIVAL
 
 def add_to_manifest():
