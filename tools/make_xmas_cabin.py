@@ -13,7 +13,7 @@
          underneath -> lottie/christmas-cabin/v1-<style>.json
 Usage (repo root):  node tools/render_xmas_cabin_title.js && python3 tools/make_xmas_cabin.py
 """
-import base64, importlib.util, io, json, os
+import base64, importlib.util, io, json, math, os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,27 +48,111 @@ def build_bg():
     json.dump(doc, open(out, "w"), separators=(",", ":"))
     print(f"{FEST}: assets/bg-christmas-cabin.jpg {len(buf.getvalue()) / 1e3:.0f} KB + lottie/{FEST}/bg-375x353.json")
 
+# the scene's animated parts, as boxes in the 375x353 source art: they are cut out of the still "scene" layer and
+# exported as their own full-slot images; the chimney smoke is removed and redrawn as rising puffs
+PARTS = {"tree-l": [(0, 125, 36, 196)], "gifts": [(25, 174, 73, 205)], "tree-r": [(346, 139, 375, 197)]}   # above the snow line
+SMOKE = [(328, 112, 346, 149), (346, 112, 366, 139), (343, 134, 352, 143)]                                                       # stops at the tree top
+GROUPS = [((0, 132, 84, 212), False), ((276, 118, 375, 212), True)]   # source box, right-aligned?
+SNOW_TOP, F = 50, 0.6        # slot y where the snow bank starts; tree + gifts and cabin shrink to 60% to fit the slot
+
+def to_slot(x, y):
+    """source-art point -> 375x70 slot point (1x), matching build_scene's placement"""
+    for (x0, y0, x1, y1), right in GROUPS:
+        if x0 <= x <= x1:
+            gx = 375 - (x1 - x0) * F if right else 0
+            return gx + (x - x0) * F, (SNOW_TOP + 10) - (y1 - y0) * F + (y - y0) * F
+    raise ValueError((x, y))
+
 def build_scene():
-    """refit the 375x353 snowy cabin art (content y 122..235) into the 375x70 slot, @3x"""
+    """refit the 375x353 snowy cabin art (content y 122..235) into the 375x70 slot, @3x: one still layer (snow bank,
+    cabin, fence) plus separate images for the parts that move (trees, gifts)"""
     src = Image.open(os.path.join(SRC, "snow-cabin-375x353.png")).convert("RGBA")
     up = lambda im, w, h: im.resize((round(w * K), round(h * K)), Image.LANCZOS)
-    out = Image.new("RGBA", (375 * K, 70 * K), (0, 0, 0, 0))
-    SNOW_TOP = 50                                       # slot y where the snow bank starts
-    snow = src.crop((90, 194, 270, 236))                # plain snow bank from the middle (no gifts / fence in it),
-    out.alpha_composite(up(snow, 375, 70 - SNOW_TOP), (0, SNOW_TOP * K))   # stretched to the full width: snow is shapeless
-    f = 0.6                                             # tree + gifts and cabin shrink to 60% so they fit the 70px slot
-    for box, right in [((0, 132, 84, 212), False), ((276, 118, 375, 212), True)]:
-        g = src.crop(box); w, h = g.size
-        g = up(g, w * f, h * f)
-        a = g.split()[3]; fade = 10 * K                 # fade the cut-out's bottom so it melts into the snow bank
-        for y in range(g.height - fade, g.height):
-            k = (g.height - y) / fade
-            a.paste(a.crop((0, y, g.width, y + 1)).point(lambda v, k=k: int(v * k)), (0, y))
-        g.putalpha(a)
-        x = 375 * K - g.width if right else 0
-        out.alpha_composite(g, (x, (SNOW_TOP + 10) * K - g.height))   # stand them in the snow, not on its edge
-    out.save(os.path.join(SRC, "title-scene@3x.png"))
-    print(f"{FEST}: assets/figma/christmas-cabin/title-scene@3x.png (snow + cabin refitted to 375x70)")
+    def only(boxes, keep=True, minus=()):    # copy of the art with just these boxes (keep) or without them, less `minus`
+        a = src.split()[3]; m = Image.new("L", src.size, 0 if keep else 255)
+        for b in boxes: m.paste(255 if keep else 0, b)
+        for b in minus: m.paste(0, b)
+        im = src.copy(); im.putalpha(Image.composite(a, Image.new("L", src.size, 0), m)); return im
+    def place(art, with_snow):
+        out = Image.new("RGBA", (375 * K, 70 * K), (0, 0, 0, 0))
+        if with_snow:                        # plain snow bank from the middle, stretched to the full width (snow is shapeless)
+            out.alpha_composite(up(art.crop((90, 194, 270, 236)), 375, 70 - SNOW_TOP), (0, SNOW_TOP * K))
+        for box, right in GROUPS:
+            g = art.crop(box); w, h = g.size
+            g = up(g, w * F, h * F)
+            a = g.split()[3]; fade = 10 * K  # fade the cut-out's bottom so it melts into the snow bank
+            for y in range(g.height - fade, g.height):
+                k = (g.height - y) / fade
+                a.paste(a.crop((0, y, g.width, y + 1)).point(lambda v, k=k: int(v * k)), (0, y))
+            g.putalpha(a)
+            out.alpha_composite(g, (375 * K - g.width if right else 0, (SNOW_TOP + 10) * K - g.height))
+        return out
+    moving = [b for bs in PARTS.values() for b in bs]
+    place(only(moving + SMOKE, keep=False), True).save(os.path.join(SRC, "title-scene@3x.png"))
+    for name, boxes in PARTS.items():
+        place(only(boxes, minus=SMOKE), False).save(os.path.join(SRC, f"title-{name}@3x.png"))
+    print(f"{FEST}: title-scene@3x.png (snow, cabin) + " + ", ".join(f"title-{n}@3x.png" for n in PARTS) + " (refitted to 375x70)")
+
+def scene_layers(m, LOOP):
+    """the scene comes alive: trees sway from their base, the gifts hop, cabin windows glow, chimney smoke puffs
+    rise, and snowflakes drift down. All seamless over the loop. Returns layers (back to front order handled by rank)."""
+    A, st = m.anim, m.static
+    L, TAU = [], 2 * math.pi
+    def wave(n, amp, phase=0, steps=8):      # n full sine cycles per loop, as keyframes
+        return [(LOOP * i / (steps * n), amp * math.sin(TAU * i / steps + phase)) for i in range(steps * n + 1)]
+    # trees: rotate about the trunk base (image layers anchor at their centre point, so use the base as the centre)
+    for name, base, n, ph in [("tree-l", (17, 199), 2, 0), ("tree-r", (360, 200), 2, 1.3)]:
+        m.C[name] = to_slot(*base)
+        L.append(m.img_layer(name, r=A(wave(n, 2.2, ph), m.SMOOTH)))
+    # gifts: two little hops per loop with a squash on landing
+    m.C["gifts"] = to_slot(48, 209); gx, gy = m.C["gifts"]
+    keys_p, keys_s = [(0, [gx, gy, 0])], [(0, m.sc(100))]
+    for t in (40, 145):
+        keys_p += [(t, [gx, gy, 0]), (t + 5, [gx, gy - 3.5, 0]), (t + 10, [gx, gy, 0]), (t + 14, [gx, gy, 0])]
+        keys_s += [(t, m.scxy(106, 92)), (t + 4, m.scxy(96, 106)), (t + 10, m.scxy(108, 90)), (t + 14, m.sc(100))]
+    keys_p.append((LOOP, [gx, gy, 0])); keys_s.append((LOOP, m.sc(100)))
+    L.append(m.img_layer("gifts", p=A(keys_p, m.SMOOTH), s=A(keys_s, m.SMOOTH)))
+    def shape(nm, items, p, o, s=None, ip=0, op=LOOP, bm=0):
+        return {"ddd": 0, "ty": 4, "nm": nm, "sr": 1, "ao": 0, "ip": ip, "op": op, "st": 0, "bm": bm, "shapes": items,
+                "ks": {"o": o, "r": st(0), "a": st([0, 0, 0]), "s": s or st([100, 100, 100]), "p": p}}
+    def blob(r, col, soft=0.0):
+        g = [{"ty": "el", "p": st([0, 0]), "s": st([r * 2, r * 2]), "nm": "e"}]
+        if soft:
+            g.append({"ty": "gf", "o": st(100), "r": 1, "t": 2, "nm": "soft", "s": st([0, 0]), "e": st([r, 0]), "h": st(0), "a": st(0),
+                      "g": {"p": 2, "k": st([0, *col, 1, *col, 0, 1, soft, .75, 1, 0])}})   # colour stops, then opacity: solid core -> clear edge
+        else:
+            g.append({"ty": "fl", "c": st([*col, 1]), "o": st(100), "r": 1, "nm": "f"})
+        g.append({"ty": "tr", "p": st([0, 0]), "a": st([0, 0]), "s": st([100, 100]), "r": st(0), "o": st(100), "sk": st(0), "sa": st(0)})
+        return [{"ty": "gr", "nm": "g", "it": g}]
+    # cabin windows: warm glow breathing
+    for i, (wx, wy) in enumerate([(306, 181), (320, 168), (334, 181)]):
+        x, y = to_slot(wx, wy)
+        L.append(shape("window-glow", blob(3.2, [1, .8, .4], soft=.3), st([x, y, 0]),
+                       A([(t, v) for t, v in [(0, 30), (LOOP * .25, 75), (LOOP * .5, 30), (LOOP * .75, 75), (LOOP, 30)]], m.SMOOTH), bm=2))
+    # chimney smoke: soft puffs rise from the chimney, grow, drift right and fade; one every 21 frames
+    cx, cy = to_slot(340, 150)
+    PER, LIFE = 21, 63
+    for j in range(LOOP // PER):
+        t0 = j * PER
+        for start in (t0 - LOOP, t0):                     # wrap so a puff that crosses the loop end continues at frame 0
+            ip, op = max(0, start), min(LOOP, start + LIFE)
+            if op <= ip: continue
+            L.append(shape("smoke", blob(2.6, [1, 1, 1], soft=.35),
+                           A([(start, [cx, cy, 0]), (start + LIFE, [cx + 6 + (j % 3), cy - 17, 0])], m.SMOOTH),
+                           A([(start, 0), (start + 8, 70), (start + LIFE * .6, 45), (start + LIFE, 0)]),
+                           A([(start, [60, 60, 100]), (start + LIFE, [190, 170, 100])]), ip=int(ip), op=int(op) + 1))
+    # snowflakes drifting down across the slot (each falls in LOOP / k frames, k flakes in a cycle)
+    rnd = __import__("random").Random(3)
+    for f in range(22):
+        x, r = rnd.uniform(4, 371), rnd.choice([.7, .9, 1.1, 1.4])
+        k = rnd.choice([2, 3]); per = LOOP / k; ph = rnd.uniform(0, per); sway = rnd.uniform(3, 7)
+        for c in range(-1, k + 1):
+            start = c * per + ph - per
+            ip, op = max(0, start), min(LOOP, start + per)
+            if op <= ip: continue
+            p = [(start + per * q / 4, [x + sway * math.sin(q * math.pi / 2), -4 + 76 * q / 4, 0]) for q in range(5)]
+            L.append(shape("snowflake", blob(r, [1, 1, 1]), A(p, m.LIN), st(rnd.choice([70, 85, 100])), ip=int(ip), op=int(op) + 1))
+    return L
 
 def build_text(styles=STYLES):
     """the two lines take turns: "Happy Holidays" comes in and goes, then "with top Hellotunes" comes in and goes,
@@ -141,11 +225,13 @@ def build_text(styles=STYLES):
         for (x, y, r, rise, per, ph) in [(80, 10, 2.2, 8, 60, 0), (140, 5, 1.5, 6, 50, 18), (205, 8, 2, 7, 70, 30),
                                          (262, 6, 1.8, 7, 56, 10), (300, 14, 1.6, 8, 64, 40), (110, 18, 1.3, 6, 48, 24)]:
             L += m.spark(x, y, r, ph, rise, per)
-        L.append(m.img_layer("scene"))                     # snowy cabin scene, still, at the back
-        rank = lambda l: 0 if l["nm"] == "spark" else 1 if l["nm"] == "light" else 5 if l["nm"].startswith("shadow") else 6 if l["nm"] == "scene" else 3
+        L += scene_layers(m, LOOP)                         # trees, gifts, window glow, smoke, snowflakes
+        L.append(m.img_layer("scene"))                     # still part of the scene (snow bank, cabin), at the back
+        RANK = {"spark": 0, "light": 1, "snowflake": 4, "gifts": 7, "tree-r": 7, "tree-l": 7, "window-glow": 7.5, "smoke": 8, "scene": 9}
+        rank = lambda l: 5 if l["nm"].startswith("shadow") else RANK.get(l["nm"], 3)
         L.sort(key=rank)
         for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)
-        pieces = ["scene"] + [f"shadow{n + 1}" for n in range(len(info["lines"]))] + [l["id"] for ln in info["lines"] for l in ln["letters"]]
+        pieces = ["scene", *PARTS] + [f"shadow{n + 1}" for n in range(len(info["lines"]))] + [l["id"] for ln in info["lines"] for l in ln["letters"]]
         assets = [{"id": pc, "w": 375 * K, "h": 70 * K, "u": "", "e": 1,
                    "p": "data:image/png;base64," + base64.b64encode(open(os.path.join(SRC, f"title-{pc}@3x.png"), "rb").read()).decode()}
                   for pc in pieces]
