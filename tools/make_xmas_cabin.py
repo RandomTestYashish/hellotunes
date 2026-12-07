@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Christmas · Snowy Cabin: green aurora sky + snowy cabin scene background, gold "Merry Christmas" title.
+"""Christmas · Snowy Cabin: green aurora sky, snowy cabin scene + gold "Happy Holidays / with top Hellotunes" in the 375x70 text slot.
 
   BG   : assets/figma/christmas-cabin/sky-green.jpg (aurora sky, fades to white) scaled to the 375 wide header,
          snow (the cabin art's snow colour fading to white) filling it below the text slot
@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "figma", "christmas-cabin")
 FEST, K = "christmas-cabin", 3
-FESTIVAL = {"id": FEST, "label": "Christmas · Snowy Cabin", "versions": [{"id": "v1", "label": "Merry Christmas · gold lettering"}]}
+FESTIVAL = {"id": FEST, "label": "Christmas · Snowy Cabin", "versions": [{"id": "v1", "label": "Happy Holidays → with top Hellotunes"}]}
 STYLES = ["story", "sweep", "rise", "cascade", "reveal", "cinematic"]
 
 def build_bg():
@@ -73,9 +73,10 @@ def build_text(styles=STYLES):
     spec = importlib.util.spec_from_file_location("mfl", os.path.join(ROOT, "tools", "make_figma_lottie.py"))
     mfl = importlib.util.module_from_spec(spec); spec.loader.exec_module(mfl)
     c = json.load(open(os.path.join(SRC, "title-centres.json")))
-    centres = {"shadow": tuple(c["shadow"]), "happy": tuple(c["merry"]), "diwali": tuple(c["christmas"]),
-               "diya": tuple(c["tree"]), "flame": tuple(c["star"])}
-    mfl.configure(FEST, SRC, centres, {"happy": "merry", "diwali": "christmas", "diya": "tree", "flame": "star"}, FESTIVAL["label"],
+    # line 1 "Happy Holidays" moves like "Happy" / "Diwali", line 2 "with top Hellotunes" like the diya, the star like its flame
+    centres = {"shadow": tuple(c["shadow"]), "happy": tuple(c["happy"]), "diwali": tuple(c["holidays"]),
+               "diya": tuple(c["tagline"]), "flame": tuple(c["star"])}
+    mfl.configure(FEST, SRC, centres, {"happy": "happy", "diwali": "holidays", "diya": "tagline", "flame": "star"}, FESTIVAL["label"],
                   backdrop="scene")
     for s in styles: print(mfl.build(s))
     return FESTIVAL
