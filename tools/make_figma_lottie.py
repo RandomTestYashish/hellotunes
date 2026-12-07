@@ -15,6 +15,13 @@ FEST = "diwali-figma"
 PIECES = ["shadow", "happy", "diwali", "diya", "flame"]
 # piece centres on the slot (from the Figma frame) used as transform anchors
 C = {"shadow": (188, 62), "happy": (105, 45), "diwali": (276, 45), "diya": (195, 52), "flame": (195, 56)}
+# roles above are the Diwali names; another lockup can reuse build() by calling configure() (see make_xmas_cabin_lottie.py)
+NAMES = {}            # role -> layer name / image file piece, e.g. {"happy": "merry", "diya": "tree", "flame": "star"}
+LABEL = "Diwali · Happy Diwali (Figma)"
+def configure(fest, folder, centres, names, label):
+    global FEST, D, LABEL
+    FEST, D, LABEL = fest, folder, label
+    C.clear(); C.update(centres); NAMES.clear(); NAMES.update(names)
 OUT, IN, SMOOTH, LIN = (0.16, 1, 0.3, 1), (0.7, 0, 0.84, 0), (0.45, 0, 0.55, 1), (0, 0, 1, 1)
 BACK = (0.34, 1.56, 0.64, 1)
 
@@ -34,7 +41,7 @@ def anim(keys, easing=SMOOTH):
 
 def img_layer(piece, p=None, s=None, o=None, r=None, ip=0, op=LOOP, bm=0, masks=None):
     cx, cy = C[piece]
-    l = {"ddd": 0, "ty": 2, "nm": piece, "refId": piece, "sr": 1, "ao": 0, "ip": ip, "op": op, "st": 0, "bm": bm,
+    l = {"ddd": 0, "ty": 2, "nm": NAMES.get(piece, piece), "_role": piece, "refId": piece, "sr": 1, "ao": 0, "ip": ip, "op": op, "st": 0, "bm": bm,
          "ks": {"o": o or static(100), "r": r or static(0), "p": p or static([cx, cy, 0]),
                 "a": static([cx * 3, cy * 3, 0]), "s": s or static([100 / 3, 100 / 3, 100])}}
     if masks: l["hasMask"] = True; l["masksProperties"] = masks
@@ -71,10 +78,10 @@ def flame_flicker(t_on, t_off):
                      ip=int(t_on), op=min(LOOP, int(t_off + 9)))
 
 def sparks(t0):
-    random.seed(11); out = []
+    random.seed(11); out = []; ox, oy = C["diya"][0] - 195, C["diya"][1] - 52      # sparkles sit around the centre motif
     for (x, y, r, rise, per, ph) in [(179, 36, 2.6, 14, 60, 0), (184, 14, 1.5, 10, 50, 18), (206, 6, 2.2, 8, 70, 30),
                                      (214, 28, 2.2, 12, 56, 10), (172, 20, 1.6, 10, 64, 40), (220, 14, 1.4, 9, 48, 24)]:
-        out += spark(x, y, r, t0 + ph, rise, per)
+        out += spark(x + ox, y + oy, r, t0 + ph, rise, per)
     return out
 
 def mask_wipe(t0, t1, x_from=-10, x_to=W + 10, feather=24):
@@ -153,11 +160,11 @@ def build(style):
     L.append(img_layer("shadow", o=anim([(10, 0), (40, 100), (T_OUT, 100), (T_OUT + 14, 0)])))
     # z-order: lottie draws the first layer on top -> sparks/light on top, then flame, diya (words slide out from behind it), words, shadow
     order = {"spark": 0, "light": 1, "flame": 2, "diya": 2.5, "happy": 3, "diwali": 3, "shadow": 5}
-    L.sort(key=lambda l: order.get(l["nm"], 3))
-    for n, l in enumerate(L): l["ind"] = n + 1
+    L.sort(key=lambda l: order.get(l.get("_role", l["nm"]), 3))
+    for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)
     assets = []
     for pc in PIECES:
-        b64 = base64.b64encode(open(os.path.join(D, f"title-{pc}@3x.png"), "rb").read()).decode()
+        b64 = base64.b64encode(open(os.path.join(D, f"title-{NAMES.get(pc, pc)}@3x.png"), "rb").read()).decode()
         assets.append({"id": pc, "w": W * 3, "h": H * 3, "u": "", "p": "data:image/png;base64," + b64, "e": 1})
     doc = {"v": "5.7.4", "fr": FPS, "ip": 0, "op": LOOP, "w": W, "h": H, "nm": f"hellotunes-{FEST}-v1-{style}", "ddd": 0,
            "assets": assets, "layers": L, "markers": []}

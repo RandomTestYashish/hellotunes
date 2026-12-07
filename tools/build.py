@@ -3,6 +3,7 @@
   1. BG  : tools/bg.html?theme=... rendered in headless Chrome -> HD JPG (1125x1059, 3x) + static BG Lottie
            diwali "Diwali Beats": assets/bg-diwali-beats.jpg, lottie/diwali/bg-375x353.json
            christmas "Holiday Mixtape": assets/bg-christmas-mixtape.jpg, lottie/christmas/bg-375x353.json
+           christmas-cabin "Snowy Cabin": tools/make_xmas_cabin.py -> assets/bg-christmas-cabin.jpg, lottie/christmas-cabin/bg-375x353.json
            newyear "Hello 2027": Figma-AI art -> assets/bg-newyear-figma-ai.jpg, lottie/newyear/bg-375x353.json
   2. COVERS: tools/covers.html?theme=... -> assets/covers/<festival>/<song-id>.jpg (from data/themes.json)
   3. TEXT: tools/make_text_lottie.py -> lottie/<festival>/<version>-<style>.json + lottie/manifest.json
@@ -84,6 +85,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools")); import figma_export
 fuel = figma_export.export_bg(); figma_export.export_title()
 static_bg_lottie("diwali-figma", fuel, "lottie/diwali-figma/bg-375x353.json")
 print("diwali-figma: assets/bg-diwali-figma.jpg + title pieces (from Figma)")
+# Christmas · Snowy Cabin: green sky + snowy cabin art, gold title pieces rendered with playwright
+subprocess.run(["node", os.path.join(ROOT, "tools", "render_xmas_cabin_title.js")], check=True)
+import make_xmas_cabin; make_xmas_cabin.build_bg()
 build_covers("diwali")
 build_covers("christmas")
 

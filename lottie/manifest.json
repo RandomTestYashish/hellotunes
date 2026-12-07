@@ -93,6 +93,16 @@
    ]
   },
   {
+   "id": "christmas-cabin",
+   "label": "Christmas · Snowy Cabin",
+   "versions": [
+    {
+     "id": "v1",
+     "label": "Merry Christmas · gold lettering"
+    }
+   ]
+  },
+  {
    "id": "christmas-grid",
    "label": "Christmas · Twinkle Grid",
    "versions": [

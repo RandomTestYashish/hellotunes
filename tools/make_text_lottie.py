@@ -1292,6 +1292,12 @@ if __name__ == "__main__":
             mfl = importlib.util.module_from_spec(spec); spec.loader.exec_module(mfl)
             manifest["festivals"].append(mfl.build_all([s for s, _ in STYLES]))
             print("diwali-figma: 1 version x 6 styles (Figma artwork)")
+        if tid == "christmas":            # Snowy Cabin: gold lettering lockup (tools/make_xmas_cabin.py) right after Christmas
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("mxc", os.path.join(ROOT, "tools", "make_xmas_cabin.py"))
+            mxc = importlib.util.module_from_spec(spec); spec.loader.exec_module(mxc)
+            manifest["festivals"].append(mxc.build_text([s for s, _ in STYLES]))
+            print("christmas-cabin: 1 version x 6 styles (gold lettering)")
     with open(os.path.join(ROOT, "lottie", "manifest.json"), "w") as f: json.dump(manifest, f, indent=1, ensure_ascii=False)
     shutil.copy(os.path.join(ROOT, "lottie", "diwali", "v1-story.json"), os.path.join(ROOT, "lottie", "hellotunes-text-375x70.json"))
     print(f"total {total / 1e6:.1f} MB; manifest + default written")
