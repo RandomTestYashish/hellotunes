@@ -7,8 +7,8 @@
   SCENE: assets/figma/christmas-cabin/snow-cabin-375x353.png (transparent snow, tree + gifts, cabin) refitted into the
          375x70 text slot -> title-scene@3x.png: snow runs the full width along the bottom, the tree + gifts (left)
          and the cabin (right) are shrunk to fit the 70px height and sit on it; transparent above
-  TEXT : title pieces from tools/render_xmas_cabin_title.js (transparent, no background, drawn above the scene)
-         animated with the same 6 styles as the Diwali Figma lockup (tools/make_figma_lottie.py), the scene held
+  TEXT : line pieces from tools/render_xmas_cabin_title.js (transparent, no background, drawn above the scene)
+         animated line by line in 6 styles (motion helpers from tools/make_figma_lottie.py), the scene held
          still underneath -> lottie/christmas-cabin/v1-<style>.json
 Usage (repo root):  node tools/render_xmas_cabin_title.js && python3 tools/make_xmas_cabin.py
 """
@@ -70,15 +70,62 @@ def build_scene():
     print(f"{FEST}: assets/figma/christmas-cabin/title-scene@3x.png (snow + cabin refitted to 375x70)")
 
 def build_text(styles=STYLES):
+    """two lines animated LINE BY LINE: line 1 "Happy Holidays" enters, then line 2 "with top Hellotunes";
+    they leave in the same order; the star twinkles once both are in; the snowy scene is held still underneath."""
     spec = importlib.util.spec_from_file_location("mfl", os.path.join(ROOT, "tools", "make_figma_lottie.py"))
-    mfl = importlib.util.module_from_spec(spec); spec.loader.exec_module(mfl)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     c = json.load(open(os.path.join(SRC, "title-centres.json")))
-    # line 1 "Happy Holidays" moves like "Happy" / "Diwali", line 2 "with top Hellotunes" like the diya, the star like its flame
-    centres = {"shadow": tuple(c["shadow"]), "happy": tuple(c["happy"]), "diwali": tuple(c["holidays"]),
-               "diya": tuple(c["tagline"]), "flame": tuple(c["star"])}
-    mfl.configure(FEST, SRC, centres, {"happy": "happy", "diwali": "holidays", "diya": "tagline", "flame": "star"}, FESTIVAL["label"],
-                  backdrop="scene")
-    for s in styles: print(mfl.build(s))
+    centres = {"line1": tuple(c["line1"]), "line2": tuple(c["line2"]), "flame": tuple(c["star"]), "shadow": tuple(c["shadow"]),
+               "scene": (187.5, 35), "diya": (c["star"][0] - 5, 47)}          # "diya" only anchors the sparkles, around the star
+    m.configure(FEST, SRC, centres, {"flame": "star"}, FESTIVAL["label"])
+    A, st, sc, scxy, OUT, IN, SM, LOOP = m.anim, m.static, m.sc, m.scxy, m.OUT, m.IN, m.SMOOTH, m.LOOP
+    T_OUT, LAG = 150, 18                      # line 1 leaves at T_OUT, line 2 LAG frames later; all gone by ~178
+    lx = {"line1": c["line1_x"], "line2": c["line2_x"]}
+
+    def line(name, style, t0, t_out):
+        x, y = centres[name]
+        o_in = [(t0, 0), (t0 + 8, 100)]; o_out = [(t_out, 100), (t_out + 10, 0)]
+        if style == "sweep":                  # line 1 from the left, line 2 from the right, leave the other way
+            d = -1 if name == "line1" else 1
+            return m.img_layer(name, p=A([(t0, [x + 200 * d, y, 0]), (t0 + 20, [x - 5 * d, y, 0]), (t0 + 28, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x - 260 * d, y, 0])], [OUT, SM, SM, IN]),
+                               s=A([(t0, scxy(125, 92)), (t0 + 20, scxy(97, 103)), (t0 + 28, sc(100)), (t_out, sc(100)), (t_out + 12, scxy(120, 94))]),
+                               o=A([(t0, 0), (t0 + 6, 100), (t_out + 6, 100), (t_out + 12, 0)]))
+        if style == "rise":                   # springy rise
+            return m.img_layer(name, p=A([(t0, [x, y + 22, 0]), (t0 + 14, [x, y - 3, 0]), (t0 + 22, [x, y + 1, 0]), (t0 + 28, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x, y - 14, 0])], [OUT, SM, SM, SM, IN]),
+                               o=A(o_in + o_out))
+        if style == "cascade":                # drop from above with a bounce + squash
+            return m.img_layer(name, p=A([(t0, [x, y - 40, 0]), (t0 + 12, [x, y + 2, 0]), (t0 + 18, [x, y - 4, 0]), (t0 + 24, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 12, [x, y + 24, 0])], [IN, OUT, SM, SM, IN]),
+                               s=A([(t0, scxy(94, 112)), (t0 + 12, scxy(108, 88)), (t0 + 18, scxy(98, 103)), (t0 + 24, sc(100)), (t_out, sc(100)), (t_out + 12, scxy(100, 72))]),
+                               o=A([(t0, 0), (t0 + 5, 100)] + o_out))
+        if style in ("story", "reveal"):      # each line is written on left -> right (a light leads it in "reveal")
+            a, b = lx[name]
+            return m.img_layer(name, o=A([(t0, 100)] + o_out), masks=m.mask_wipe(t0, t0 + (30 if name == "line1" else 22), a - 12, b + 14))
+        # cinematic: slow push-in, long fades
+        return m.img_layer(name, p=A([(t0, [x, y + 3, 0]), (t0 + 50, [x, y, 0]), (t_out, [x, y, 0]), (t_out + 16, [x, y - 3, 0])], SM),
+                           s=A([(t0, sc(112)), (t0 + 50, sc(100)), (t_out, sc(100)), (t_out + 16, sc(104))]), o=A([(t0, 0), (t0 + 26, 100), (t_out, 100), (t_out + 14, 0)]))
+
+    starts = {"story": (4, 34), "sweep": (4, 28), "rise": (6, 28), "cascade": (4, 26), "reveal": (6, 38), "cinematic": (0, 40)}
+    for style in styles:
+        t1, t2 = starts[style]
+        L = [line("line1", style, t1, T_OUT), line("line2", style, t2, T_OUT + LAG)]
+        L.append(m.flame_flicker(t2 + 20, T_OUT))                       # star twinkles once both lines are in
+        L += m.sparks(t2 + 16)
+        if style == "reveal":
+            L += [m.light_bar(t1 - 2, t1 + 32), m.light_bar(t2 - 2, t2 + 26)]
+        elif style == "story":
+            L.append(m.light_bar(76, 108))
+        L.append(m.img_layer("shadow", o=A([(t1 + 6, 0), (t1 + 30, 100), (T_OUT + LAG, 100), (T_OUT + LAG + 12, 0)])))
+        L.append(m.img_layer("scene"))                                  # snowy cabin scene, still, at the back
+        order = {"spark": 0, "light": 1, "flame": 2, "line1": 3, "line2": 3, "shadow": 5, "scene": 6}
+        L.sort(key=lambda l: order.get(l.get("_role", l["nm"]), 3))
+        for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)
+        assets = [{"id": pc, "w": 375 * K, "h": 70 * K, "u": "", "e": 1,
+                   "p": "data:image/png;base64," + base64.b64encode(open(os.path.join(SRC, f"title-{m.NAMES.get(pc, pc)}@3x.png"), "rb").read()).decode()}
+                  for pc in ["line1", "line2", "flame", "shadow", "scene"]]
+        doc = {"v": "5.7.4", "fr": 30, "ip": 0, "op": LOOP, "w": 375, "h": 70, "nm": f"hellotunes-{FEST}-v1-{style}", "ddd": 0,
+               "assets": assets, "layers": L, "markers": []}
+        out = os.path.join(ROOT, "lottie", FEST, f"v1-{style}.json"); os.makedirs(os.path.dirname(out), exist_ok=True)
+        json.dump(doc, open(out, "w"), separators=(",", ":")); print(out)
     return FESTIVAL
 
 def add_to_manifest():
