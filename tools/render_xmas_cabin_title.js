@@ -6,15 +6,18 @@
    Every letter is its own transparent full-slot @3x image so the Lottie can animate letter by letter.
    Output: assets/figma/christmas-cabin/title-l1-NN@3x.png, title-l2-NN@3x.png, title-shadow1@3x.png, title-shadow2@3x.png,
            title-preview1@3x.png, title-preview2@3x.png, title-centres.json (letter centres per line)
-   Usage (repo root): node tools/render_xmas_cabin_title.js      (needs playwright + chromium) */
+   Usage (repo root): node tools/render_xmas_cabin_title.js      (needs playwright + chromium)
+   Other themes reuse it:  node tools/render_xmas_cabin_title.js <out folder> <font file in tools/fonts> '<line 1>' '<line 2>'
+   (e.g. Diwali · Festive Lights, see tools/make_diwali_lights.py); env MAXW = line width, OUTLINE = outline colour */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.dirname(__dirname);
-const OUT = path.join(ROOT, 'assets', 'figma', 'christmas-cabin');
-const FONT = fs.readFileSync(path.join(ROOT, 'tools', 'fonts', 'Lobster-Regular.woff2')).toString('base64');
+const [, , OUT_ARG, FONT_ARG, ...LINE_ARGS] = process.argv;
+const OUT = OUT_ARG ? path.resolve(ROOT, OUT_ARG) : path.join(ROOT, 'assets', 'figma', 'christmas-cabin');
+const FONT = fs.readFileSync(path.join(ROOT, 'tools', 'fonts', FONT_ARG || 'Lobster-Regular.woff2')).toString('base64');
 const W = 375, H = 70, S = 3;
-const LINES = ['Happy Holidays', 'with top Hellotunes'];
-const MAXW = 238, MAXSIZE = 40, MID = 27;   // fit between the tree (left) and the cabin (right); letters centred on y MID
+const LINES = LINE_ARGS.length ? LINE_ARGS : ['Happy Holidays', 'with top Hellotunes'];
+const MAXW = +(process.env.MAXW || 238), MAXSIZE = 40, MID = 27;   // fit between the tree (left) and the cabin (right); letters centred on y MID
 
 const page = `<!doctype html><html><head><style>
 @font-face{font-family:T;src:url(data:font/woff2;base64,${FONT})}
@@ -47,7 +50,7 @@ document.fonts.load('40px T').then(() => {
       const sx = t.getStartPositionOfChar(i).x, ex = t.getExtentOfChar(i);
       const id = line.id + '-' + String(line.letters.length).padStart(2, '0');
       const g = mk('g', { id }, root);
-      const back = mk('text', { x: x0 + sx, y: base + d, 'font-family': 'T', 'font-size': size, fill: 'url(#side)', stroke: '#173512', 'stroke-width': sw, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, g);
+      const back = mk('text', { x: x0 + sx, y: base + d, 'font-family': 'T', 'font-size': size, fill: 'url(#side)', stroke: '${process.env.OUTLINE || '#173512'}', 'stroke-width': sw, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, g);
       const face = mk('text', { x: x0 + sx, y: base, 'font-family': 'T', 'font-size': size, fill: 'url(#face)' }, g);
       back.textContent = face.textContent = ch;
       line.letters.push({ id, ch, c: [x0 + ex.x + ex.width / 2, base + ex.y + ex.height / 2] });
@@ -64,7 +67,7 @@ document.fonts.load('40px T').then(() => {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const f of fs.readdirSync(OUT)) if (/^title-(?!scene)/.test(f)) fs.rmSync(path.join(OUT, f));   // drop older pieces
+  for (const f of fs.readdirSync(OUT)) if (/^title-(l\d|shadow|preview|centres|merry|christmas|tree@|star|happy|holidays|tagline|line)/.test(f)) fs.rmSync(path.join(OUT, f));   // drop older text pieces only
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: S });
   await p.setContent(page);

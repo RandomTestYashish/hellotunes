@@ -138,6 +138,8 @@ h2{font-size:14px;font-weight:600;color:#1f1f1f;line-height:17px}
 body.theme-diwali{--ink:#FFFFFF;--ink-soft:rgba(42,5,48,.28);--tint:#FFF6FA;--card:#FCE9F2;--card-b:#F6CCE0;--accent:#B0306A}
 body.theme-christmas-grid{--ink:#FFFFFF;--ink-soft:rgba(0,0,0,.35);--tint:#F2F7F5;--card:#E4F0EB;--card-b:#C6DED4;--accent:#E23D5B}
 body.theme-christmas{--ink:#123F33;--ink-soft:rgba(18,63,51,.10);--tint:#F2FAF6;--card:#E2F3EB;--card-b:#C4E6D6;--accent:#C8203A}
+body.theme-diwali-lights{--ink:#FFFFFF;--ink-soft:rgba(42,6,48,.30);--tint:#FFFFFF;--card:#FFF4EA;--card-b:#FAD9BD;--accent:#B5203B}
+body.theme-diwali-lights .search{background:rgba(255,255,255,.14);border-color:rgba(255,215,140,.35)}
 body.theme-christmas-cabin{--ink:#FFFFFF;--ink-soft:rgba(4,40,20,.30);--tint:#FFFFFF;--card:#EEF7F1;--card-b:#CFE6D7;--accent:#B3122E}
 body.theme-christmas-cabin .search{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
 body.theme-diwali-figma{--ink:#FFFFFF;--ink-soft:rgba(40,0,4,.35);--tint:#FFFFFF;--card:#EEF8F5;--card-b:#CDEBE2;--accent:#7A0A12}
@@ -153,6 +155,7 @@ body[class*="theme-"] .status svg [stroke="#fff"]{stroke:var(--ink)}
 body[class*="theme-"] .nav svg [stroke="#fff"]{stroke:var(--ink)}
 body[class*="theme-"] .search{background:rgba(255,255,255,.55);border-color:var(--ink-soft)}
 body[class*="theme-"] .pick-title{color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+body.theme-diwali-lights .pick-title{color:#5A1030;text-shadow:0 1px 0 rgba(255,255,255,.8)}   /* titles sit on the white, status/nav on the night sky */
 body.theme-christmas-cabin .pick-title{color:#123F33;text-shadow:0 1px 0 rgba(255,255,255,.8)}   /* titles sit on the white snow, status/nav on the dark sky */
 body.theme-diwali .pick-title,body.theme-christmas-grid .pick-title{text-shadow:0 1px 3px rgba(0,0,0,.75)}
 body.theme-christmas-grid .search{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}

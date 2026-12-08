@@ -48,6 +48,9 @@ SMOKE = [(328, 112, 346, 149), (346, 112, 366, 139), (343, 134, 352, 143)]      
 GROUPS = [((0, 132, 84, 212), False), ((276, 118, 375, 212), True)]   # source box, right-aligned?
 SNOW_TOP, F = 50, 0.6        # slot y where the snow bank starts; tree + gifts and cabin shrink to 60% to fit the slot
 
+# draw order of the scene's layers (lower = in front); letters are 3, shadows 5. Other themes reusing build_text extend it.
+RANK = {"spark": 0, "light": 1, "snowflake": 4, "gifts": 7, "tree-r": 7, "tree-l": 7, "window-glow": 7.5, "smoke": 8, "scene": 9}
+
 def to_slot(x, y):
     """source-art point -> 375x70 slot point (1x), matching build_scene's placement"""
     for (x0, y0, x1, y1), right in GROUPS:
@@ -220,7 +223,6 @@ def build_text(styles=STYLES):
             L += m.spark(x, y, r, ph, rise, per)
         L += scene_layers(m, LOOP)                         # trees, gifts, window glow, smoke, snowflakes
         L.append(m.img_layer("scene"))                     # still part of the scene (snow bank, cabin), at the back
-        RANK = {"spark": 0, "light": 1, "snowflake": 4, "gifts": 7, "tree-r": 7, "tree-l": 7, "window-glow": 7.5, "smoke": 8, "scene": 9}
         rank = lambda l: 5 if l["nm"].startswith("shadow") else RANK.get(l["nm"], 3)
         L.sort(key=rank)
         for n, l in enumerate(L): l["ind"] = n + 1; l.pop("_role", None)

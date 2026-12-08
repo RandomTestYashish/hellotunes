@@ -245,6 +245,127 @@
    "match": "Ghungroo (From \"War\") — Arijit Singh, Shilpa Rao & Vishal & Shekhar"
   }
  },
+ "diwali-lights": {
+  "label": "Diwali",
+  "concept": "Festive Lights",
+  "bg": "assets/bg-diwali-lights.jpg",
+  "bgLottie": "lottie/diwali-lights/bg-375x353.json",
+  "picks": [
+   {
+    "id": "happy-diwali",
+    "title": "Happy Diwali",
+    "sub": "Home Delivery",
+    "motif": "diya",
+    "art": "assets/covers/real/happy-diwali.jpg",
+    "match": "Happy Diwali — Vaishali, Surthi, Diva, Suraj, Aparna & Vishal & Shekhar"
+   },
+   {
+    "id": "aayi-hai-diwali",
+    "title": "Aayi Hai Diwali",
+    "sub": "Aamdani Atthanni Kharcha Rupaiya",
+    "motif": "mandala",
+    "q": "Aayi Hai Diwali Suno Ji Gharwali",
+    "art": "assets/covers/real/aayi-hai-diwali.jpg",
+    "match": "Aayi Hai Diwali Suno Ji Gharwali — Manish Tiwari SB"
+   },
+   {
+    "id": "bijuria",
+    "title": "Bijuria",
+    "sub": "Sonu Nigam",
+    "motif": "lantern",
+    "art": "assets/covers/real/bijuria.jpg",
+    "match": "Bijuria — Sonu Nigam"
+   },
+   {
+    "id": "bole-chudiyan",
+    "title": "Bole Chudiyan",
+    "sub": "Kabhi Khushi Kabhie Gham",
+    "motif": "rings",
+    "art": "assets/covers/real/bole-chudiyan.jpg",
+    "match": "Bole Chudiyan — Amit Kumar, Jatin-Lalit, Sonu Nigam, Alka Yagnik, Udit Narayan & Kavita Krishnamurthy"
+   },
+   {
+    "id": "dil-dooba",
+    "title": "Dil Dooba",
+    "sub": "Khakee",
+    "motif": "arches",
+    "art": "assets/covers/real/dil-dooba.jpg",
+    "match": "Dil Dooba — Sonu Nigam & Shreya Ghoshal"
+   },
+   {
+    "id": "ishare-tere",
+    "title": "Ishare Tere",
+    "sub": "Dhvani Bhanushali",
+    "motif": "burst",
+    "art": "assets/covers/real/ishare-tere.jpg",
+    "match": "Ishare Tere — Guru Randhawa & Dhvani Bhanushali"
+   }
+  ],
+  "trending": [
+   {
+    "id": "kala-chashma",
+    "title": "Kala Chashma",
+    "sub": "Song • Baar Baar Dekho",
+    "motif": "burst",
+    "art": "assets/covers/real/kala-chashma.jpg",
+    "match": "Kala Chashma — Amar Arshi, Badshah, Neha Kakkar & Indeep Bakshi"
+   },
+   {
+    "id": "galaan-goodiyaan",
+    "title": "Gallan Goodiyaan",
+    "sub": "Song • Dil Dhadakne Do",
+    "motif": "rings",
+    "q": "Gallan Goodiyaan Dil Dhadakne Do",
+    "art": "assets/covers/real/galaan-goodiyaan.jpg",
+    "match": "Gallan Goodiyaan — Yashita Sharma, Manish Kumar Tipu, Farhan Akhtar, Shankar Mahadevan & Sukhwinder Singh"
+   },
+   {
+    "id": "aayi-ab-ke-saal",
+    "title": "Aayi Ab Ke Saal Diwali",
+    "sub": "Song • Haqeeqat",
+    "motif": "diya",
+    "art": "assets/covers/real/aayi-ab-ke-saal.jpg",
+    "match": "Aayi Abke Saal Diwali — Lata Mangeshkar"
+   }
+  ],
+  "special": [
+   {
+    "id": "navrai-majhi",
+    "title": "Navrai Maajhi",
+    "sub": "Song • English Vinglish",
+    "motif": "burst",
+    "q": "Navrai Maajhi English Vinglish",
+    "art": "assets/covers/real/navrai-majhi.jpg",
+    "match": "Navrai Maajhi — Amit Trivedi, Sunidhi Chauhan, Swanand Kirkire, Neelambari Kirkire & Natalie Di Luccio"
+   },
+   {
+    "id": "badtameez-dil",
+    "title": "Badtameez Dil",
+    "sub": "Song • Yeh Jawaani Hai Deewani",
+    "motif": "rings",
+    "q": "Badtameez Dil Yeh Jawaani Hai Deewani",
+    "art": "assets/covers/real/badtameez-dil.jpg",
+    "match": "Badtameez Dil — Pritam, Benny Dayal & Shefali Alvares"
+   },
+   {
+    "id": "nagada-sang-dhol",
+    "title": "Nagada Sang Dhol",
+    "sub": "Song • Ram-Leela",
+    "motif": "mandala",
+    "q": "Nagada Sang Dhol Ram Leela",
+    "art": "assets/covers/real/nagada-sang-dhol.jpg",
+    "match": "Nagada Sang Dhol — Sanjay Leela Bhansali, Shreya Ghoshal, Osman Mir & Siddharth - Garima"
+   }
+  ],
+  "manage": {
+   "id": "aayi-diwali-aayi",
+   "title": "Aayi Diwali Aayi",
+   "sub": "Khazanchi",
+   "motif": "diya",
+   "art": "assets/covers/real/aayi-diwali-aayi.jpg",
+   "match": "Aayi Diwali Aayi Kaise Ujale Lai, From ''Khazanchi'' — Asha Bhosle"
+  }
+ },
  "christmas": {
   "label": "Christmas",
   "concept": "Holiday Mixtape",

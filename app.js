@@ -11,6 +11,7 @@
   const BG = {
     diwali: { img: 'assets/bg-diwali-beats.jpg', lottie: 'lottie/diwali/bg-375x353.json' },
     'diwali-figma': { img: 'assets/bg-diwali-figma.jpg', lottie: 'lottie/diwali-figma/bg-375x353.json' },
+    'diwali-lights': { img: 'assets/bg-diwali-lights.jpg', lottie: 'lottie/diwali-lights/bg-375x353.json' },
     christmas: { img: 'assets/bg-christmas-mixtape.jpg', lottie: 'lottie/christmas/bg-375x353.json' },
     'christmas-cabin': { img: 'assets/bg-christmas-cabin.jpg', lottie: 'lottie/christmas-cabin/bg-375x353.json' },
     'christmas-grid': { img: 'assets/bg-christmas-twinkle-grid.jpg', lottie: 'lottie/christmas-grid/bg-375x353.json' },
